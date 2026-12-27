@@ -51,6 +51,18 @@ input,.dm select{font:inherit;font-size:24px;padding:6px 8px;border:3px solid va
 .sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw button{width:44px;height:44px;padding:0}
 .sw button.on{outline:4px solid var(--ink);outline-offset:2px}
+.acciones .ico{display:flex;align-items:center;gap:6px}.acciones img,.tile img{image-rendering:pixelated}
+#bMenu{position:relative}#bMenu .dot{position:absolute;top:-6px;right:-6px;width:14px;height:14px;background:#f8b800;border:2px solid #000}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;font-size:19px;line-height:1}
+.tile img{width:40px;height:40px}.tile small{font-size:15px;color:var(--soft)}
+.amor{color:#f878f8;font-size:20px;white-space:nowrap}
+.item{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:6px 10px}
+.item img{width:36px;height:36px;flex:none}.item span{flex:1}.item small{display:block;font-size:16px;color:var(--soft)}.item b{color:#f8b800;font-weight:400}
+.items{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding:2px 6px 6px 2px}
+#cPostal{width:100%;height:auto;aspect-ratio:64/40;min-height:0;flex:none;border:3px solid #000}
+.preg{font-size:24px;line-height:1.2;background:#fff2c0;color:#2a1a2e;border:3px solid #000;padding:10px}
+.resp{border:3px dashed var(--soft);padding:8px;font-size:20px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fcfcfc;border:3px solid #fcfcfc;padding:8px 12px;z-index:9;max-width:90vw;text-align:center}
 .small{font-size:18px;color:var(--soft)}
 #joy{position:absolute;left:18px;bottom:18px;width:132px;height:132px;touch-action:none;background:rgba(0,0,0,.45);border:4px solid #fcfcfc;clip-path:polygon(28% 0,72% 0,100% 28%,100% 72%,72% 100%,28% 100%,0 72%,0 28%)}
@@ -95,6 +107,7 @@ input{-webkit-user-select:text;user-select:text}
   <span class="logo">NIDITO</span>
   <span class="pill" id="estado">Solo en este celular</span>
   <button id="bSnd" aria-pressed="true">♪ sí</button>
+  <span class="amor" id="amor">♥ Nv 1</span>
   <span class="coin" id="monedas">$200</span>
   <button id="bYo">Yo</button>
   <button id="bMud" hidden>Mudanza</button>
@@ -118,7 +131,7 @@ input{-webkit-user-select:text;user-select:text}
     <canvas id="cCasa"></canvas>
     <div id="labels"></div>
     <p class="hint" id="casaHint">Mueve el joystick para caminar</p>
-    <div class="acciones"><button id="bTienda">Tienda</button><button id="bPlaza">Plaza</button><button id="bFechas">Fechas</button><button id="bAlbum">Álbum</button><button id="bDeco">Decorar</button><button id="bPet" hidden>Adoptar</button></div>
+    <div class="acciones"><button id="bMenu" class="pri ico"><img id="icMenu" width="24" height="24" alt="">Menú<i class="dot" id="dotMenu" hidden></i></button><button id="bVolver" hidden>Volver a casa</button><button id="bListoDeco" class="on" hidden>Listo</button></div>
     <div class="panel" id="panel" hidden></div>
     <div class="bodega" id="bodega" hidden></div>
     <div id="joy" role="application" aria-label="Joystick para caminar"><div id="knob"></div></div>
@@ -211,6 +224,48 @@ input{-webkit-user-select:text;user-select:text}
     <div class="tabs" id="catTabs"><button data-c="pintura">Pinturas</button><button data-c="papel">Papel mural</button><button data-c="piso">Pisos</button><button data-c="flotante">Pisos flotantes</button><button data-c="ventana">Ventanas</button></div>
     <div class="catl" id="catLista"></div>
     <button id="catCerrar">Cerrar</button>
+  </div>
+</div>
+<div class="sheet" id="shMenu" hidden>
+  <div class="box">
+    <h2>¿Qué hacemos?</h2>
+    <div class="tiles" id="tiles">
+      <button class="tile" id="bTienda" data-ic="tienda">Mueblería<small>Muebles</small></button>
+      <button class="tile" id="bPlaza" data-ic="plaza">Plaza<small>Citas</small></button>
+      <button class="tile" id="bDeco" data-ic="deco">Decorar<small>La casa</small></button>
+      <button class="tile" id="bRegalos" data-ic="regalo">Regalos<small>Sorpresas</small></button>
+      <button class="tile" id="bSalidas" data-ic="salida">Salidas<small>Postales</small></button>
+      <button class="tile" id="bPregunta" data-ic="pregunta">Pregunta<small>Del día</small></button>
+      <button class="tile" id="bAlbum" data-ic="album">Álbum<small>Recuerdos</small></button>
+      <button class="tile" id="bFechas" data-ic="fechas">Fechas<small>Especiales</small></button>
+      <button class="tile" id="bPet" data-ic="pata" hidden>Adoptar<small>Mascota</small></button>
+    </div>
+    <button id="menuCerrar">Cerrar</button>
+  </div>
+</div>
+<div class="sheet" id="shRegalos" hidden>
+  <div class="box">
+    <h2 id="regTit">Regalos</h2>
+    <p class="small" id="regSub"></p>
+    <div class="items" id="regLista"></div>
+    <button id="regCerrar">Cerrar</button>
+  </div>
+</div>
+<div class="sheet" id="shPostal" hidden>
+  <div class="box">
+    <h2 id="posTit">Postal</h2>
+    <canvas id="cPostal" width="64" height="40"></canvas>
+    <p id="posTxt"></p>
+    <button class="pri" id="posOk">Guardar en el álbum</button>
+  </div>
+</div>
+<div class="sheet" id="shPregunta" hidden>
+  <div class="box">
+    <h2>Pregunta del día</h2>
+    <p class="preg" id="pqTxt"></p>
+    <textarea id="pqMia" maxlength="200" rows="3" placeholder="Tu respuesta..."></textarea>
+    <div class="resp" id="pqOtra"></div>
+    <div class="row"><button id="pqCerrar">Cerrar</button><button class="pri" id="pqEnviar">Responder</button></div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -771,11 +826,11 @@ function irEscena(e){if(trans)return;trans={t0:performance.now(),a:e};sfx.puerta
 function cambiar(e){if(VIS){VIS=null;$('shJesus').hidden=true}if(escena==='casa'&&e!=='casa')casaPos={x:me.x,y:me.y};CITA=null;if(e!=='plaza')paseo=null;if(e==='plaza'){escena='plaza';JZ.llega=performance.now();JZ.lh=0;JZ.acomp=null;me.x=PL.salida.x;me.y=PL.salida.y-1;me.dx=1;me.dy=-1;if(paseo){paseo.x=me.x+.3;paseo.y=me.y+.8}}else if(e==='tienda'){escena='tienda';me.x=PUERTA.x;me.y=PUERTA.y-1;me.dx=0;me.dy=-1}
   else{escena='casa';const p=casaPos||inicio(casa);me.x=p.x;me.y=p.y;me.dx=0;me.dy=1}
   me.path=[];deco=false;selB=selM=null;panelKey=null;actualizarUI();presencia(true);estado();if(e==='casa'){avisoPet();revisaFiesta()}}
-function actualizarUI(){const t=escena!=='casa';$('bTienda').textContent=t?'Volver a casa':'Tienda';$('bPlaza').hidden=t||deco;$('bFechas').hidden=t||deco;$('bAlbum').hidden=t||deco;$('bDeco').hidden=t;$('bDeco').textContent=deco?'Listo':'Decorar';$('bDeco').classList.toggle('on',deco);
-  $('joy').hidden=deco;$('bodega').hidden=!deco;$('bPet').hidden=t||deco||!!mascota;$('casaHint').textContent=deco?'Elige un mueble y toca el piso para ponerlo':escena==='plaza'?'Busquen el picnic o el cine':t?'Acércate a un mueble para ver su precio':'Mueve el joystick para caminar';if(deco||t)$('casaHint').hidden=false;pintaBodega()}
-$('bTienda').onclick=()=>{sfx.clic();irEscena(escena!=='casa'?'casa':'tienda')};
+function actualizarUI(){const t=escena!=='casa';$('bMenu').hidden=deco;$('bVolver').hidden=!t||deco;$('bListoDeco').hidden=!deco;$('bTienda').hidden=t;$('bPlaza').hidden=escena==='plaza';$('bDeco').hidden=t;
+  $('joy').hidden=deco;$('bodega').hidden=!deco;$('bPet').hidden=!!mascota;$('casaHint').textContent=deco?'Elige un mueble y toca el piso para ponerlo':escena==='plaza'?'Busquen el picnic o el cine':t?'Acércate a un mueble para ver su precio':'Mueve el joystick para caminar';if(deco||t)$('casaHint').hidden=false;pintaBodega()}
+$('bTienda').onclick=()=>{sfx.clic();irEscena('tienda')};$('bVolver').onclick=()=>{sfx.clic();irEscena('casa')};$('bListoDeco').onclick=()=>$('bDeco').onclick();
 $('bPlaza').onclick=()=>{sfx.clic();irEscena('plaza')};
-$('bDeco').onclick=()=>{sfx.clic();deco=!deco;selB=selM=null;panelKey=null;me.path=[];actualizarUI()};
+$('bDeco').onclick=()=>{sfx.clic();if(escena!=='casa')return;deco=!deco;selB=selM=null;panelKey=null;me.path=[];actualizarUI()};
 function pintaBodega(){const b=$('bodega');if(b.hidden)return;const cnt={};muebles.forEach(m=>{if(!m.p)cnt[m.t]=(cnt[m.t]||0)+1});const ks=Object.keys(cnt);
   if(selB&&!cnt[selB])selB=null;
   b.innerHTML=ks.length?ks.map(k=>`<button data-b="${k}" class="${k===selB?'on':''}">${CAT[k].n} ×${cnt[k]}</button>`).join(''):'<p>La bodega está vacía. Compren muebles en la tienda.</p>'}
@@ -1339,6 +1394,90 @@ $('swHc').onclick=e=>{const b=e.target.closest('[data-h]');if(b){yo.hc=+b.datase
 $('swPelo').onclick=e=>{const b=e.target.closest('[data-p]');if(b){yo.pelo=b.dataset.p;marcaYo();sfx.clic()}};
 $('bYoOk').onclick=()=>{yo.nm=$('nm').value.trim().slice(0,12);try{localStorage.setItem('nidito.yo',JSON.stringify(yo))}catch(e){}$('shYo').hidden=true;sfx.hola();presencia(true)};
 
+
+/* ---------- menú, amor, regalos, salidas y pregunta del día ---------- */
+const ICO={menu:['........','KKKKKKKK','KwwwwwwK','KKKKKKKK','KwwwwwwK','KKKKKKKK','KwwwwwwK','KKKKKKKK'],
+ tienda:['........','.KKKKKK.','KrRRRRrK','KrRRRRrK','KRRRRRRK','KrKKKKrK','KK....KK','........'],
+ plaza:['..KKKK..','.KgGGgK.','KgGGgGGK','KGgGGGgK','.KGGGgK.','..KnnK..','...nn...','.yyyyyy.'],
+ deco:['....KKK.','...KwwK.','..KwwK..','.KnK....','KnK.....','nK......','........','........'],
+ regalo:['.KK..KK.','K.RKKR.K','KKKKKKKK','KRRyyRRK','KKKyyKKK','KRRyyRRK','KRRyyRRK','KKKKKKKK'],
+ salida:['KKKKKKKK','KbbbbbbK','KbbwKbbK','KbbKwKbK','KbKwwwKK','KKgggggK','KggggggK','KKKKKKKK'],
+ pregunta:['..KKKK..','.KyyyyK.','KyyKKyyK','...KyyK.','..KyyK..','..KyK...','........','..KyK...'],
+ album:['KKKKKKKK','KwwwwwwK','KwbbbbwK','KwbyybwK','KwggggwK','KwwwwwwK','KwKKKKwK','KKKKKKKK'],
+ fechas:['.K....K.','KKKKKKKK','KRRRRRRK','KKKKKKKK','KwKwKwwK','KwwwKwwK','KwKwwwKK','KKKKKKKK'],
+ pata:['.K....K.','KnK..KnK','.K.KK.K.','..KnnK..','.KnnnnK.','.KnnnnK.','..KKKK..','........'],
+ flores:['.R.y.R..','RyR.RyR.','.R.g.R..','..ggg...','...g....','..KwK...','.KwwwK..','.KKKKK..'],
+ choco:['........','KKKKKKKK','KnnnnnnK','KnKnKnnK','KnnnnnnK','KnKnKnnK','KnnnnnnK','KKKKKKKK'],
+ carta:['........','KKKKKKKK','KwKwwKwK','KwwKKwwK','KwwwwwwK','KwwRRwwK','KwwwwwwK','KKKKKKKK'],
+ peluche:['.KK..KK.','KnnKKnnK','.KnnnnK.','KnKnnKnK','KnnRRnnK','.KnnnnK.','KnnnnnnK','.KK..KK.'],
+ cafe:['..y.y...','...y....','KKKKKK..','KwwwwKKK','KnnnnK.K','KnnnnKKK','KnnnnK..','.KKKK...'],
+ pulsera:['..KKKK..','.KyyyyK.','KyK..KyK','Ky....yK','KyK..KyK','.KyRyyK.','..KKKK..','........'],
+ helado:['..KKK...','.KRRRK..','.KRwRK..','..KyK...','..KyK...','...K....','........','........'],
+ cena:['...y....','...R....','..KwK...','KKKKKKKK','KRRRRRRK','.K....K.','.K....K.','........'],
+ mirador:['bbbbbbbb','bbbwbbbb','gggbbbbb','GGgggbbb','GGGGgggg','KyKyKyKy','GGGGGGGG','GGGGGGGG'],
+ volcan:['bbbbwwbb','bbbbwbbb','bbbKKbbb','bbKwwKbb','bKnwwnKb','KnnnnnnK','bbbbbbbb','bbbbbbbb'],
+ playa:['bbbbbyyb','bbbbbyyb','bbbbbbbb','BBBBBBBB','BwBBBBwB','BBBBBBBB','yyyyyyyy','yyyyyyyy'],
+ termas:['.w..w...','..w..w..','.w..w...','GKKKKKKG','GKBBBBKG','GKBwBBKG','GKKKKKKG','GGGGGGGG']};
+const ICOL={K:'#2a1a2e',w:'#fcfcfc',r:'#a80040',R:'#e40058',g:'#00a800',G:'#58d854',n:'#7c4800',y:'#f8b800',b:'#3cbcfc',B:'#0058f8'};
+const icoC={};function ico(k){if(icoC[k])return icoC[k];const P=ICO[k]||ICO.menu,c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');
+  P.forEach((r,j)=>{for(let i=0;i<8;i++){const ch=r[i];if(ch==='.')continue;x.fillStyle=ICOL[ch]||'#ff00ff';x.fillRect(i,j,1,1)}});return icoC[k]=c.toDataURL()}
+$('icMenu').src=ico('menu');document.querySelectorAll('.tile').forEach(b=>{const im=document.createElement('img');im.src=ico(b.dataset.ic);im.alt='';b.prepend(im)});
+$('bMenu').onclick=()=>{sfx.clic();$('shMenu').hidden=false};$('menuCerrar').onclick=()=>{sfx.clic();$('shMenu').hidden=true};
+$('tiles').addEventListener('click',e=>{if(e.target.closest('.tile'))$('shMenu').hidden=true},true);
+const pareja=()=>peers[0]?.a.nm||(yo.pj==='e'?'Lisbet':yo.pj==='l'?'Esteban':'tu pareja');
+/* amor */
+let amor={xp:0};try{const v=JSON.parse(localStorage.getItem('nidito.amor')||'null');if(v&&Number.isFinite(v.xp))amor={xp:Math.max(0,Math.min(1e6,v.xp))}}catch(e){}
+const nivel=x=>Math.floor(Math.sqrt(x/20))+1;
+function pintaAmor(){$('amor').textContent='♥ Nv '+nivel(amor.xp)}
+function sumaAmor(n){const a=nivel(amor.xp);amor={xp:amor.xp+Math.round(n)};try{localStorage.setItem('nidito.amor',JSON.stringify(amor))}catch(e){}if(db)db.doc('datos/amor').set(amor).catch(()=>{});pintaAmor();
+  if(nivel(amor.xp)>a){setTimeout(()=>{toast('¡Subieron al nivel de amor '+nivel(amor.xp)+'! Les llegan $30 de regalo.');monedas+=30;guardaMonedas();pintaMonedas();sfx.feliz()},900)}}
+pintaAmor();
+function corazones(n){for(let i=0;i<n;i++)setTimeout(()=>{const t0=performance.now();parts.push({x:me.x,y:me.y,k:'c',t0});const p=peers[0];if(p&&p.a.l===escena)parts.push({x:p.a.x,y:p.a.y,k:'c',t0})},i*450)}
+function paga(p){if(monedas<p){sfx.mal();toast('No alcanzan las monedas. Ganen más con tareas, citas y minijuegos.');return false}monedas-=p;guardaMonedas();pintaMonedas();return true}
+/* regalos */
+const REGALOS=[['carta','Carta perfumada',10,'Unas palabras bonitas con olor rico'],['cafe','Café para llevar',12,'Para empezar el día juntos'],['flores','Ramo de flores',20,'Flores frescas de la feria'],['choco','Chocolates',25,'Una caja surtida'],['peluche','Peluche',45,'Un osito para abrazar'],['pulsera','Pulsera',80,'Un detalle para siempre']];
+const SALIDAS=[['helado','Heladería',15,'Un cono de dos sabores para cada uno'],['mirador','Mirador del Ñielol',30,'Ver Temuco desde el cerro al atardecer'],['cena','Cena romántica',60,'Velas, música suave y postre'],['termas','Termas',100,'Agua calentita en medio del bosque'],['playa','Día de playa',120,'Arena, sol y olas'],['volcan','Escapada a Pucón',150,'El lago y el volcán Villarrica']];
+let modoTienda='regalos';
+function abrirTiendaPareja(m){modoTienda=m;const L=m==='regalos'?REGALOS:SALIDAS;$('regTit').textContent=m==='regalos'?'Regalos':'Salidas';
+  $('regSub').textContent=m==='regalos'?'Elige una sorpresa para '+pareja()+'. Le llega una notita al refri.':'Elijan a dónde salir. Cada salida deja una postal en el álbum.';
+  $('regLista').innerHTML=L.map(([k,n,p,d])=>`<button class="item" data-k="${k}"><img src="${ico(k)}" alt=""><span>${esc(n)}<small>${esc(d)}</small></span><b>$${p}</b></button>`).join('');$('shRegalos').hidden=false}
+$('bRegalos').onclick=()=>{sfx.clic();abrirTiendaPareja('regalos')};$('bSalidas').onclick=()=>{sfx.clic();abrirTiendaPareja('salidas')};$('regCerrar').onclick=()=>{sfx.clic();$('shRegalos').hidden=true};
+$('regLista').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(modoTienda==='regalos'){const it=REGALOS.find(r=>r[0]===k);if(!it||!paga(it[2]))return;$('shRegalos').hidden=true;
+    const n={id:Math.random().toString(36).slice(2,10).padEnd(6,'0'),txt:(yo.nm||'Alguien')+' te regaló: '+it[1].toLowerCase()+'. ♥',de:yo.nm.slice(0,12),c:1,ts:Date.now(),dev};notas.unshift(n);avisadas.add(n.id);notas=notas.slice(0,30);guardaNotasLocal();if(db)db.doc('notas/'+n.id).set(n).catch(()=>{});
+    sfx.caja();corazones(4);sumaAmor(it[2]/4);toast('Le dejaste '+it[1].toLowerCase()+' a '+pareja()+'. Quedó una notita en el refri.')}
+  else{const it=SALIDAS.find(r=>r[0]===k);if(!it||!paga(it[2]))return;$('shRegalos').hidden=true;abrirPostal(it)}};
+/* postales */
+const FRASES={helado:'Se mancharon la nariz con helado y se rieron un buen rato.',mirador:'Desde arriba Temuco se veía chiquitito, y ustedes, felices.',cena:'Brindaron por todo lo que viene. El postre estaba de otro mundo.',termas:'Salieron arrugaditos como pasas, pero muy relajados.',playa:'Escribieron sus nombres en la arena antes de que llegara la ola.',volcan:'El Villarrica humeaba a lo lejos y el lago brillaba como espejo.'};
+function dibPostal(k){const c=$('cPostal'),x=c.getContext('2d'),W=64,H=40,f=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+  const cielo=k==='cena'||k==='mirador'?['#1c1850','#6844fc','#fca044']:['#3cbcfc','#7cd8fc','#bcf0fc'];for(let j=0;j<H;j++){f(cielo[Math.min(2,Math.floor(j/14))],0,j,W,1)}
+  if(k==='cena'){f('#fcfcfc',50,6,4,4);for(let i=0;i<14;i++)f('#fcfcfc',(i*23)%W,(i*7)%14,1,1);f('#5c3424',0,28,W,12);f('#e40058',14,24,36,6);f('#fcfcfc',30,16,3,8);f('#f8b800',30,13,3,3);f('#fcd474',29,12,5,1);f('#fcfcfc',18,21,7,3);f('#fcfcfc',40,21,7,3)}
+  else if(k==='helado'){f('#58d854',0,32,W,8);f('#fcbcbc',10,10,44,22);f('#e40058',8,6,48,6);for(let i=0;i<6;i++)f('#fcfcfc',8+i*8,6,4,6);f('#2a1a2e',28,20,8,12);f('#fcfcfc',14,15,10,8);f('#3cbcfc',40,15,10,8);f('#f8b800',30,22,3,4);f('#f878f8',29,19,5,4)}
+  else if(k==='mirador'){f('#24244c',0,22,W,18);for(let i=0;i<40;i++)f(['#f8b800','#fcfcfc','#fca044'][i%3],(i*13)%W,24+(i*5)%14,1,1);f('#00a800',0,30,20,10);f('#005800',4,22,6,10);f('#005800',48,26,16,14);f('#7c4800',26,34,12,2)}
+  else if(k==='termas'){f('#005800',0,14,W,26);for(let i=0;i<8;i++)f('#00a800',i*8,10+(i%3)*2,6,10);f('#a8a8bc',8,26,48,12);f('#3cbcfc',10,28,44,8);for(let i=0;i<6;i++)f('#fcfcfc',14+i*7,20-(i%2)*3,1,5)}
+  else if(k==='playa'){f('#f8b800',48,6,8,8);f('#0058f8',0,22,W,10);for(let i=0;i<10;i++)f('#fcfcfc',(i*11)%W,24+(i%3)*2,4,1);f('#fce0a8',0,32,W,8);f('#e40058',10,26,2,8);f('#e40058',4,24,14,3)}
+  else{f('#3c7cc8',0,26,W,14);for(let i=0;i<10;i++)f('#bcf0fc',(i*9)%W,28+(i%4)*3,4,1);for(let j=0;j<16;j++){const w=2+j*2;f(j<4?'#fcfcfc':'#5c4c5c',32-w/2,10+j,w,1)}f('#d8d8d8',31,4,2,3);f('#a8a8a8',33,1,3,2);f('#00a800',0,24,14,3);f('#00a800',52,23,12,4)}
+  x.strokeStyle='#fcfcfc';x.lineWidth=1;x.strokeRect(1.5,1.5,W-3,H-3)}
+let postalAct=null;
+function abrirPostal(it){postalAct=it;$('posTit').textContent=it[1];$('posTxt').textContent=FRASES[it[0]]||'';dibPostal(it[0]);$('shPostal').hidden=false;sfx.feliz();corazones(6)}
+$('posOk').onclick=()=>{const it=postalAct;if(!it)return;postalAct=null;$('shPostal').hidden=true;
+  guardaAlbum({id:nuevoId(),txt:('Salida: '+it[1]+'. '+(FRASES[it[0]]||'')).slice(0,140),img:'',de:yo.nm.slice(0,12),ts:Date.now()});sumaAmor(it[2]/3);sfx.caja();toast('Postal guardada en el álbum.')};
+/* pregunta del día */
+const PREGUNTAS=['¿Qué es lo primero que pensaste de mí cuando nos conocimos?','¿Cuál ha sido nuestro mejor día juntos hasta ahora?','¿Qué canción te recuerda a nosotros?','¿Qué lugar de Chile te gustaría conocer conmigo?','¿Qué es lo que más te hace reír de mí?','¿Qué comida te gustaría que cocináramos juntos?','¿Qué versículo te ha acompañado este año?','¿Por qué cosa de nuestra relación le das gracias a Dios?','¿Cómo te imaginas nuestra casa en diez años?','¿Qué pequeño detalle mío te hace sentir querido o querida?','¿Qué sueño te gustaría que cumpliéramos juntos?','¿Qué te gustaría que hiciéramos más seguido?','¿Cuál es tu recuerdo favorito de una salida conmigo?','¿Qué cualidad mía admiras más?','¿Qué película te gustaría ver juntos este mes?','¿Cómo podemos orar mejor el uno por el otro?','¿Qué hábito te gustaría que formáramos como pareja?','Si tuviéramos un día libre completo, ¿qué haríamos?','¿Qué te hizo sonreír hoy?','¿En qué te puedo apoyar esta semana?','¿Qué aprendiste de mí este último tiempo?','¿Qué nombre le pondrías a una mascota nuestra?','¿Cuál sería nuestra cita perfecta con poca plata?','¿Qué te gustaría decirme que no me has dicho últimamente?','¿Qué tradición te gustaría que tuviéramos en Navidad?','¿Qué te pone nervioso o nerviosa del futuro, y cómo te ayudo?','¿Cuál es tu estación del año favorita para estar juntos?','¿Qué meta de ahorro podríamos tener juntos?','¿Qué palabra describe esta etapa de nuestra relación?','¿Qué es algo que quieres aprender este año?','¿Qué te gustaría agradecerme hoy?','¿Qué viaje haríamos si tuviéramos una semana?','¿Qué te hace sentir en paz?','¿Cuál es tu forma favorita de recibir cariño?','¿Qué recuerdo de tu infancia te gustaría contarme?','¿Qué te gustaría que celebráramos este mes?','¿Qué canción pondrías en nuestro matrimonio?','¿Qué cosa simple te hace feliz?','¿Cómo te gustaría servir a otros juntos?','¿Qué es lo que más esperas de este año que viene?'];
+let preg={dia:'',r:{},pag:false};try{const v=JSON.parse(localStorage.getItem('nidito.preg')||'null');if(v&&typeof v.dia==='string'&&v.r&&typeof v.r==='object')preg=v}catch(e){}
+const idxPreg=d=>{let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;return h%PREGUNTAS.length};
+function pregHoy(){const d=fechaCL();if(preg.dia!==d)preg={dia:d,r:{},pag:false};return preg}
+function validaP(v){return v&&typeof v.dia==='string'&&v.dia.length<=10&&v.r&&typeof v.r==='object'&&Object.keys(v.r).every(k=>pjDe(k)&&typeof v.r[k]==='string'&&v.r[k].length<=200)}
+function guardaPreg(){try{localStorage.setItem('nidito.preg',JSON.stringify(preg))}catch(e){}if(db)db.doc('datos/pregunta').set(preg).catch(()=>{})}
+function pintaPreg(){const p=pregHoy(),yoK=yo.pj||'e',otK=yoK==='e'?'l':'e',mia=p.r[yoK]||'',otra=p.r[otK]||'';$('pqTxt').textContent=PREGUNTAS[idxPreg(p.dia)];
+  $('pqMia').value=mia;$('pqMia').disabled=!!mia;$('pqEnviar').hidden=!!mia;
+  $('pqOtra').textContent=!otra?pareja()+' todavía no responde.':!mia?pareja()+' ya respondió. Responde tú para ver su respuesta.':pareja()+': '+otra;
+  $('dotMenu').hidden=!!mia}
+function revisaPremioPreg(){const p=pregHoy();if(!p.pag&&p.r.e&&p.r.l){p.pag=true;guardaPreg();monedas+=20;guardaMonedas();pintaMonedas();sumaAmor(10);toast('¡Los dos respondieron la pregunta del día! +$20');sfx.feliz()}}
+$('bPregunta').onclick=()=>{sfx.clic();if(!yo.pj){abrirYo();return}pintaPreg();$('shPregunta').hidden=false};$('pqCerrar').onclick=()=>{sfx.clic();$('shPregunta').hidden=true};
+$('pqEnviar').onclick=()=>{const t=$('pqMia').value.trim().slice(0,200);if(!t||!yo.pj){sfx.mal();return}const p=pregHoy();p.r={...p.r,[yo.pj]:t};guardaPreg();sumaAmor(5);sfx.hola();pintaPreg();revisaPremioPreg()};
+setTimeout(()=>{pregHoy();$('dotMenu').hidden=!!(yo.pj&&preg.r[yo.pj])},800);
+
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
@@ -1359,6 +1498,8 @@ function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&
     db.doc('datos/billetera').onSnapshot(s=>{if(s.exists){const v=s.data();if(Number.isInteger(v?.n)&&v.n>=0&&v.n<1e6){monedas=v.n;try{localStorage.setItem('nidito.monedas',JSON.stringify(monedas))}catch(e){}pintaMonedas();panelKey=null}}},()=>{});
     db.doc('datos/clima').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&['lluvia','nublado','tormenta','nieve','despejado'].includes(v.tipo)&&typeof v.ts==='number'&&(CLIMA.src!=='api'||Date.now()-CLIMA.ts>3*3600000))CLIMA={tipo:v.tipo,temp:Number.isFinite(v.temp)?v.temp:null,ts:v.ts,src:'db'}}},()=>{});
     db.collection('album').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;const a=[];s.docs.forEach(d=>{const v=d.data();if(validaA(v))a.push(v)});album=a.sort((x,y)=>y.ts-x.ts);try{localStorage.setItem('nidito.album',JSON.stringify(album))}catch(e){}if(!$('shAlbum').hidden)pintaAlbum()},()=>{});
+    db.doc('datos/amor').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Number.isFinite(v.xp)&&v.xp>=amor.xp){amor={xp:Math.min(1e6,v.xp)};try{localStorage.setItem('nidito.amor',JSON.stringify(amor))}catch(e){}pintaAmor()}}},()=>{});
+    db.doc('datos/pregunta').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaP(v)&&v.dia>=preg.dia){const m=v.dia===preg.dia?{...v.r,...preg.r}:v.r;preg={dia:v.dia,r:m,pag:!!v.pag||(v.dia===preg.dia&&preg.pag)};try{localStorage.setItem('nidito.preg',JSON.stringify(preg))}catch(e){}if(!$('shPregunta').hidden)pintaPreg();revisaPremioPreg()}}},()=>{});
     db.doc('datos/jardin').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&v.p&&typeof v.p==='object')jardin={p:v.p}}},()=>{});
     db.doc('datos/notaj').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&typeof v.prox==='string'&&Array.isArray(v.usados)){notaJ={prox:v.prox,usados:v.usados.filter(Number.isInteger).slice(-200)};try{localStorage.setItem('nidito.notaj',JSON.stringify(notaJ))}catch(e){}}}},()=>{});
     db.doc('datos/visita').onSnapshot(s=>{if(s.exists)recibeVisita(s.data())},()=>{});
