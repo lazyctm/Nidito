@@ -432,12 +432,12 @@ const TORSOS={polera:TORSO,poleron:['.KnCCCCCCCCcK.','.KnCwCCCCwCcK.','.KSKCnnnn
 const PIES=[['...KPPKKPPK...','...KBBKKBBK...','..KBBBKKBBBK..','..KKKK..KKKK..'],['...KPPKKPPK...','..KBBBKKPPK...','..KKKK.KBBBK..','.......KKKK...'],
   ['...KPPKKPPK...','...KBBKKBBK...','..KBBBKKBBBK..','..KKKK..KKKK..'],['...KPPKKPPK...','...KPPKKBBBK..','..KBBBK.KKKK..','..KKKK........']];
 const PJ={e:{nm:'Esteban',
-  f:['...KKKKKKKKK..','..KHjjjHHHHHK.','.KHjHHHHHHHHK.','.KHHHHHHHHHhK.','.KhSSSSSSSShK.','.KSgggSSgggSK.','.KSlElgglElSK.','.KsgggSSgggsK.','..KSSbbbbSSK..','...KSSbbSSK...'],
-  b:['...KKKKKKKKK..','..KHjjjHHHHHK.','.KHjHHHHHHHHK.','.KHHHHHHHHHhK.','.KHHHHHHHHHhK.','.KHHHHHHHHHhK.','.KhHHHHHHHHhK.','.KhhhhhhhhhhK.','..KSSSSSSSSK..','...KKSSSSKK...'],
+  f:['...KKKKKKKKK..','..KHjjjHHHHHK.','.KHjHHHHHHHHK.','.KHHHHHHHHHhK.','.KhSSSSSSSShK.','.KSSESSSSESSK.','.KSSESSSSESSK.','.KrSSSSSSSSrK.','..KKSSSSSSKK..'],
+  b:['...KKKKKKKKK..','..KHjjjHHHHHK.','.KHjHHHHHHHHK.','.KHHHHHHHHHhK.','.KHHHHHHHHHhK.','.KHHHHHHHHHhK.','.KhHHHHHHHHhK.','.KhhhhhhhhhhK.','..KKSSSSSSKK..'],
   cf:'..KcCSSSScCK..',cb:'..KcCCCCCcCK..',t:['.KnCCCCuCCCcK.','.KnKCCCCCCKcK.','.KSKCCCCCCKSK.','..KKPPPPPPKK..'],
-  pal:{H:'#2a2026',h:'#160e14',j:'#3e3238',S:'#f0c8a4',s:'#d8a080',C:'#c82c3c',c:'#94182c',n:'#e85464',P:'#26262e',B:'#1c1c22',g:'#2e2230',l:'#d8e4f0',b:'#5a484c',u:'#f0b8c0'}},
+  pal:{H:'#2a2026',h:'#160e14',j:'#3e3238',S:'#f0c8a4',s:'#d8a080',C:'#c82c3c',c:'#94182c',n:'#e85464',P:'#26262e',B:'#1c1c22',g:'#5a4656',l:'#d8e4f0',b:'#5a484c',u:'#f0b8c0'}},
  l:{nm:'Lisbet',
-  f:['...KKKKKKKK...','..KHjHHHHjHK..','.KHjHHhhHHjHK.','KHHHHhSShHHHHK','KHHhSSSSSShHHK','KHHSESSSSESHHK','KHHSESSSSESHHK','KHHrSSSSSSrHhK','KHoKSSMMSSKoHK'],
+  f:['...KKKKKKKK...','..KHjHHHHjHK..','.KHjHHhhHHjHK.','KHHHHhSShHHHHK','KHHhSSSSSShHHK','KHHSESSSSESHHK','KHHSESSSSESHHK','KHorSSMMSSroHK','KHHKSSSSSSKHhK'],
   b:['...KKKKKKKK...','..KHjHHHHjHK..','.KHjHHHHHHjHK.','KHHHHHHHHHHHhK','KHHHHHHHHHHHhK','KHHHHHHHHHHHhK','KHHHHHHHHHHHhK','KhHHHHHHHHHHhK','KhhHHHHHHHHhhK'],
   cf:'KhKCCSSSSCCKhK',cb:'KhHHHHHHHHHHhK',t:['.KnCCCCCCCCcK.','.KnKwCwwCwKcK.','.KSKCCCCCCKSK.','..KKPPPPPPKK..'],
   pal:{H:'#221a20',h:'#120c12',j:'#3a2e34',S:'#f6d0b4',s:'#e4a890',r:'#f08c8c',f:'#c87c64',M:'#e0283c',o:'#e8b838',C:'#2e2e36',c:'#1e1e24',n:'#4a4a56',P:'#2c3c6c',B:'#3c2c2c'}}};
@@ -458,13 +458,16 @@ function armaMonito(a,t){if(PJ[a.pj])return armaPj(a,t);const cab=a.pelo==='mono
   const rows=[...head,cuello,...TORSOS[ro],...PIES[fr]];return{rows,pal,hl,front,flip,fr}}
 function armaPj(a,t){const D=PJ[a.pj],front=(a.dy??1)>=0,flip=(a.dx||0)<-.2,fr=a.mov?Math.floor((a.walk||0)*2.2)%4:0,blink=front&&(t+(a.seed||0))%3300<140,look=Math.abs(a.dx||0)>.35?1:0;
   const pal={w:'#fcfcfc',K:'#2a1a2e',E:'#1c1020',r:'#f49c9c',Y:'#fcd84c',...D.pal};
-  const head=(front?D.f:D.b).map((r,j)=>{if(!front||(j!==5&&j!==6))return r;if(a.pj==='e')return j===6&&blink?r.replace(/E/g,'g'):r;const q=r.replace(/E/g,a.pj==='e'?'l':'S').split('');if(blink){if(j===6){q[4+look]='K';q[9+look]='K'}}else{q[4+look]='E';q[9+look]='E'}return q.join('')});
-  const rows=[...head,front?D.cf:D.cb,...D.t,...PIES[fr]];return{rows,pal,hl:head.length,front,flip,fr}}
+  const head=(front?D.f:D.b).map((r,j)=>{if(!front||(j!==5&&j!==6))return r;const q=r.replace(/E/g,'S').split('');if(blink){if(j===6){q[4+look]='K';q[9+look]='K'}}else{q[4+look]='E';q[9+look]='E'}return q.join('')});
+  const rows=[...head,front?D.cf:D.cb,...D.t,...PIES[fr]];return{rows,pal,hl:head.length,front,flip,fr,look}}
 function monito(ctx,a,t){const[sx,sy]=P(a.x+.5,a.y+.5),s=SPS(),{rows,pal,hl,flip,fr}=armaMonito(a,t);
   const breath=!a.mov&&Math.floor((t+(a.seed||0))/650)%2?s:0,bob=a.mov&&fr%2?s:0;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(sx-5*s),Math.round(sy-s),10*s,2*s);
   const X=Math.round(sx-7*s),Y=Math.round(sy-rows.length*s-bob);
   rows.forEach((row,j)=>{const d=j<hl?breath:0;for(let i=0;i<14;i++){const ch=row[flip?13-i:i];if(ch==='.')continue;ctx.fillStyle=pal[ch];ctx.fillRect(X+i*s,Y+j*s+d,s,s)}});
+  if(a.pj==='e'&&(a.dy??1)>=0){const lk=Math.abs(a.dx||0)>.35?1:0,lw=Math.max(1,Math.round(s*.45)),y0=Math.round(Y+4.45*s+breath),y1=Math.round(Y+7.05*s+breath);ctx.fillStyle='#2e2230';
+    const caja2=(c0,c1)=>{let x0=X+c0*s,x1=X+c1*s;if(flip){x0=X+(14-c1)*s;x1=X+(14-c0)*s}ctx.fillRect(x0,y0,x1-x0,lw);ctx.fillRect(x0,y1-lw,x1-x0,lw);ctx.fillRect(x0,y0,lw,y1-y0);ctx.fillRect(x1-lw,y0,lw,y1-y0);return[x0,x1]};
+    const A=caja2(3+lk,6+lk),B=caja2(8+lk,11+lk),L=flip?B:A,R=flip?A:B;ctx.fillRect(L[1],y0+lw,R[0]-L[1],lw)}
   return[sx,Y]}
 function particulas(ctx,t){parts=parts.filter(p=>t-p.t0<(p.k==='c'?1400:p.k==='b'?900:380));const s=SPS();
   parts.forEach(p=>{const age=(t-p.t0)/1000,[sx,sy]=P(p.x+.5,p.y+.5);
