@@ -1,0 +1,1 @@
+window.NIDITO_FIREBASE={apiKey:"AIzaSyDrzRI-mbKfXuBl3Y_Vf3WBB9CwapgfOkQ",authDomain:"nidito-250521.firebaseapp.com",databaseURL:"https://nidito-250521-default-rtdb.firebaseio.com",projectId:"nidito-250521",storageBucket:"nidito-250521.firebasestorage.app",messagingSenderId:"223632987599",appId:"1:223632987599:web:7efcd8bf538867ec812eba"};
