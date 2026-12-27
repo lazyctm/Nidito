@@ -126,12 +126,10 @@ input{-webkit-user-select:text;user-select:text}
 </main>
 <div class="sheet" id="shYo" hidden>
   <div class="box">
-    <h2>Tu monito</h2>
-    <label>¿Cómo te llamas?<input id="nm" maxlength="12" autocomplete="off"></label>
-    <div>Color de polera<div class="sw" id="swCol"></div></div>
-    <div>Color de pelo<div class="sw" id="swHc"></div></div>
-    <div>Peinado<div class="sw" id="swPelo" style="gap:10px"><button data-p="corto" style="width:auto;padding:0 12px">Corto</button><button data-p="largo" style="width:auto;padding:0 12px">Largo</button></div></div>
-    <button class="pri" id="bYoOk">Listo</button>
+    <h2>¿Quién eres?</h2>
+    <p>Elige una vez en cada celular. Tu monito queda igual a ti.</p>
+    <div class="row"><button class="pri" data-pj="e">Esteban</button><button class="pri" data-pj="l">Lisbet</button></div>
+    <div id="swCol" hidden></div><div id="swHc" hidden></div><div id="swPelo" hidden></div><input id="nm" hidden><button id="bYoOk" hidden></button>
   </div>
 </div>
 <div class="sheet" id="shMud" hidden>
@@ -260,7 +258,7 @@ function hecha(k){tareas={...tareas,[k]:hoyStr()};try{localStorage.setItem('nidi
 try{citas=JSON.parse(localStorage.getItem('nidito.citas')||'{}')||{}}catch(e){}
 const G=()=>escena==='tienda'?TIENDA:escena==='plaza'?PLAZA:casa;
 function bloqueos(){const B=new Set();if(escena==='plaza'){PLOBJ.forEach(o=>{if(o.t!=='flores')B.add(o.x+','+o.y)});const fe=festivo();if(fe==='navidad')['1,1','10,5','11,5'].forEach(k=>B.add(k));if(fe==='patrias')['1,1','4,1','9,5','10,5'].forEach(k=>B.add(k));if(fe==='santa'||fe==='pascua')B.add('1,1');[[5,5],[6,5],[5,6],[6,6],[8,0],[9,0],[10,0],[8,1],[9,1],[10,1]].forEach(([x,y])=>B.add(x+','+y));return B}if(escena==='tienda'){EXHIB.forEach(e=>{if(!CAT[e.t].pisable)B.add(e.x+','+e.y)});B.add(MESON.x+','+MESON.y);B.add(CAJERA.x+','+CAJERA.y);B.add(PERCH.x+','+PERCH.y)}else muebles.forEach(m=>{if(m.p&&!CAT[m.t].pisable)B.add(m.x+','+m.y)});return B}
-try{const s=JSON.parse(localStorage.getItem('nidito.yo')||'null');if(s&&typeof s.nm==='string')yo={nm:s.nm.slice(0,12),col:OK(s.col)?s.col:COLS[0],pelo:enR('pelo',s.pelo,'corto'),hc:[0,1,2,3].includes(s.hc)?s.hc:0,ropa:enR('ropa',s.ropa,'polera'),acc:enR('acc',s.acc,'nada')}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('nidito.yo')||'null');if(s&&typeof s.nm==='string')yo={nm:s.nm.slice(0,12),pj:pjDe(s.pj),col:OK(s.col)?s.col:COLS[0],pelo:enR('pelo',s.pelo,'corto'),hc:[0,1,2,3].includes(s.hc)?s.hc:0,ropa:enR('ropa',s.ropa,'polera'),acc:enR('acc',s.acc,'nada')}}catch(e){}
 try{const c=JSON.parse(localStorage.getItem('nidito.casa')||'null');if(valida(c))casa=c}catch(e){}
 
 /* ---------- sonido chiptune ---------- */
@@ -340,7 +338,7 @@ function mudar(c){
   escena="casa";deco=false;muebles.filter(m=>m.p).forEach(m=>{m.p=false;guardaMueble(m)});
   c.v=Date.now();casa=c;try{localStorage.setItem('nidito.casa',JSON.stringify(c))}catch(e){}
   if(db)db.doc('casa/actual').set(c).catch(()=>toast('No pude guardarla en línea. Quedó en este celular.'));
-  ubicar();sfx.feliz();ir('casa');if(!yo.nm)abrirYo();
+  ubicar();sfx.feliz();ir('casa');if(!yo.pj)abrirYo();
 }
 function ubicar(){if(escena!=="casa"){casaPos=null;return}const s=inicio(casa);me={x:s.x,y:s.y,path:[],dx:0,dy:1,walk:0,mov:false};presencia(true)}
 $('bMud').onclick=()=>{sfx.clic();zona=casa?.zona||null;tipo=null;paso=1;ir('mud')};
@@ -433,10 +431,21 @@ const TORSO=['.KnCCCCCCCCcK.','.KnKCCCCCCKcK.','.KSKLLLGLLKSK.','..KKPPPPPPKK..'
 const TORSOS={polera:TORSO,poleron:['.KnCCCCCCCCcK.','.KnCwCCCCwCcK.','.KSKCnnnnCKSK.','..KKPPPPPPKK..'],vestido:['.KnCCCCCCCCcK.','.KnKCCCCCCKcK.','.KSKCCCCCCKSK.','.KnCCCCCCCCcK.'],overol:['.KnCCCCCCCCcK.','.KnKOCCCCOKcK.','.KSKOOGOOOKSK.','..KKOOOOOOKK..']};
 const PIES=[['...KPPKKPPK...','...KBBKKBBK...','..KBBBKKBBBK..','..KKKK..KKKK..'],['...KPPKKPPK...','..KBBBKKPPK...','..KKKK.KBBBK..','.......KKKK...'],
   ['...KPPKKPPK...','...KBBKKBBK...','..KBBBKKBBBK..','..KKKK..KKKK..'],['...KPPKKPPK...','...KPPKKBBBK..','..KBBBK.KKKK..','..KKKK........']];
+const PJ={e:{nm:'Esteban',
+  f:['...KKKKKKKKK..','..KHjjjHHHHHK.','.KHjHHHHHHHHK.','.KHHHHHHHHHhK.','.KhSSSSSSSShK.','.KSgggSSgggSK.','.KSlElgglElSK.','.KsgggSSgggsK.','..KSSbbbbSSK..','...KSSbbSSK...'],
+  b:['...KKKKKKKKK..','..KHjjjHHHHHK.','.KHjHHHHHHHHK.','.KHHHHHHHHHhK.','.KHHHHHHHHHhK.','.KHHHHHHHHHhK.','.KhHHHHHHHHhK.','.KhhhhhhhhhhK.','..KSSSSSSSSK..','...KKSSSSKK...'],
+  cf:'..KcCSSSScCK..',cb:'..KcCCCCCcCK..',t:['.KnCCCCuCCCcK.','.KnKCCCCCCKcK.','.KSKCCCCCCKSK.','..KKPPPPPPKK..'],
+  pal:{H:'#2a2026',h:'#160e14',j:'#3e3238',S:'#f0c8a4',s:'#d8a080',C:'#c82c3c',c:'#94182c',n:'#e85464',P:'#26262e',B:'#1c1c22',g:'#2e2230',l:'#d8e4f0',b:'#5a484c',u:'#f0b8c0'}},
+ l:{nm:'Lisbet',
+  f:['...KKKKKKKK...','..KHjHHHHjHK..','.KHjHHhhHHjHK.','KHHHHhSShHHHHK','KHHhSSSSSShHHK','KHHSESSSSESHHK','KHHSESSSSESHHK','KHHrSSSSSSrHhK','KHoKSSMMSSKoHK'],
+  b:['...KKKKKKKK...','..KHjHHHHjHK..','.KHjHHHHHHjHK.','KHHHHHHHHHHHhK','KHHHHHHHHHHHhK','KHHHHHHHHHHHhK','KHHHHHHHHHHHhK','KhHHHHHHHHHHhK','KhhHHHHHHHHhhK'],
+  cf:'KhKCCSSSSCCKhK',cb:'KhHHHHHHHHHHhK',t:['.KnCCCCCCCCcK.','.KnKwCwwCwKcK.','.KSKCCCCCCKSK.','..KKPPPPPPKK..'],
+  pal:{H:'#221a20',h:'#120c12',j:'#3a2e34',S:'#f6d0b4',s:'#e4a890',r:'#f08c8c',f:'#c87c64',M:'#e0283c',o:'#e8b838',C:'#2e2e36',c:'#1e1e24',n:'#4a4a56',P:'#2c3c6c',B:'#3c2c2c'}}};
+function pjDe(v){return v==='e'||v==='l'?v:''}
 const HEART=['.X.X.','XXXXX','XXXXX','.XXX.','..X..'];
 let parts=[];const somb={};
 function sombra(h){return ramp(h)[2]}
-function armaMonito(a,t){const cab=a.pelo==='mono'?{f:['.....KKKK.....','....KjHHhK....',...CABEZA.corto.f],b:['.....KKKK.....','....KjHHhK....',...CABEZA.corto.b]}:CABEZA[a.pelo]||CABEZA.corto,front=(a.dy??1)>=0,flip=(a.dx||0)<-.2,largo=a.pelo==='largo';
+function armaMonito(a,t){if(PJ[a.pj])return armaPj(a,t);const cab=a.pelo==='mono'?{f:['.....KKKK.....','....KjHHhK....',...CABEZA.corto.f],b:['.....KKKK.....','....KjHHhK....',...CABEZA.corto.b]}:CABEZA[a.pelo]||CABEZA.corto,front=(a.dy??1)>=0,flip=(a.dx||0)<-.2,largo=a.pelo==='largo';
   const fr=a.mov?Math.floor((a.walk||0)*2.2)%4:0,blink=front&&(t+(a.seed||0))%3300<140,look=Math.abs(a.dx||0)>.35?1:0,pc=PELOS[a.hc]||PELOS[0],col=OK(a.col)?a.col:'#e40058';
   const rh=ramp(pc[0]),rc=ramp(col),ro=TORSOS[a.ropa]?a.ropa:'polera',pal={w:'#fcfcfc',O:'#4c7cc8',A:'#e43c58',a:'#a82848',F:'#f83c78',Y:'#fcd84c',K:'#2a1a2e',H:rh[1],h:rh[2],j:rh[0],R:'#e44c7c',S:'#fcd8b0',s:'#e8a088',r:'#f49c9c',E:'#1c1020',C:rc[1],c:rc[2],n:rc[0],L:'#5c3424',G:'#fcd474',P:'#3c3c7c',B:'#8c5430'};
   const head=(front?cab.f:cab.b).map((r,j)=>{if(!front||(j!==5&&j!==6))return r;const q=r.replace(/E/g,'S').split('');if(blink){if(j===6){q[4+look]='K';q[9+look]='K'}}else{q[4+look]='E';q[9+look]='E'}return q.join('')});
@@ -447,6 +456,10 @@ function armaMonito(a,t){const cab=a.pelo==='mono'?{f:['.....KKKK.....','....KjH
   if(acc==='lentes'&&front){const q5=head[b+5].split(''),q6=head[b+6].split('');for(let i=3;i<=11;i++)if(i!==7)q5[i]='K';q5[7]='K';[3,4,5,6,8,9,10,11].forEach(i=>q6[i]='K');q5[4]=q5[9]='w';head[b+5]=q5.join('');head[b+6]=q6.join('')}
   if(acc==='flor'){const sp=(j,i,c)=>{const q=head[b+j].split('');q[i]=c;head[b+j]=q.join('')};sp(1,10,'F');sp(2,9,'F');sp(2,10,'Y');sp(2,11,'F');sp(3,10,'F')}
   const rows=[...head,cuello,...TORSOS[ro],...PIES[fr]];return{rows,pal,hl,front,flip,fr}}
+function armaPj(a,t){const D=PJ[a.pj],front=(a.dy??1)>=0,flip=(a.dx||0)<-.2,fr=a.mov?Math.floor((a.walk||0)*2.2)%4:0,blink=front&&(t+(a.seed||0))%3300<140,look=Math.abs(a.dx||0)>.35?1:0;
+  const pal={w:'#fcfcfc',K:'#2a1a2e',E:'#1c1020',r:'#f49c9c',Y:'#fcd84c',...D.pal};
+  const head=(front?D.f:D.b).map((r,j)=>{if(!front||(j!==5&&j!==6))return r;if(a.pj==='e')return j===6&&blink?r.replace(/E/g,'g'):r;const q=r.replace(/E/g,a.pj==='e'?'l':'S').split('');if(blink){if(j===6){q[4+look]='K';q[9+look]='K'}}else{q[4+look]='E';q[9+look]='E'}return q.join('')});
+  const rows=[...head,front?D.cf:D.cb,...D.t,...PIES[fr]];return{rows,pal,hl:head.length,front,flip,fr}}
 function monito(ctx,a,t){const[sx,sy]=P(a.x+.5,a.y+.5),s=SPS(),{rows,pal,hl,flip,fr}=armaMonito(a,t);
   const breath=!a.mov&&Math.floor((t+(a.seed||0))/650)%2?s:0,bob=a.mov&&fr%2?s:0;
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(sx-5*s),Math.round(sy-s),10*s,2*s);
@@ -606,7 +619,7 @@ function dibCasa(t){
     EXHIB.forEach(e=>{const pis=CAT[e.t].pisable;items.push({d:e.x+e.y+(pis?.6:1),f:()=>{if(!pis)caja(ctx,e.x+.06,e.y+.06,e.x+.94,e.y+.94,0,.12,'#f8b800','#ac7c00','#7c4800');mueble(ctx,e.t,e.x,e.y,0,t,pis?0:.12);
       const[sx,sy]=P(e.x+.5,e.y+.5);tags.push({sx,sy:sy-Math.round(TW*(pis?.25:.95)),nm:'$'+CAT[e.t].p,k:'precio'})}})});
     items.push({d:MESON.x+MESON.y+1.1,f:()=>caja(ctx,MESON.x+.05,MESON.y+.1,MESON.x+.95,MESON.y+.9,0,.6,'#fce0a8','#ac7c00','#7c4800')});
-    items.push({d:PERCH.x+PERCH.y+1,f:()=>{perchero(ctx);const[px,py]=pz(PERCH.x+.5,PERCH.y+.5,1.9);tags.push({sx:px,sy:py,nm:'Ropa',k:'precio'})}});
+    items.push({d:PERCH.x+PERCH.y+1,f:()=>mueble(ctx,'planta',PERCH.x,PERCH.y,0,t,0)});
     const caj={nm:'Caja',col:'#00a800',pelo:'largo',x:CAJERA.x,y:CAJERA.y,dx:-1,dy:1,mov:false,seed:900};
     items.push({d:CAJERA.x+CAJERA.y+1,f:()=>{const[sx,sy]=monito(ctx,caj,t);tags.push({sx,sy,nm:'Caja',k:'vende'})}});
   }else if(plaza)dibPlaza(ctx,t,items,tags);else{dibFiesta(ctx,t,items,tags,g,WH);dibFestCasa(ctx,t,items,tags,g,WH);}if(!tienda&&!plaza)muebles.forEach(m=>{if(!m.p||m.t==='ventana'||!piso(g,m.x,m.y))return;const pis=CAT[m.t].pisable;items.push({d:m.x+m.y+(pis?.6:1),f:()=>{mueble(ctx,m.t,m.x,m.y,m.r,t,0,m.t==='refri'?postits():null);if(m.t==='planta')dibFlores(ctx,m,t);if(m.t==='refri'&&nuevas().length)burbuja(ctx,m,t)}})});
@@ -755,7 +768,7 @@ function pintaBodega(){const b=$('bodega');if(b.hidden)return;const cnt={};muebl
 $('bodega').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;selB=selB===b.dataset.b?null:b.dataset.b;selM=null;panelKey=null;sfx.clic();pintaBodega()};
 let panelKey=null;
 function tickUI(){let key='',html='';
-  if(escena==='tienda'&&!trans){const cx=Math.floor(me.x+.5),cy=Math.floor(me.y+.5);let best=null,bd=9;const enCaja=Math.max(Math.abs(MESON.x-cx),Math.abs(MESON.y-cy))<=1,enRopa=Math.max(Math.abs(PERCH.x-cx),Math.abs(PERCH.y-cy))<=1;
+  if(escena==='tienda'&&!trans){const cx=Math.floor(me.x+.5),cy=Math.floor(me.y+.5);let best=null,bd=9;const enCaja=Math.max(Math.abs(MESON.x-cx),Math.abs(MESON.y-cy))<=1,enRopa=false;
     EXHIB.forEach(e=>{const d=Math.max(Math.abs(e.x-cx),Math.abs(e.y-cy));if(d<=1&&d<bd){bd=d;best=e}});
     if(enRopa){key='ropa';html=`<b>Ropa y peinados</b><span>Peinados, ropa y accesorios para tu monito</span><div class="btns"><button class="pri" data-acc="ropa">Ver ropa</button></div>`}
     else if(enCaja){key='caja';html=`<b>Caja</b><span>Pinturas, papel mural, pisos y ventanas</span><div class="btns"><button class="pri" data-acc="catalogo">Ver catálogo</button></div>`}
@@ -1303,7 +1316,8 @@ pintaSwPelo();
 /* ---------- mi monito ---------- */
 $('swCol').innerHTML=COLS.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('');
 function marcaYo(){document.querySelectorAll('#swHc button').forEach(b=>b.classList.toggle('on',+b.dataset.h===yo.hc));document.querySelectorAll('#swCol button').forEach(b=>b.classList.toggle('on',b.dataset.c===yo.col));document.querySelectorAll('#swPelo button').forEach(b=>b.classList.toggle('on',b.dataset.p===yo.pelo))}
-function abrirYo(){$('nm').value=yo.nm;marcaYo();$('shYo').hidden=false}
+function abrirYo(){$('shYo').hidden=false}
+$('shYo').onclick=e=>{const b=e.target.closest('[data-pj]');if(!b)return;const k=pjDe(b.dataset.pj);yo={...yo,pj:k,nm:PJ[k].nm,col:PJ[k].pal.C};try{localStorage.setItem('nidito.yo',JSON.stringify(yo))}catch(e){}$('shYo').hidden=true;sfx.hola();presencia(true);estado()};
 $('bYo').onclick=()=>{sfx.clic();abrirYo()};
 $('swCol').onclick=e=>{const b=e.target.closest('[data-c]');if(b){yo.col=b.dataset.c;marcaYo();sfx.clic()}};
 $('swHc').innerHTML=PELOS.map((p,i)=>`<button data-h="${i}" style="background:${p[0]}" aria-label="${p[2]}"></button>`).join('');
@@ -1314,11 +1328,11 @@ $('bYoOk').onclick=()=>{yo.nm=$('nm').value.trim().slice(0,12);try{localStorage.
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
-  room.presence({nm:yo.nm,col:yo.col,pelo:yo.pelo,ro:yo.ropa,ac:yo.acc,x:r2(me.x),y:r2(me.y),dx:r2(me.dx),dy:r2(me.dy??1),mv:!!me.mov,l:escena,hc:yo.hc,v:casa?.v||0}).catch(()=>{})}
+  room.presence({nm:yo.nm,pj:yo.pj||'',col:yo.col,pelo:yo.pelo,ro:yo.ropa,ac:yo.acc,x:r2(me.x),y:r2(me.y),dx:r2(me.dx),dy:r2(me.dy??1),mv:!!me.mov,l:escena,hc:yo.hc,v:casa?.v||0}).catch(()=>{})}
 function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&isFinite(v)?Math.max(-1,Math.min(N+1,v)):0;
   const dir=v=>typeof v==='number'&&isFinite(v)?Math.max(-2,Math.min(2,v)):0;
-  const a={nm:typeof p.nm==='string'?p.nm.slice(0,12):'',col:OK(p.col)?p.col:'#0058f8',pelo:enR('pelo',p.pelo,'corto'),ropa:enR('ropa',p.ro,'polera'),acc:enR('acc',p.ac,'nada'),x:num(p.x),y:num(p.y),dx:dir(p.dx),dy:typeof p.dy==='number'?dir(p.dy):1,mov:false,seed:1700,hc:[0,1,2,3].includes(p.hc)?p.hc:0,l:['tienda','plaza'].includes(p.l)?p.l:'casa'};
-  if(old){Object.assign(old.a,{nm:a.nm,col:a.col,pelo:a.pelo,ropa:a.ropa,acc:a.acc,hc:a.hc,dx:a.dx,dy:a.dy,l:a.l});old.t={x:a.x,y:a.y};old.mv=p.mv===true;return old}return{peer:pr.peer,a,t:{x:a.x,y:a.y},mv:p.mv===true}}
+  const a={nm:typeof p.nm==='string'?p.nm.slice(0,12):'',pj:pjDe(p.pj),col:OK(p.col)?p.col:'#0058f8',pelo:enR('pelo',p.pelo,'corto'),ropa:enR('ropa',p.ro,'polera'),acc:enR('acc',p.ac,'nada'),x:num(p.x),y:num(p.y),dx:dir(p.dx),dy:typeof p.dy==='number'?dir(p.dy):1,mov:false,seed:1700,hc:[0,1,2,3].includes(p.hc)?p.hc:0,l:['tienda','plaza'].includes(p.l)?p.l:'casa'};
+  if(old){Object.assign(old.a,{nm:a.nm,pj:a.pj,col:a.col,pelo:a.pelo,ropa:a.ropa,acc:a.acc,hc:a.hc,dx:a.dx,dy:a.dy,l:a.l});old.t={x:a.x,y:a.y};old.mv=p.mv===true;return old}return{peer:pr.peer,a,t:{x:a.x,y:a.y},mv:p.mv===true}}
 (async()=>{
   try{db=await window.claude?.use?.('db')}catch(e){db=null}
   if(db){
