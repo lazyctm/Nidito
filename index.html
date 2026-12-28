@@ -295,7 +295,7 @@ input{-webkit-user-select:text;user-select:text}
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798429137";</script><script src="firebase-config.js?v=1798429137"></script><script src="shim.js?v=1798429137"></script><script>
+<script>window.NIDITO_V="1798429331";</script><script src="firebase-config.js?v=1798429331"></script><script src="shim.js?v=1798429331"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -1715,7 +1715,7 @@ function pintaBuzon(){$('buzCfg').hidden=!(yo.pj==='e'&&!buzUrl);const L=$('buzL
 function fijaBuzUrl(u){const nuevo=buzUrl!==u;buzUrl=u;try{localStorage.setItem('nidito.buzurl',u)}catch(e){}if(nuevo)setTimeout(enviaPendientes,1500)}
 let enviando=false;
 function mandaIdea(b){return fetch(buzUrl,{method:'POST',mode:'no-cors',body:JSON.stringify({de:b.de,txt:b.txt})}).then(()=>{b.env=true;try{localStorage.setItem('nidito.buzon',JSON.stringify(buzon))}catch(e){}if(db)db.doc('buzon/'+b.id).set(b).catch(()=>{});return true})}
-async function enviaPendientes(){if(enviando||!urlOk(buzUrl)||!yo.nm)return;enviando=true;let n=0;try{for(const b of buzon.filter(b=>!b.env&&b.de===yo.nm).slice(0,20).reverse()){try{await mandaIdea(b);n++}catch(e){break}}}finally{enviando=false}if(n)toast(n===1?'Se envió 1 idea que estaba pendiente.':'Se enviaron '+n+' ideas que estaban pendientes.')}
+async function enviaPendientes(){if(enviando||!urlOk(buzUrl)||!yo.nm)return;enviando=true;let n=0;try{for(const b of buzon.filter(b=>!b.env&&b.de===yo.nm&&b.ts>1798429400000).slice(0,20).reverse()){try{await mandaIdea(b);n++}catch(e){break}}}finally{enviando=false}if(n)toast(n===1?'Se envió 1 idea que estaba pendiente.':'Se enviaron '+n+' ideas que estaban pendientes.')}
 setTimeout(enviaPendientes,6000);
 $('bBuzon').onclick=()=>{sfx.clic();pintaBuzon();$('shBuzon').hidden=false};$('buzCerrar').onclick=()=>{sfx.clic();$('shBuzon').hidden=true};
 $('buzGuardaUrl').onclick=()=>{const u=$('buzUrl').value.trim();if(!urlOk(u)){sfx.mal();toast('Ese enlace no parece el de Apps Script (termina en /exec).');return}fijaBuzUrl(u);if(db)db.doc('datos/buzonurl').set({u}).catch(()=>{});sfx.feliz();toast('Buzón conectado.');pintaBuzon()};
