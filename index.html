@@ -21,7 +21,8 @@ button:focus-visible{outline:3px dashed #f8b800;outline-offset:3px}
 button.on{background:#f8b800;color:#000}
 button.pri{background:var(--acc);color:#fcfcfc}
 button.link{background:none;border:0;box-shadow:none;color:#fcfcfc;text-decoration:underline;text-shadow:2px 2px 0 #000}
-claude-header{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;background:#000;color:#fcfcfc;flex:none;--claude-color:#fcfcfc;--claude-background:#000;--claude-radius:0}
+claude-@keyframes latido{0%,100%{transform:scale(1)}12%{transform:scale(1.18)}24%{transform:scale(1)}36%{transform:scale(1.1)}}#amor{display:inline-block;animation:latido 2.4s ease-in-out infinite}.pulso{animation:brillo .7s ease-out!important}.baja{animation:tiembla .4s!important}@keyframes brillo{0%{transform:scale(1.5);color:#fcfcfc;text-shadow:0 0 6px #f8d878}100%{transform:scale(1)}}@keyframes tiembla{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}.tiles .tile{animation:sube .3s cubic-bezier(.2,.9,.3,1.3) both}.tiles .tile:nth-child(1){animation-delay:25ms}.tiles .tile:nth-child(2){animation-delay:50ms}.tiles .tile:nth-child(3){animation-delay:75ms}.tiles .tile:nth-child(4){animation-delay:100ms}.tiles .tile:nth-child(5){animation-delay:125ms}.tiles .tile:nth-child(6){animation-delay:150ms}.tiles .tile:nth-child(7){animation-delay:175ms}.tiles .tile:nth-child(8){animation-delay:200ms}.tiles .tile:nth-child(9){animation-delay:225ms}.tiles .tile:nth-child(10){animation-delay:250ms}.tiles .tile:nth-child(11){animation-delay:275ms}.tiles .tile:nth-child(12){animation-delay:300ms}.tiles .tile:nth-child(13){animation-delay:325ms}.panel:not([hidden]){animation:sube .2s ease-out}.tile:active{transform:scale(.94)}
+header{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;background:#000;color:#fcfcfc;flex:none;--claude-color:#fcfcfc;--claude-background:#000;--claude-radius:0}
 claude-header button{font-size:18px;min-height:28px;padding:0 8px;border:2px solid #fcfcfc;box-shadow:none;background:#000;color:#fcfcfc}
 .logo{font:400 12px "Press Start 2P",monospace;color:#f878f8;white-space:nowrap}
 .pill{font-size:18px;color:#b8f818;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
@@ -320,7 +321,7 @@ input{-webkit-user-select:text;user-select:text}
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798430294";</script><script src="firebase-config.js?v=1798430294"></script><script src="shim.js?v=1798430294"></script><script>
+<script>window.NIDITO_V="1798459550";</script><script src="firebase-config.js?v=1798459550"></script><script src="shim.js?v=1798459550"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -571,7 +572,7 @@ function armaPj(a,t){const D=PJ[a.pj],front=(a.dy??1)>=0,flip=(a.dx||0)<-.2,fr=a
 function monitoHi(ctx,a,t){const D=PJ[a.pj],front=(a.dy??1)>=0,flip=(a.dx||0)<-.2,fr=a.mov?Math.floor((a.walk||0)*2.2)%4:0,blink=front&&(t+(a.seed||0))%3300<140;
   const pal={K:'#2a1a2e',E:'#1c1020',w:'#fcfcfc',r:'#f49c9c',...D.pal,...PJHP[a.pj]},rows=PJH[a.pj][front?'f':'b'][fr],[sx,sy]=P(a.x+.5,a.y+.5),s=SPS(),h=s/2;
   const breath=!a.mov&&Math.floor((t+(a.seed||0))/650)%2?Math.max(1,Math.round(h)):0,bob=a.mov&&fr%2?s:0;
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(sx-5*s),Math.round(sy-s),10*s,2*s);
+  disco(ctx,sx+(a.ox||0)*.5,sy,5.5*s*(1-(a.jy||0)/(40*s)),1.8*s,'rgba(0,0,0,'+(a.jy?.22:.32)+')');
   if(a.bici)dibBici(ctx,sx,sy,s,a,t);const X=sx-14*h+(a.ox||0),Y=Math.round(sy-rows.length*h-bob-(a.jy||0)-(a.bici?3*s:0));let ultOjo=-1;if(blink)rows.forEach((r,j)=>{if(r.includes('E'))ultOjo=j});
   for(let j=rows.length-1;j>=0;j--){const d=j<19?breath:0,y0=Math.round(Y+j*h+d),y1=Math.round(Y+(j+1)*h+d);let row=rows[j];
     if(blink&&/[Ew]/.test(row))row=row.replace(/[Ew]/g,j===ultOjo?'K':'S');
@@ -579,7 +580,7 @@ function monitoHi(ctx,a,t){const D=PJ[a.pj],front=(a.dy??1)>=0,flip=(a.dx||0)<-.
   return[sx,Y]}
 function monito(ctx,a,t){if(PJH[a.pj])return monitoHi(ctx,a,t);const[sx,sy]=P(a.x+.5,a.y+.5),s=SPS(),{rows,pal,hl,flip,fr}=armaMonito(a,t);
   const breath=!a.mov&&Math.floor((t+(a.seed||0))/650)%2?s:0,bob=a.mov&&fr%2?s:0;
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(sx-5*s),Math.round(sy-s),10*s,2*s);
+  disco(ctx,sx+(a.ox||0)*.5,sy,5.5*s*(1-(a.jy||0)/(40*s)),1.8*s,'rgba(0,0,0,'+(a.jy?.22:.32)+')');
   const X=Math.round(sx-7*s),Y=Math.round(sy-rows.length*s-bob);
   rows.forEach((row,j)=>{const d=j<hl?breath:0;for(let i=0;i<14;i++){const ch=row[flip?13-i:i];if(ch==='.')continue;ctx.fillStyle=pal[ch];ctx.fillRect(X+i*s,Y+j*s+d,s,s)}});
   if(false&&a.pj==='e'&&(a.dy??1)>=0){const lk=Math.abs(a.dx||0)>.35?1:0,lw=Math.max(1,Math.round(s*.45)),y0=Math.round(Y+4.45*s+breath),y1=Math.round(Y+7.05*s+breath);ctx.fillStyle='#2e2230';
@@ -758,8 +759,8 @@ function dibCasa(t){
 /* ---------- plaza ---------- */
 function disco(c,cx,cy,rx,ry,col){c.fillStyle=col;ry=Math.max(1,ry);for(let yy=-Math.round(ry);yy<=Math.round(ry);yy++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(yy/ry)**2)));c.fillRect(Math.round(cx-w),Math.round(cy+yy),w*2+1,1)}}
 const pz=(x,y,z)=>{const[a,b]=P(x,y);return[a,b-Math.round(z*TW*.5)]};
-function arbol(c,x,y){const[sx,sy]=P(x+.5,y+.5),r=TW*.46,s=SC();disco(c,sx,sy,TW*.34,TW*.14,'rgba(0,0,0,.28)');
-  caja(c,x+.42,y+.42,x+.58,y+.58,0,.8,'#9c6c44','#7c4c2c','#5c341c');const cy=sy-TW*.85,bl=[[0,-r*.45,r*.7],[-r*.5,-r*.05,r*.6],[r*.5,0,r*.6],[0,r*.2,r*.68]];
+function arbol(c,x,y){let[sx,sy]=P(x+.5,y+.5);const r=TW*.46,s=SC();disco(c,sx,sy,TW*.34,TW*.14,'rgba(0,0,0,.28)');
+  caja(c,x+.42,y+.42,x+.58,y+.58,0,.8,'#9c6c44','#7c4c2c','#5c341c');const vien=Math.round(Math.sin(performance.now()/1100+x*1.7+y*.9)*s*1.2);sx+=vien;const cy=sy-TW*.85,bl=[[0,-r*.45,r*.7],[-r*.5,-r*.05,r*.6],[r*.5,0,r*.6],[0,r*.2,r*.68]];
   const es=estacion(),TC=es==='otono'?['#3c1c0c','#a84c14','#d8782c','#f8b84c','#7c340c','#fcd878']:es==='invierno'?['#0c2414','#14482c','#1c5c34','#3c8c4c','#0c3c1c','#5c9c6c']:['#0c2c14','#1c6c2c','#2c8c3c','#5cbc4c','#145c24','#8cd86c'];bl.forEach(([dx,dy,rr])=>disco(c,sx+dx,cy+dy,rr+s,rr*.82+s,TC[0]));bl.forEach(([dx,dy,rr])=>disco(c,sx+dx,cy+dy,rr,rr*.82,TC[1]));
   bl.forEach(([dx,dy,rr])=>disco(c,sx+dx-rr*.12,cy+dy-rr*.14,rr*.8,rr*.62,TC[2]));bl.forEach(([dx,dy,rr])=>disco(c,sx+dx-rr*.3,cy+dy-rr*.36,rr*.38,rr*.26,TC[3]));
   for(let i=0;i<16;i++){const a=hsh(x*31+y*7+i)*6.28,d=hsh(i*3+x*5+y)*r*.95;c.fillStyle=es==='primavera'&&i%4===0?'#fcb0cc':i%3?TC[4]:TC[5];c.fillRect(Math.round(sx+Math.cos(a)*d),Math.round(cy+Math.sin(a)*d*.8),s,s)}}
@@ -870,7 +871,7 @@ try{const n=JSON.parse(localStorage.getItem('nidito.monedas')||'null');if(Number
 function guardaMueble(m){try{localStorage.setItem('nidito.muebles',JSON.stringify(muebles))}catch(e){}
   if(db)db.doc('muebles/'+m.id).set({id:m.id,t:m.t,x:m.x,y:m.y,r:m.r,p:m.p}).catch(()=>toast('No pude guardar el mueble en línea.'))}
 function guardaMonedas(){try{localStorage.setItem('nidito.monedas',JSON.stringify(monedas))}catch(e){}if(db)db.doc('datos/billetera').set({n:monedas}).catch(()=>{})}
-function pintaMonedas(){$('monedas').textContent='$'+monedas}
+function pintaMonedas(){const el=$('monedas'),ant=+el.textContent.slice(1);el.textContent='$'+monedas;if(monedas!==ant&&!isNaN(ant)){el.classList.remove('pulso','baja');void el.offsetWidth;el.classList.add(monedas>ant?'pulso':'baja')}}
 function comprar(t){const c=CAT[t];if(!c)return;if(monedas<c.p){sfx.mal();toast('No alcanzan las monedas.');return}
   monedas-=c.p;guardaMonedas();pintaMonedas();const m={id:Math.random().toString(36).slice(2,10).padEnd(6,'0'),t,x:0,y:0,r:0,p:false};muebles.push(m);guardaMueble(m);
   sfx.caja();toast(c.n+' comprado. Quedó en la bodega de la casa.');panelKey=null;pintaBodega()}
@@ -1490,7 +1491,7 @@ const pareja=()=>peers[0]?.a.nm||(yo.pj==='e'?'Lisbet':yo.pj==='l'?'Esteban':'tu
 /* amor */
 let amor={xp:0};try{const v=JSON.parse(localStorage.getItem('nidito.amor')||'null');if(v&&Number.isFinite(v.xp))amor={xp:Math.max(0,Math.min(1e6,v.xp))}}catch(e){}
 const nivel=x=>Math.floor(Math.sqrt(x/20))+1;
-function pintaAmor(){$('amor').textContent='♥ Nv '+nivel(amor.xp)}
+function pintaAmor(){const el=$('amor'),t='♥ Nv '+nivel(amor.xp);if(el.textContent!==t&&el.textContent!=='♥ Nv 1'){el.classList.remove('pulso');void el.offsetWidth;el.classList.add('pulso')}el.textContent=t}
 function sumaAmor(n){const a=nivel(amor.xp);amor={xp:amor.xp+Math.round(n)};try{localStorage.setItem('nidito.amor',JSON.stringify(amor))}catch(e){}if(db)db.doc('datos/amor').set(amor).catch(()=>{});pintaAmor();
   if(nivel(amor.xp)>a){setTimeout(()=>{toast('¡Subieron al nivel de amor '+nivel(amor.xp)+'! Les llegan $30 de regalo.');monedas+=30;guardaMonedas();pintaMonedas();sfx.feliz()},900)}}
 pintaAmor();
@@ -1808,6 +1809,8 @@ function dibEmotes(ctx,t){const s=SPS(),todos=[me,...peers.filter(p=>p.a.l===esc
   if(CER)dibCeremonia(ctx,t,s)}
 /* ambiente: luciérnagas de noche, hojas y pétalos de día */
 function ambiente(ctx,t,s){if(['casa','tienda','iglesia'].includes(escena)||deco)return;const g=G(),n=oscuro()?14:9;
+  if(!oscuro()){for(let i=0;i<2;i++){const per=40000+i*13000,f=((t+i*21000)%per)/per,cx=-3+f*(g.w+6),cy=g.h*(.25+i*.45);const[a,b]=P(cx,cy);disco(ctx,a,b,TW*2.2,TW*.9,'rgba(20,20,50,.07)')}
+    const per=26000,f=(t%per)/per;if(f<.5){const W=ctx.canvas.width,x=-40+f*2*(W+80),y=ctx.canvas.height*.12+Math.sin(f*20)*6;ctx.fillStyle='#2a1a2e';for(let i=0;i<5;i++){const bx=x-i*9*s*(i%2?1:.8),by=y+Math.abs(i-2)*4*s,al=Math.floor(t/180+i)%2;ctx.fillRect(Math.round(bx-2*s),Math.round(by-(al?s:0)),2*s,Math.ceil(s/2)+1);ctx.fillRect(Math.round(bx),Math.round(by),2*s,Math.ceil(s/2)+1)}}}
   for(let i=0;i<n;i++){const bx=hsh(i*13+3)*g.w,by=hsh(i*29+7)*g.h;
     if(oscuro()){const x=bx+Math.sin(t/1700+i)*.6,y=by+Math.cos(t/2100+i*2)*.6,[sx,sy]=P(x,y),on=(Math.sin(t/400+i*1.7)+1)/2;if(on<.35)continue;ctx.fillStyle=on>.8?'#fcfc9c':'#c8e45c';ctx.fillRect(Math.round(sx),Math.round(sy-TW*.5-Math.sin(t/900+i)*TW*.2),Math.ceil(s),Math.ceil(s))}
     else{const per=9000+i*700,f=((t+i*1800)%per)/per,[sx,sy]=P(bx,by);const x=sx+f*TW*2+Math.sin(f*12+i)*TW*.2,y=sy-TW*2+f*TW*2.4;ctx.fillStyle=estacion()==='otono'?['#e47c24','#c84c1c'][i%2]:estacion()==='primavera'?['#fcb4d4','#fcfcfc'][i%2]:['#7cc844','#a8ec5c'][i%2];const fl=Math.floor(t/250+i)%2;ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(s*(fl?2:1)),Math.ceil(s))}}}
