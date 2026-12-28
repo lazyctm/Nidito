@@ -21,5 +21,7 @@ function iniciar(){if(listo)return listo;listo=(async()=>{
   window.nidFoto=(id,img)=>{R.ref('fotos/'+id).once('value').then(s=>{const v=s.val();if(typeof v==='string'&&v.startsWith('data:image/'))img.src=v})};
   return{db,room,assets}})();return listo}
 window.claude={use:async n=>{try{const s=await iniciar();return s[n]||null}catch(e){return null}}};
+async function revisaVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&window.NIDITO_V&&j.v!==window.NIDITO_V)location.replace(location.pathname+'?v='+j.v)}catch(e){}}
+revisaVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)revisaVersion()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
