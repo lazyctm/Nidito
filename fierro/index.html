@@ -61,7 +61,7 @@ p.sub,.sub{color:var(--tiza2)}
 .icono{width:46px;height:46px;border-radius:50%;background:rgba(30,32,34,.85);display:grid;place-items:center}
 .icono svg{width:22px;height:22px;stroke:var(--tiza);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .icono[aria-pressed=false]{opacity:.55}
-.aviso{position:absolute;left:12px;right:12px;top:calc(84px + var(--sup));padding:12px 14px;border-left:6px solid var(--amarillo);background:rgba(30,32,34,.9);font:600 20px/1.25 var(--texto);border-radius:4px;opacity:0;transform:translateY(-6px);transition:opacity .18s,transform .18s;pointer-events:none}
+.aviso{position:absolute;left:12px;right:12px;top:calc(118px + var(--sup));padding:12px 14px;border-left:6px solid var(--amarillo);background:rgba(30,32,34,.9);font:600 20px/1.25 var(--texto);border-radius:4px;opacity:0;transform:translateY(-6px);transition:opacity .18s,transform .18s;pointer-events:none}
 .aviso.on{opacity:1;transform:none}.aviso.mal{border-color:var(--rojo)}.aviso.info{border-color:var(--tiza2);font-weight:500;font-size:17px}
 .vista{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(84vw,380px);text-align:center;padding:16px;border-radius:12px;background:rgba(30,32,34,.9);font-weight:600;display:none}
 .vista.on{display:block}
@@ -90,6 +90,11 @@ p.sub,.sub{color:var(--tiza2)}
 .mes{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .mes div{background:var(--goma2);border-radius:6px;min-height:50px;padding:3px;font-size:12px;color:var(--tiza2)}
 .mes div.vacio{background:none}
+.maqbtn{position:absolute;left:12px;top:calc(70px + var(--sup));padding:6px 14px;border-radius:999px;background:rgba(30,32,34,.85);font-size:15px;font-weight:600;min-height:38px;text-decoration:underline;text-underline-offset:3px}
+.guia{display:none;position:absolute;left:50%;top:38%;width:min(74vw,360px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px dashed rgba(238,234,224,.8);border-radius:22px;pointer-events:none;box-shadow:0 0 0 2000px rgba(0,0,0,.28)}
+#entreno.modo-maq .guia{display:block}
+#entreno.modo-maq .abajo,#entreno.modo-maq .espera,#entreno.modo-maq .maqbtn,#entreno.modo-maq #btnEj,#entreno.modo-maq .vista{display:none}
+.lista small{display:block;font-weight:400;color:var(--tiza2);font-size:14px;line-height:1.3}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -102,7 +107,7 @@ p.sub,.sub{color:var(--tiza2)}
    <button class="btn" id="irAvance">Tu avance</button>
   </div>
   <button class="disco" id="btnEntrenar">Entrenar</button>
-  <p class="centro sub">Empieza a moverte y la cámara reconoce el ejercicio.</p>
+  <p class="centro sub">Muéstrale la máquina, empieza a moverte y la cámara reconoce el ejercicio.</p>
   <p class="centro mt"><button class="enlace" id="btnVideo">Analizar un video grabado</button></p>
   <input type="file" id="archivo" accept="video/*" hidden>
 
@@ -131,6 +136,8 @@ p.sub,.sub{color:var(--tiza2)}
    <button class="icono" id="btnFin" aria-label="Terminar entreno"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
  </div>
+ <button class="maqbtn" id="btnMaq">Sin máquina elegida</button>
+ <div class="guia" aria-hidden="true"></div>
  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
  <div class="vista" id="vista"></div>
  <p class="espera" id="espera">Empieza el ejercicio y lo reconozco solo.</p>
@@ -141,6 +148,7 @@ p.sub,.sub{color:var(--tiza2)}
  </div>
  <div class="hoja goma" id="hojaSerie"></div>
  <div class="hoja goma" id="hojaEj"></div>
+ <div class="hoja goma" id="hojaMaq"></div>
  <div class="carga goma" id="carga"><p id="cargaTxt">Preparando el detector de postura…</p><p><button class="btn" id="cargaVolver" hidden>Volver</button></p></div>
 </section>
 

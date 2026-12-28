@@ -50,12 +50,13 @@ function features(lm, wl, ar) {
   f.wristUpL = (lm[11].y - lm[15].y) / tl; f.wristUpR = (lm[12].y - lm[16].y) / tl;
   f.wristUp = wavg(f.wristUpL, al, f.wristUpR, ar2);
   f.shW = d2(P(11), P(12)) / tl;
+  f.chin = ((lm[15].y + lm[16].y) / 2 - lm[0].y) / tl;
   f.kneeSpread = Math.abs(lm[25].x - lm[26].x) / Math.max(Math.abs(lm[27].x - lm[28].x), 0.01);
   f.upperVis = Math.min(Math.max(v.ls, v.rs), Math.max(v.lh, v.rh));
   f.fullVis = Math.min(f.upperVis, Math.max(v.lk, v.rk), Math.max(v.la, v.ra));
   return f;
 }
-const SMOOTH = ['kneeL', 'kneeR', 'hipL', 'hipR', 'elbL', 'elbR', 'abdL', 'abdR', 'knee', 'hip', 'elb', 'abd', 'kneeMin', 'kneeAsym', 'hipAsym', 'elbAsym', 'abdAsym', 'tilt', 'line', 'sag', 'wristUpL', 'wristUpR', 'wristUp', 'shW', 'kneeSpread'];
+const SMOOTH = ['kneeL', 'kneeR', 'hipL', 'hipR', 'elbL', 'elbR', 'abdL', 'abdR', 'knee', 'hip', 'elb', 'abd', 'kneeMin', 'kneeAsym', 'hipAsym', 'elbAsym', 'abdAsym', 'tilt', 'line', 'sag', 'wristUpL', 'wristUpR', 'wristUp', 'shW', 'kneeSpread', 'chin'];
 
 /* ---------- Ejercicios ---------- */
 const EX = {
@@ -170,6 +171,143 @@ const EX = {
   }
 };
 
+
+/* Ejercicios de máquinas: se buscan cuando la máquina los permite */
+Object.assign(EX, {
+  press_banca: {
+    nombre: 'Press de banca', color: '#B23A48', piernas: false,
+    tip: 'Celular de lado, a la altura del banco. Que se vean tus brazos y el torso.',
+    cuenta: { sig: f => f.elb, rest: 150, act: 100, dir: -1 },
+    det: S => S('tilt').lo > 50,
+    cuadro: [{ k: 'parejo', m: 'Sube los dos brazos parejo', t: f => f.bothArms && f.elbAsym > 25 }],
+    fin: [{ k: 'profundidad', m: 'Baja la barra hasta el pecho', t: r => r.ext > 95 }],
+    bloqueo: { min: 155, k: 'bloqueo', m: 'Estira bien los brazos arriba' },
+    parcial: 'Baja más la barra para que cuente'
+  },
+  jalon: {
+    nombre: 'Jalón al pecho', color: '#3E7CB1', piernas: false,
+    tip: 'Celular de lado o de frente, a unos 2 metros. Que se vean tus brazos estirados arriba.',
+    cuenta: { sig: f => f.elb, rest: 145, act: 90, dir: -1 },
+    det: S => S('wristUp').hi > 0.6,
+    cuadro: [{ k: 'atras', m: 'No te tires tan atrás, inclínate solo un poco', t: f => f.tilt > 30 }],
+    fin: [
+      { k: 'completo', m: 'Baja la barra hasta el pecho', t: r => r.ext > 80 },
+      { k: 'rapido', m: 'Sube la barra controlado', t: r => r.dur < 0.9 }
+    ],
+    parcial: 'Baja más la barra para que cuente'
+  },
+  remo: {
+    nombre: 'Remo', color: '#5B8C5A', piernas: false,
+    tip: 'Celular de lado, a la altura del pecho. Que se vean tus brazos y la espalda.',
+    cuenta: { sig: f => f.elb, rest: 140, act: 95, dir: -1 },
+    det: S => S('wristUp').hi < 0.4 && S('abd').range > 20,
+    cuadro: [{ k: 'balanceo', m: 'No balancees el torso, tira con la espalda', t: (f, r) => Math.abs(f.tilt - r.f0.tilt) > 15 }],
+    fin: [
+      { k: 'completo', m: 'Lleva los codos más atrás', t: r => r.ext > 85 },
+      { k: 'rapido', m: 'Más lento, controla la vuelta', t: r => r.dur < 0.8 }
+    ],
+    parcial: 'Tira más atrás para que cuente'
+  },
+  triceps: {
+    nombre: 'Tríceps en polea', color: '#C7A14A', piernas: false,
+    tip: 'Celular de lado, a la altura del pecho. Que se vea de la cabeza a la cadera.',
+    cuenta: { sig: f => f.elb, rest: 100, act: 150, dir: 1 },
+    det: S => S('abd').hi < 50 && S('wristUp').hi < 0.2,
+    cuadro: [{ k: 'codo', m: 'Codos pegados al cuerpo', t: f => f.abd > 35 }],
+    fin: [
+      { k: 'completo', m: 'Estira los brazos completos abajo', t: r => r.ext < 158 },
+      { k: 'rapido', m: 'Más lento al subir', t: r => r.dur < 0.8 }
+    ],
+    parcial: 'Estira más abajo para que cuente'
+  },
+  prensa: {
+    nombre: 'Prensa de piernas', color: '#A4462E', piernas: true,
+    tip: 'Celular de lado, a la altura de la máquina. Que se vean cadera, rodillas y pies.',
+    cuenta: { sig: f => f.knee, rest: 145, act: 100, dir: -1 },
+    det: S => S('hip').hi < 150,
+    cuadro: [],
+    fin: [{ k: 'profundidad', m: 'Baja más, hasta que las rodillas queden en 90 grados', t: r => r.ext > 95 }],
+    exceso: { max: 174, k: 'rodillas', m: 'No estires del todo las rodillas arriba, déjalas apenas dobladas' },
+    parcial: 'Baja más para que cuente'
+  },
+  extension: {
+    nombre: 'Extensión de piernas', color: '#D8763A', piernas: true,
+    tip: 'Celular de lado, a la altura del asiento. Que se vean cadera, rodillas y pies.',
+    cuenta: { sig: f => f.knee, rest: 115, act: 150, dir: 1 },
+    det: S => S('hip').hi < 130,
+    cuadro: [],
+    fin: [
+      { k: 'completo', m: 'Estira las piernas completas arriba', t: r => r.ext < 160 },
+      { k: 'rapido', m: 'Baja controlado, sin dejar caer el peso', t: r => r.dur < 1 }
+    ],
+    parcial: 'Estira más para que cuente'
+  },
+  curl_femoral: {
+    nombre: 'Curl femoral', color: '#4C6E91', piernas: true,
+    tip: 'Celular de lado. Que se vean cadera, rodillas y pies.',
+    cuenta: { sig: f => f.knee, rest: 150, act: 105, dir: -1 },
+    cuadro: [],
+    fin: [
+      { k: 'completo', m: 'Lleva los talones más cerca de los glúteos', t: r => r.ext > 90 },
+      { k: 'rapido', m: 'Más lento, controla la vuelta', t: r => r.dur < 0.9 }
+    ],
+    parcial: 'Dobla más las rodillas para que cuente'
+  },
+  dominadas: {
+    nombre: 'Dominadas', color: '#7B8D42', piernas: false,
+    tip: 'Celular un poco lejos, que se vean la barra y tu cuerpo completo.',
+    cuenta: { sig: f => f.elb, rest: 145, act: 95, dir: -1 },
+    det: S => S('wristUp').lo > 0.4,
+    acc: (f, r) => { r.aux.chin = Math.max(r.aux.chin == null ? -9 : r.aux.chin, f.chin); },
+    cuadro: [{ k: 'balanceo', m: 'Sin balanceo, sube controlado', t: (f, r) => Math.abs(f.tilt - r.f0.tilt) > 20 }],
+    fin: [{ k: 'menton', m: 'Sube hasta que el mentón pase la barra', t: r => r.aux.chin < -0.05 }],
+    bloqueo: { min: 150, k: 'bloqueo', m: 'Baja completo, hasta estirar los brazos' },
+    parcial: 'Sube más para que cuente'
+  },
+  fondos: {
+    nombre: 'Fondos en paralelas', color: '#8C5A9E', piernas: false,
+    tip: 'Celular de lado, que se vea tu cuerpo completo.',
+    cuenta: { sig: f => f.elb, rest: 145, act: 100, dir: -1 },
+    det: S => S('wristUp').hi < -0.1,
+    cuadro: [{ k: 'torso', m: 'No te inclines tanto adelante', t: f => f.tilt > 50 }],
+    fin: [{ k: 'profundidad', m: 'Baja hasta que los codos queden en 90 grados', t: r => r.ext > 95 }],
+    bloqueo: { min: 150, k: 'bloqueo', m: 'Estira bien los brazos arriba' },
+    parcial: 'Baja más para que cuente'
+  },
+  abdominales: {
+    nombre: 'Abdominales', color: '#3F9E94', piernas: true,
+    tip: 'Celular en el suelo, de lado. Que se vea todo tu cuerpo.',
+    cuenta: { sig: f => f.tilt, rest: 78, act: 62, dir: -1 },
+    det: S => S('tilt').hi > 70,
+    cuadro: [],
+    fin: [{ k: 'rapido', m: 'Más lento, sin tirones', t: r => r.dur < 0.8 }],
+    parcial: 'Sube un poco más los hombros'
+  }
+});
+EX.sentadilla.det = S => S('hip').hi > 145;
+EX.estocada.det = S => S('hipAsym').hi > 45;
+EX.peso_muerto.det = S => S('knee').lo >= 105 && S('tilt').range > 30;
+EX.flexiones.det = S => S('tilt').lo > 55;
+EX.curl.det = S => Math.min(S('abdL').hi, S('abdR').hi) < 60;
+EX.press.det = S => S('wristUp').hi > 0.75;
+EX.laterales.det = S => S('elb').lo > 110 && S('wristUp').hi < 0.5;
+
+/* Máquinas y los ejercicios que se hacen en cada una */
+const MAQ = {
+  mancuernas: { nombre: 'Mancuernas', ej: ['curl', 'press', 'laterales', 'remo', 'estocada', 'sentadilla', 'peso_muerto'] },
+  barra: { nombre: 'Barra libre o rack', ej: ['sentadilla', 'peso_muerto', 'press', 'curl', 'remo', 'estocada'] },
+  smith: { nombre: 'Máquina Smith', ej: ['sentadilla', 'press', 'estocada', 'press_banca'] },
+  banco: { nombre: 'Banco de press', ej: ['press_banca'] },
+  polea_alta: { nombre: 'Máquina de jalón', ej: ['jalon'] },
+  polea: { nombre: 'Polea', ej: ['triceps', 'curl', 'remo', 'laterales'] },
+  prensa: { nombre: 'Prensa de piernas', ej: ['prensa'] },
+  extension: { nombre: 'Máquina de extensión de piernas', ej: ['extension'] },
+  femoral: { nombre: 'Máquina de curl femoral', ej: ['curl_femoral'] },
+  barra_fija: { nombre: 'Barra de dominadas', ej: ['dominadas'] },
+  paralelas: { nombre: 'Paralelas', ej: ['fondos'] },
+  suelo: { nombre: 'Colchoneta o suelo', ej: ['flexiones', 'plancha', 'abdominales', 'sentadilla', 'estocada'] }
+};
+
 /* ---------- Reconocer el ejercicio ---------- */
 function stats(win, k) {
   const a = []; for (const f of win) { const x = f[k]; if (x != null && isFinite(x)) a.push(x); }
@@ -179,7 +317,7 @@ function stats(win, k) {
   const lo = q(0.1), hi = q(0.9);
   return { lo, hi, med: q(0.5), range: hi - lo, n: a.length };
 }
-function classify(win) {
+function classifyBase(win) {
   if (win.length < 12) return null;
   const S = k => stats(win, k);
   const tilt = S('tilt'), knee = S('knee'), hip = S('hip'), elb = S('elb'), abd = S('abd'), wup = S('wristUp'), hasym = S('hipAsym');
@@ -202,6 +340,39 @@ function classify(win) {
     if ((eL.range > 50 && aL.hi < 60) || (eR.range > 50 && aR.hi < 60)) return 'curl';
   }
   return null;
+}
+
+
+/* Con una máquina elegida, solo se buscan sus ejercicios */
+function classify(win, perm) {
+  const c = classifyBase(win);
+  if (!perm) return c;
+  if (win.length < 12) return null;
+  const S = k => stats(win, k);
+  if (c === 'curl' && perm.has('triceps') && Math.min(S('elbL').lo, S('elbR').lo) > 65) return 'triceps';
+  if (c && perm.has(c)) return c;
+  let best = null, bs = 0;
+  for (const ex of perm) {
+    const d = EX[ex];
+    if (d.tiempo) {
+      const t = S('tilt'), dur = (win[win.length - 1].t - win[0].t) / 1000;
+      if (t.lo > 55 && t.range < 12 && S('elb').range < 15 && dur > 2 && !best) best = ex;
+      continue;
+    }
+    if (d.det && !d.det(S)) continue;
+    const q = d.cuenta, sides = d.brazos ? ['L', 'R'] : [''];
+    for (const sd of sides) {
+      const a = [];
+      for (const f of win) { const x = q.sig(f, sd); if (x != null && isFinite(x)) a.push(x); }
+      if (a.length < 10) continue;
+      a.sort((x, y) => x - y);
+      const lo = a[Math.floor(a.length * 0.1)], hi = a[Math.floor(a.length * 0.9)];
+      const ok = q.dir < 0 ? lo <= q.act + 3 && hi >= q.rest - 3 : hi >= q.act - 3 && lo <= q.rest + 3;
+      const sc = (hi - lo) / Math.abs(q.rest - q.act);
+      if (ok && sc > bs) { bs = sc; best = ex; }
+    }
+  }
+  return best;
 }
 
 /* ---------- Contador de repeticiones ---------- */
@@ -247,7 +418,7 @@ Counter.prototype.step = function (f, t, out) {
 const calidad = fallas => Math.max(30, 100 - 22 * fallas.length);
 
 /* ---------- Motor ---------- */
-function Engine() { this.buf = []; this.ex = null; this.manual = null; this.cand = null; this.candT = 0; this.sm = null; this.lastT = null; this.noPoseT = null; this.vista = 'ok'; this.cool = {}; this.lastCue = 0; this._reset(); }
+function Engine() { this.buf = []; this.ex = null; this.manual = null; this.cand = null; this.candT = 0; this.sm = null; this.lastT = null; this.noPoseT = null; this.vista = 'ok'; this.cool = {}; this.lastCue = 0; this.permitidos = null; this._reset(); }
 Engine.prototype._reset = function () {
   this.reps = []; this.plank = 0; this.plankBuena = 0; this.plankLast = null; this.plankSeg = 0;
   const def = this.ex && EX[this.ex];
@@ -259,6 +430,13 @@ Engine.prototype.setManual = function (ex, t) {
   return out;
 };
 Engine.prototype.endSet = function () { this._reset(); };
+Engine.prototype.setPermitidos = function (lista, t) {
+  this.permitidos = lista && lista.length ? new Set(lista) : null;
+  this.cand = null; this.manual = null;
+  if (this.permitidos && lista.length === 1) return this.setManual(lista[0], t);
+  if (this.ex && this.permitidos && !this.permitidos.has(this.ex)) { this.ex = null; this._reset(); }
+  return [];
+};
 Engine.prototype._vista = function (s, out, m) { if (s !== this.vista) { this.vista = s; out.push({ type: 'vista', estado: s, m: m || '' }); } };
 Engine.prototype._cue = function (key, m, t, out) {
   if (t - (this.cool[key] || -1e9) < 3500 || t - this.lastCue < 1200) return;
@@ -284,7 +462,7 @@ Engine.prototype.push = function (lm, wl, ar, t) {
   if (this.ex && EX[this.ex].piernas && f.fullVis < 0.45) this._vista('lejos', out, 'Aléjate un poco: necesito verte de cabeza a pies.');
   else this._vista('ok', out);
   if (!this.manual) {
-    const c = classify(this.buf.filter(x => t - x.t <= 2600));
+    const c = classify(this.buf.filter(x => t - x.t <= 2600), this.permitidos);
     if (c !== this.cand) { this.cand = c; this.candT = t; }
     const need = this.reps.length || this.plankSeg ? 1500 : 900;
     if (c && c !== this.ex && t - this.candT >= need) this._switch(c, t, out, true);
@@ -322,8 +500,11 @@ Engine.prototype._step = function (f, t, out, quiet) {
     if (e.k === 'aviso') { if (!quiet) this._cue(e.key, e.m, t, out); }
     else if (e.k === 'parcial') { if (!quiet) this._cue('parcial', e.m, t, out); }
     else if (e.k === 'start') {
-      const b = def.bloqueo, last = this.reps[this.reps.length - 1];
-      if (b && last && e.restExt != null && e.restExt < b.min && !last.fallas.some(x => x.k === b.k)) {
+      const last = this.reps[this.reps.length - 1];
+      let b = null;
+      if (def.bloqueo && e.restExt != null && e.restExt < def.bloqueo.min) b = def.bloqueo;
+      if (def.exceso && e.restExt != null && e.restExt > def.exceso.max) b = def.exceso;
+      if (b && last && !last.fallas.some(x => x.k === b.k)) {
         last.fallas.push({ k: b.k, m: b.m }); last.calidad = calidad(last.fallas);
         out.push({ type: 'correccion', ex, n: last.n, calidad: last.calidad, fallas: last.fallas.slice() });
         if (!quiet) this._cue(b.k, b.m, t, out);
@@ -344,6 +525,6 @@ Engine.prototype._step = function (f, t, out, quiet) {
   }
 };
 
-const api = { create: () => new Engine(), EX, features, classify, calidad };
+const api = { create: () => new Engine(), EX, MAQ, features, classify, calidad };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else G.FierroEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

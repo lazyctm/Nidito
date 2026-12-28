@@ -1,4 +1,4 @@
-import { PoseLandmarker, FilesetResolver } from './mp/vision_bundle.mjs';
+import { PoseLandmarker, FilesetResolver, ImageEmbedder } from './mp/vision_bundle.mjs';
 
 const M = window.FierroEngine, EX = M.EX;
 const $ = s => document.querySelector(s);
@@ -9,13 +9,13 @@ const DEF = { voz: true, descanso: 90, camara: 'user' };
 function cargar() {
   let d = {};
   try { d = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-  return { entrenos: Array.isArray(d.entrenos) ? d.entrenos : [], ajustes: Object.assign({}, DEF, d.ajustes || {}) };
+  return { entrenos: Array.isArray(d.entrenos) ? d.entrenos : [], maquinas: d.maquinas && typeof d.maquinas === 'object' ? d.maquinas : {}, ajustes: Object.assign({}, DEF, d.ajustes || {}) };
 }
 let db = cargar();
 const DEMO = /[?&]demo/.test(location.search);
 if (DEMO) { // datos de muestra para revisar pantallas; no se guardan
   const dia = n => Date.now() - n * 864e5, S = (ex, reps, kg, cal, f) => ({ ex, reps, seg: ex === 'plancha' ? reps : 0, kg, calidad: cal, fallas: f || {}, t0: 0, t1: 0, detalle: [] });
-  db = { ajustes: Object.assign({}, DEF, { voz: false }), entrenos: [
+  db = { maquinas: {}, ajustes: Object.assign({}, DEF, { voz: false }), entrenos: [
     { id: 1, inicio: dia(8), fin: dia(8) + 2.7e6, origen: 'camara', series: [S('sentadilla', 10, 40, 72, { pecho: 3 }), S('sentadilla', 9, 40, 78, { profundidad: 2 }), S('curl', 12, 10, 82, { codo: 2 })] },
     { id: 2, inicio: dia(5), fin: dia(5) + 2.4e6, origen: 'camara', series: [S('flexiones', 15, null, 86), S('flexiones', 12, null, 80, { cadera_abajo: 2 }), S('plancha', 45, null, 91)] },
     { id: 3, inicio: dia(1), fin: dia(1) + 3e6, origen: 'camara', series: [S('sentadilla', 10, 45, 84, { pecho: 1 }), S('sentadilla', 10, 45, 88), S('sentadilla', 8, 50, 76, { profundidad: 2 }), S('curl', 12, 12, 90)] }] };
@@ -112,20 +112,27 @@ function decir(t) {
 }
 
 /* ---------- Detector ---------- */
-let lmk = null;
+let lmk = null, fsRes = null, embedObj;
 async function detector() {
   if (lmk) return lmk;
-  const fs = await FilesetResolver.forVisionTasks(new URL('mp/wasm', location.href).href.replace(/\/$/, ''));
+  const fs = fsRes = await FilesetResolver.forVisionTasks(new URL('mp/wasm', location.href).href.replace(/\/$/, ''));
   const op = d => ({ baseOptions: { modelAssetPath: new URL('mp/pose_landmarker_lite.task', location.href).href, delegate: d }, runningMode: 'VIDEO', numPoses: 1 });
   try { lmk = await PoseLandmarker.createFromOptions(fs, op('GPU')); }
   catch (e) { lmk = await PoseLandmarker.createFromOptions(fs, op('CPU')); }
   return lmk;
 }
 
+async function embedder() {
+  if (embedObj !== undefined) return embedObj;
+  try { embedObj = await ImageEmbedder.createFromOptions(fsRes, { baseOptions: { modelAssetPath: new URL('mp/mobilenet_v3_small.tflite', location.href).href, delegate: 'CPU' }, runningMode: 'IMAGE', l2Normalize: true }); }
+  catch (e) { embedObj = false; }
+  return embedObj;
+}
+
 /* ---------- Entreno ---------- */
 const video = $('#video'), lienzo = $('#lienzo'), ctx = lienzo.getContext('2d');
 let stream = null, corriendo = false, eng = null, entreno = null, serie = null, ultimaAct = 0, deArchivo = false;
-let wake = null, lastVT = -1, destello = { hasta: 0, color: '' }, avisoT = null, descansoHasta = 0, descansoDicho = true, tipsVistos = {};
+let modo = 'entreno', maqActual = null, wake = null, lastVT = -1, destello = { hasta: 0, color: '' }, avisoT = null, descansoHasta = 0, descansoDicho = true, tipsVistos = {};
 const CON = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32]];
 
 function ajustarLienzo() {
@@ -162,7 +169,9 @@ async function empezar(archivo) {
       $('#carga').hidden = true; eng = M.create(); entreno = { id: 9, inicio: Date.now(), series: [] };
       pintarEjercicio('sentadilla', false); $('#espera').hidden = true;
       serie = { ex: 'sentadilla', t0: Date.now(), kg: 45, seg: 0, reps: [100, 100, 78, 100, 56, 100, 100].map((c, i) => ({ n: i + 1, calidad: c, fallas: [] })) };
-      pintarSerie(); mostrarAviso('Pecho arriba, no te vayas tan adelante', 'mal', 60000); return;
+      pintarSerie(); mostrarAviso('Pecho arriba, no te vayas tan adelante', 'mal', 60000);
+      if (/maq/.test(location.search)) { serie = null; listaMaquinas([1], [['prensa', 0.8]]); $('#entreno').classList.add('modo-maq'); }
+      return;
     }
     if (e && e.name === 'NotAllowedError') return errorCarga('Chrome no tiene permiso para usar la cámara. Toca el candado junto a la dirección, activa Cámara y vuelve a intentarlo.');
     if (e && e.name === 'NotFoundError') return errorCarga('No encontré una cámara en este equipo.');
@@ -174,7 +183,7 @@ async function empezar(archivo) {
   pintarEjercicio(null, false); pintarSerie(); mostrarVista('ok');
   $('#espera').hidden = false; $('#btnVoz').setAttribute('aria-pressed', db.ajustes.voz && vozSesion);
   corriendo = true; ultimaAct = performance.now(); pedirWake();
-  if (!archivo) decir('Listo. Empieza cuando quieras.');
+  if (!archivo) modoMaquina(); else { maqActual = null; modo = 'entreno'; $('#btnMaq').textContent = 'Sin máquina elegida'; }
   requestAnimationFrame(bucle);
 }
 $('#btnEntrenar').onclick = () => empezar(null);
@@ -185,6 +194,7 @@ function bucle() {
   if (!corriendo) return;
   requestAnimationFrame(bucle);
   const ahora = performance.now();
+  if (modo === 'maquina') { if (video.readyState >= 2) dibujar(null); return; }
   if (video.readyState >= 2 && video.currentTime !== lastVT) {
     lastVT = video.currentTime;
     let res = null;
@@ -262,7 +272,8 @@ function pintarEjercicio(ex, manual) {
   const d = ex && EX[ex];
   $('#ejPunto').style.background = d ? d.color : 'var(--goma3)';
   $('#ejNombre').textContent = d ? d.nombre : 'Esperando movimiento';
-  $('#ejModo').textContent = d ? (manual ? 'Elegido por ti' : 'Detectado solo') : 'Toca para elegir el ejercicio';
+  const unica = maqActual && M.MAQ[maqActual].ej.length === 1;
+  $('#ejModo').textContent = d ? (manual ? (unica ? 'Por la máquina' : 'Elegido por ti') : 'Detectado solo') : 'Toca para elegir el ejercicio';
 }
 function asegurarSerie(ex) {
   if (serie && serie.ex === ex) return;
@@ -290,7 +301,7 @@ function cerrarSerie(reiniciarMotor) {
   pintarSerie();
   if (!(s.reps.length || s.seg >= 5)) return;
   const fc = {}; s.reps.forEach(r => r.fallas.forEach(k => fc[k] = (fc[k] || 0) + 1));
-  const reg = { ex: s.ex, reps: s.reps.length, seg: s.seg, calidad: s.seg ? s.calPlancha : Math.round(promedio(s.reps.map(r => r.calidad))), fallas: fc, kg: s.kg, t0: s.t0, t1: Date.now(), detalle: s.reps.map(r => r.calidad) };
+  const reg = { maq: maqActual, ex: s.ex, reps: s.reps.length, seg: s.seg, calidad: s.seg ? s.calPlancha : Math.round(promedio(s.reps.map(r => r.calidad))), fallas: fc, kg: s.kg, t0: s.t0, t1: Date.now(), detalle: s.reps.map(r => r.calidad) };
   entreno.series.push(reg); guardarEntreno();
   hojaSerie(reg);
 }
@@ -340,10 +351,11 @@ $('#btnEj').onclick = () => {
   const h = $('#hojaEj');
   h.innerHTML = `<h3>¿Qué ejercicio vas a hacer?</h3><p class="sub mt">Si lo eliges, dejo de adivinar.</p><div class="lista mt">
    <button data-ej=""><span class="punto" style="background:var(--goma3)"></span>Que lo detecte solo</button>
-   ${Object.entries(EX).map(([k, d]) => `<button data-ej="${k}"><span class="punto" style="background:${d.color}"></span>${esc(d.nombre)}</button>`).join('')}</div>
-   <div class="acciones"><button class="btn" id="ejCerrar">Cerrar</button></div>`;
+   ${(maqActual ? M.MAQ[maqActual].ej : Object.keys(EX)).map(k => `<button data-ej="${k}"><span class="punto" style="background:${EX[k].color}"></span>${esc(EX[k].nombre)}</button>`).join('')}</div>
+   <div class="acciones"><button class="btn" id="ejMaq">Cambiar máquina</button><button class="btn" id="ejCerrar">Cerrar</button></div>`;
   h.classList.add('on');
   h.querySelector('#ejCerrar').onclick = () => cerrarHoja('#hojaEj');
+  h.querySelector('#ejMaq').onclick = modoMaquina;
   h.querySelectorAll('[data-ej]').forEach(b => b.onclick = () => {
     const ex = b.dataset.ej || null;
     cerrarHoja('#hojaEj');
@@ -356,6 +368,66 @@ $('#btnEj').onclick = () => {
 $('#btnVoz').onclick = () => { db.ajustes.voz = !db.ajustes.voz; guardar(); $('#btnVoz').setAttribute('aria-pressed', db.ajustes.voz && vozSesion); if (!db.ajustes.voz && 'speechSynthesis' in window) speechSynthesis.cancel(); };
 $('#btnGirar').onclick = async () => { if (deArchivo) return; db.ajustes.camara = db.ajustes.camara === 'user' ? 'environment' : 'user'; guardar(); try { await abrirCamara(); } catch (e) { mostrarAviso('No pude cambiar de cámara.', 'mal'); } };
 $('#btnFin').onclick = terminar;
+$('#btnMaq').onclick = modoMaquina;
+
+/* ---------- Mostrar la máquina ---------- */
+const capt = document.createElement('canvas'); capt.width = capt.height = 256;
+function huella() {
+  const vw = video.videoWidth, vh = video.videoHeight, m = Math.min(vw, vh) * 0.8;
+  capt.getContext('2d').drawImage(video, (vw - m) / 2, (vh - m) / 2, m, m, 0, 0, 256, 256);
+  return Array.from(embedObj.embed(capt).embeddings[0].floatEmbedding, x => Math.round(x * 1000) / 1000);
+}
+function coseno(a, b) { let s = 0, na = 0, nb = 0; for (let i = 0; i < a.length; i++) { s += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; } return s / Math.sqrt(na * nb || 1); }
+const parecidas = v => Object.entries(db.maquinas).filter(([k, l]) => M.MAQ[k] && l.length).map(([k, l]) => [k, Math.max(...l.map(e => coseno(v, e)))]).sort((a, b) => b[1] - a[1]);
+function modoMaquina() {
+  if (!eng) return;
+  if (serie) cerrarSerie(true);
+  modo = 'maquina'; $('#entreno').classList.add('modo-maq');
+  ['#hojaSerie', '#hojaEj'].forEach(cerrarHoja);
+  const h = $('#hojaMaq');
+  h.innerHTML = `<h3>Muéstrame la máquina</h3><p class="sub mt">Apunta la cámara a la máquina o a las pesas que vas a usar, dentro del cuadro, y toca Listo. Así busco solo los ejercicios que se hacen ahí.</p>
+   <div class="acciones"><button class="btn claro" id="mListo">Listo</button><button class="btn" id="mLista">Elegir de la lista</button><button class="btn" id="mSin">Sin máquina</button></div>`;
+  h.classList.add('on');
+  h.querySelector('#mListo').onclick = capturarMaquina;
+  h.querySelector('#mLista').onclick = () => listaMaquinas(null, []);
+  h.querySelector('#mSin').onclick = () => usarMaquina(null, null);
+  decir('Muéstrame la máquina');
+}
+async function capturarMaquina() {
+  const b = $('#mListo'); if (b) { b.disabled = true; b.textContent = 'Mirando…'; }
+  const e = await embedder(); let v = null, sug = [];
+  if (e && video.videoWidth) { try { v = huella(); sug = parecidas(v).filter(x => x[1] >= 0.6).slice(0, 3); } catch (err) { v = null; } }
+  listaMaquinas(v, sug);
+}
+function listaMaquinas(v, sug) {
+  const h = $('#hojaMaq'), Q = M.MAQ;
+  const fila = k => `<button data-maq="${k}"><span class="punto" style="background:${EX[Q[k].ej[0]].color}"></span><span>${esc(Q[k].nombre)}<small>${esc(Q[k].ej.map(x => EX[x].nombre).join(', '))}</small></span></button>`;
+  const resto = Object.keys(Q).filter(k => !sug.some(x => x[0] === k));
+  h.innerHTML = `<h3>${sug.length ? (sug.length === 1 ? 'Creo que es esta' : 'Creo que es una de estas') : '¿Qué máquina es?'}</h3>
+   ${sug.length ? `<div class="lista mt">${sug.map(([k]) => fila(k)).join('')}</div><p class="sub mt">Si no es ninguna, elígela abajo.</p>`
+     : `<p class="sub mt">${v ? 'Todavía no conozco esta máquina. Dime cuál es y la próxima vez la reconozco sola.' : 'Elige la máquina que vas a usar.'}</p>`}
+   <div class="lista mt">${resto.map(fila).join('')}</div>
+   <div class="acciones"><button class="btn" id="mOtra">Volver a mostrarla</button><button class="btn" id="mSin2">Sin máquina</button></div>`;
+  h.classList.add('on'); h.scrollTop = 0;
+  h.querySelectorAll('[data-maq]').forEach(b => b.onclick = () => usarMaquina(b.dataset.maq, v));
+  h.querySelector('#mOtra').onclick = modoMaquina;
+  h.querySelector('#mSin2').onclick = () => usarMaquina(null, null);
+}
+function usarMaquina(k, v) {
+  if (k && v) { const l = db.maquinas[k] = db.maquinas[k] || []; l.push(v); if (l.length > 8) l.shift(); guardar(); }
+  maqActual = k; modo = 'entreno'; lastVT = -1;
+  $('#entreno').classList.remove('modo-maq'); cerrarHoja('#hojaMaq');
+  const ahora = performance.now();
+  manejar(eng.setPermitidos(k ? M.MAQ[k].ej : null, ahora), ahora);
+  pintarEjercicio(eng.ex, !!eng.manual);
+  $('#btnMaq').textContent = k ? M.MAQ[k].nombre : 'Sin máquina elegida';
+  const ej = k ? M.MAQ[k].ej : null;
+  $('#espera').textContent = ej && ej.length > 1 ? 'Empieza. Busco entre: ' + ej.map(x => EX[x].nombre.toLowerCase()).join(', ') + '.' : 'Empieza el ejercicio y lo reconozco solo.';
+  $('#espera').hidden = !!eng.ex;
+  if (k && ej.length > 1) decir(M.MAQ[k].nombre + '. Empieza cuando quieras.');
+  else if (!k) decir('Empieza cuando quieras.');
+  ultimaAct = ahora;
+}
 
 function terminar() {
   if (!corriendo && !entreno) return;
