@@ -280,7 +280,7 @@ function pintarSerie() {
   if (!serie) { $('#tec').textContent = ''; $('#palitos').innerHTML = ''; return; }
   const cal = tiempo ? serie.calPlancha : Math.round(promedio(serie.reps.map(r => r.calidad)));
   $('#tec').textContent = (tiempo ? serie.seg : serie.reps.length) ? 'Técnica ' + cal : '';
-  $('#palitos').innerHTML = tiempo ? '' : palitos(serie.reps.length, serie.reps.map(r => colorCal(r.calidad)));
+  $('#palitos').innerHTML = tiempo ? '' : palitos(serie.reps.length, serie.reps.map(r => colorCal(r.calidad)), 38);
 }
 
 function cerrarSerie(reiniciarMotor) {

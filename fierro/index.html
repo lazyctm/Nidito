@@ -15,7 +15,7 @@
 :root{--goma:#1E2022;--goma2:#272A2D;--goma3:#3A3E42;--tiza:#EEEAE0;--tiza2:#A9A59C;--amarillo:#F0B323;--rojo:#D0342C;--verde:#2F8F5B;
 --display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;--texto:'Barlow',system-ui,sans-serif;--seg:env(safe-area-inset-bottom);--sup:env(safe-area-inset-top)}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%;background:var(--goma);color:var(--tiza);font:400 17px/1.45 var(--texto);-webkit-tap-highlight-color:transparent}
+html,body{min-height:100vh;background:var(--goma);color:var(--tiza);font:400 17px/1.45 var(--texto);-webkit-tap-highlight-color:transparent}
 .goma{background-color:var(--goma);background-image:radial-gradient(rgba(238,234,224,.05) 1px,transparent 1.4px),radial-gradient(rgba(0,0,0,.35) 1px,transparent 1.4px);background-size:7px 7px,11px 11px;background-position:0 0,4px 6px}
 button,input{font:inherit;color:inherit;background:none;border:0}
 button{cursor:pointer}
@@ -71,7 +71,7 @@ p.sub,.sub{color:var(--tiza2)}
 .placa small{font:600 13px/1 var(--texto);opacity:.8}
 .marcas{flex:1;min-width:0;padding-bottom:4px}
 .marcas .tec{font:700 22px/1 var(--display);margin-bottom:6px}
-.marcas svg{max-width:100%}
+.marcas svg{max-width:100%;overflow:visible}
 .btn-serie{background:var(--tiza);color:var(--goma);font:700 19px/1 var(--display);padding:14px 16px;border-radius:8px;flex:none}
 .espera{position:absolute;left:0;right:0;bottom:calc(150px + var(--seg));text-align:center;padding:0 24px;color:var(--tiza);font-weight:600;text-shadow:0 1px 6px #000}
 .carga{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:16px}
