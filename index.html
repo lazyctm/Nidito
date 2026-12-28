@@ -22,7 +22,7 @@ button.on{background:#f8b800;color:#000}
 button.pri{background:var(--acc);color:#fcfcfc}
 button.link{background:none;border:0;box-shadow:none;color:#fcfcfc;text-decoration:underline;text-shadow:2px 2px 0 #000}
 claude-@keyframes latido{0%,100%{transform:scale(1)}12%{transform:scale(1.18)}24%{transform:scale(1)}36%{transform:scale(1.1)}}#amor{display:inline-block;animation:latido 2.4s ease-in-out infinite}.pulso{animation:brillo .7s ease-out!important}.baja{animation:tiembla .4s!important}@keyframes brillo{0%{transform:scale(1.5);color:#fcfcfc;text-shadow:0 0 6px #f8d878}100%{transform:scale(1)}}@keyframes tiembla{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}.tiles .tile{animation:sube .3s cubic-bezier(.2,.9,.3,1.3) both}.tiles .tile:nth-child(1){animation-delay:25ms}.tiles .tile:nth-child(2){animation-delay:50ms}.tiles .tile:nth-child(3){animation-delay:75ms}.tiles .tile:nth-child(4){animation-delay:100ms}.tiles .tile:nth-child(5){animation-delay:125ms}.tiles .tile:nth-child(6){animation-delay:150ms}.tiles .tile:nth-child(7){animation-delay:175ms}.tiles .tile:nth-child(8){animation-delay:200ms}.tiles .tile:nth-child(9){animation-delay:225ms}.tiles .tile:nth-child(10){animation-delay:250ms}.tiles .tile:nth-child(11){animation-delay:275ms}.tiles .tile:nth-child(12){animation-delay:300ms}.tiles .tile:nth-child(13){animation-delay:325ms}.panel:not([hidden]){animation:sube .2s ease-out}.tile:active{transform:scale(.94)}
-#arcade{position:fixed;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;touch-action:none;user-select:none;-webkit-user-select:none}#arcade[hidden]{display:none}#arCv{width:min(98vw,calc((100vh - 170px)*1.111));image-rendering:pixelated;border:3px solid #3c2c5c}.arPad{display:flex;justify-content:space-between;width:98vw;max-width:560px}.arPad>div{display:flex;gap:10px}.arPad button{min-width:74px;min-height:70px;font-size:24px;touch-action:none}#arSalir{position:absolute;top:8px;right:8px;z-index:9}#bArc{animation:latido 1.2s infinite;background:#e40058;color:#fcfcfc}
+#arcade{position:fixed;left:0;top:0;width:100vw;height:100vh;background:#000;z-index:8;display:flex;flex-direction:row;align-items:center;justify-content:space-between;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}#arcade[hidden]{display:none}#arcade.rotado{width:100vh;height:100vw;left:100vw;transform-origin:0 0;transform:rotate(90deg)}#arCv{image-rendering:pixelated;border:3px solid #3c2c5c;flex:none}.arZona{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:0 8px 18px;gap:10px;touch-action:none;min-width:150px}.arZona button{width:76px;height:76px;border-radius:50%;font-size:28px;padding:0;touch-action:none;background:rgba(60,44,92,.85);color:#fcfcfc;border:3px solid #fcfcfc;box-shadow:0 4px 0 #000}.arZona button.on{transform:translateY(3px) scale(.95);background:#e40058;box-shadow:0 1px 0 #000}.arZona.der{flex-direction:column;align-items:flex-end;justify-content:flex-end}.arZona.der .fila{display:flex;gap:12px;align-items:flex-end}.arZona.der button{font-size:17px}.arZona.der [data-k=J]{width:84px;height:84px;margin-bottom:34px}.arZona.der [data-k=F]{width:92px;height:92px;background:rgba(228,0,88,.8)}#arSalir{position:absolute;top:8px;left:8px;z-index:9;font-size:16px;min-height:32px;padding:2px 10px}#bArc{animation:latido 1.2s infinite;background:#e40058;color:#fcfcfc}
 header{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;background:#000;color:#fcfcfc;flex:none;--claude-color:#fcfcfc;--claude-background:#000;--claude-radius:0}
 claude-header button{font-size:18px;min-height:28px;padding:0 8px;border:2px solid #fcfcfc;box-shadow:none;background:#000;color:#fcfcfc}
 .logo{font:400 12px "Press Start 2P",monospace;color:#f878f8;white-space:nowrap}
@@ -289,8 +289,9 @@ input{-webkit-user-select:text;user-select:text}
 </div>
 <div id="arcade" hidden>
   <button id="arSalir">✕ Salir</button>
+  <div class="arZona izq" id="arIzq"><button data-k="L">◀</button><button data-k="R">▶</button></div>
   <canvas id="arCv" width="160" height="144"></canvas>
-  <div class="arPad"><div><button data-k="L">◀</button><button data-k="R">▶</button></div><div><button data-k="J">Saltar</button><button class="pri" data-k="F">Espuma</button></div></div>
+  <div class="arZona der" id="arDer"><div class="fila"><button data-k="J">Saltar</button><button data-k="F">Espuma</button></div></div>
 </div>
 <div class="sheet" id="shEmo" hidden>
   <div class="box">
@@ -328,7 +329,7 @@ input{-webkit-user-select:text;user-select:text}
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798473540";</script><script src="firebase-config.js?v=1798473540"></script><script src="shim.js?v=1798473540"></script><script>
+<script>window.NIDITO_V="1798474785";</script><script src="firebase-config.js?v=1798474785"></script><script src="shim.js?v=1798474785"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2009,9 +2010,9 @@ function haySuelo(e,dx){const m=AR.m,tx=Math.floor((dx>0?e.x+e.w+1:e.x-1)/AT),ty
 function arTono(f,d,del,ty,v){try{tono(f,d,del,ty,v)}catch(e){}}
 function disparar(j){if(j.tiro>0)return;j.tiro=j.pod>0?8:14;AR.balas.push({x:j.x+(j.dir>0?j.w:-4),y:j.y+4,vx:j.dir*3,v:j.pod>0?24:15,pw:j.pod>0?2:1});arTono(880,.05,0,'square',.03)}
 function pasoJugador(j,ia){const g=.25;if(j.aturd>0){j.aturd--;j.vx=0}else{let L=false,R=false,J=false,F=false;
-    if(!ia){L=arKeys.L;R=arKeys.R;J=arKeys.J&&!arKeys.Jp;F=arKeys.F&&(!arKeys.Fp||j.tiro<=0);arKeys.Jp=arKeys.J;arKeys.Fp=arKeys.F}else[L,R,J,F]=iaAyudante(j);
-    const sp=j.vel>0?1.7:1.15;j.vx=L?-sp:R?sp:0;if(L)j.dir=-1;if(R)j.dir=1;if(J&&j.suelo){j.vy=-4.25;arTono(523,.06,0,'square',.03)}if(F)disparar(j)}
-  if(!j.suelo||j.vy<0){}j.vy=Math.min(4,j.vy+g);moverX(j);moverY(j);if(j.vx)j.anda++;if(j.tiro>0)j.tiro--;if(j.inv>0)j.inv--;if(j.vel>0)j.vel--;if(j.pod>0)j.pod--;
+    if(!ia){L=arKeys.L;R=arKeys.R;if(arKeys.J&&!arKeys.Jp)j.buf=8;J=(j.buf||0)>0&&(j.suelo||(j.aire||0)<7);if(J)j.buf=0;else if(j.buf>0)j.buf--;F=arKeys.F&&(!arKeys.Fp||j.tiro<=0);arKeys.Jp=arKeys.J;arKeys.Fp=arKeys.F}else[L,R,J,F]=iaAyudante(j);
+    const sp=j.vel>0?1.7:1.15,obj=L?-sp:R?sp:0;j.vx=ia?obj:obj?j.vx+(obj-j.vx)*.35:(Math.abs(j.vx)<.15?0:j.vx*.55);if(L)j.dir=-1;if(R)j.dir=1;if(J&&(j.suelo||!ia&&(j.aire||0)<7)){j.vy=-4.35;j.aire=99;if(!ia&&navigator.vibrate)navigator.vibrate(10);arTono(523,.06,0,'square',.03)}if(F)disparar(j)}
+  if(!j.suelo||j.vy<0){}if(!ia&&!arKeys.J&&j.vy<-1.6)j.vy=-1.6;j.vy=Math.min(4,j.vy+g);moverX(j);moverY(j);j.aire=j.suelo?0:(j.aire||0)+1;if(j.vx)j.anda++;if(j.tiro>0)j.tiro--;if(j.inv>0)j.inv--;if(j.vel>0)j.vel--;if(j.pod>0)j.pod--;
   AR.ents.forEach(e=>{if(e.muerto)return;if(e.bola&&!e.rueda&&choca(j,e)&&j.vx&&Math.sign(e.x-j.x)===Math.sign(j.vx)){rodar(e,Math.sign(j.vx))}
     else if(!e.bola&&e.cov<2&&choca(j,e)){if(ia){if(j.aturd<=0){j.aturd=70;arTono(196,.15,0,'sawtooth',.03)}}else if(j.inv<=0)golpeAR(j)}});
   AR.items=AR.items.filter(it=>{if(choca(j,{x:it.x,y:it.y,w:6,h:6})){tomaItem(j,it);return false}return true})}
@@ -2085,10 +2086,17 @@ function dibAR(){const c=$('arCv').getContext('2d');c.imageSmoothingEnabled=fals
 function loopAR(){if($('arcade').hidden)return;const n=performance.now();AR.acc=(AR.acc||0)+Math.min(100,n-(AR.ult||n));AR.ult=n;while(AR.acc>=16.67){pasoAR();AR.acc-=16.67}dibAR();arRaf=requestAnimationFrame(loopAR)}
 const MUS=[[523,0],[659,.25],[784,.5],[659,.75],[587,1],[698,1.25],[880,1.5],[698,1.75],[523,2],[659,2.25],[784,2.5],[1047,2.75],[988,3],[784,3.25],[659,3.5],[587,3.75]];
 function musicaAR(){clearInterval(arMus);const toca=()=>{if(!$('arcade').hidden&&AR&&AR.fase==='juego')MUS.forEach(([f,d])=>arTono(f,.12,d,'square',.018))};toca();arMus=setInterval(toca,4000)}
-function abrirArcade(ev){nuevoAR();if(ev)arEvento=true;$('arcade').hidden=false;$('shMenu').hidden=true;arKeys={};cancelAnimationFrame(arRaf);AR.ult=performance.now();loopAR();musicaAR()}
-function cerrarArcade(){$('arcade').hidden=true;cancelAnimationFrame(arRaf);clearInterval(arMus);if(AR&&AR.fase==='juego'&&AR.pts>0)terminaAR(false);panelKey=null}
+function abrirArcade(ev){nuevoAR();if(ev)arEvento=true;$('arcade').hidden=false;ajustaArcade();try{const fs=document.documentElement.requestFullscreen?document.documentElement.requestFullscreen({navigationUI:'hide'}):null;Promise.resolve(fs).then(()=>screen.orientation&&screen.orientation.lock?screen.orientation.lock('landscape'):null).then(()=>setTimeout(ajustaArcade,250)).catch(()=>{})}catch(e){}$('shMenu').hidden=true;arKeys={};cancelAnimationFrame(arRaf);AR.ult=performance.now();loopAR();musicaAR()}
+function cerrarArcade(){$('arcade').hidden=true;arDedos.clear();try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}cancelAnimationFrame(arRaf);clearInterval(arMus);if(AR&&AR.fase==='juego'&&AR.pts>0)terminaAR(false);panelKey=null}
 $('arCv').addEventListener('pointerdown',e=>{if(!AR)return;if(AR.fase==='titulo'){const r=$('arCv').getBoundingClientRect(),y=(e.clientY-r.top)/r.height*AH;if(y>114&&y<128){arAyuda=!arAyuda;sfx.clic();return}AR.fase='juego';AR.pts=0;AR.vidas=3;cargaNivel(0);sfx.hola()}else if(AR.fase==='fin'){const pj=AR.pj;nuevoAR();AR.fase='juego';cargaNivel(0)}});
-document.querySelectorAll('.arPad [data-k]').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();arKeys[k]=true;try{b.setPointerCapture(e.pointerId)}catch(_){}},off=()=>{arKeys[k]=false};b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(t=>b.addEventListener(t,off));b.addEventListener('contextmenu',e=>e.preventDefault())});
+const arDedos=new Map();
+function arTeclas(){const k={};arDedos.forEach(v=>{if(v)k[v]=true});['L','R','J','F'].forEach(x=>{arKeys[x]=!!k[x];const b=document.querySelector('#arcade [data-k='+x+']');if(b)b.classList.toggle('on',!!k[x])})}
+function arBoton(e,zona){const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest&&el.closest('[data-k]');if(b&&zona.contains(b))return b.dataset.k;if(zona.id==='arIzq'){const r=zona.getBoundingClientRect(),rot=$('arcade').classList.contains('rotado'),c=rot?(r.top+r.bottom)/2:(r.left+r.right)/2,v=rot?e.clientY:e.clientX;return v<c?'L':'R'}return arDedos.get(e.pointerId)||null}
+['arIzq','arDer'].forEach(id=>{const z=$(id);z.addEventListener('pointerdown',e=>{e.preventDefault();try{z.setPointerCapture(e.pointerId)}catch(_){}const k=arBoton(e,z);arDedos.set(e.pointerId,k);arTeclas();if(k==='J'&&AR&&AR.p)AR.p.buf=8;if(navigator.vibrate)navigator.vibrate(8)});
+  z.addEventListener('pointermove',e=>{if(!arDedos.has(e.pointerId))return;if(id==='arIzq'){const k=arBoton(e,z);if(k!==arDedos.get(e.pointerId)){arDedos.set(e.pointerId,k);arTeclas()}}});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>z.addEventListener(t,e=>{arDedos.delete(e.pointerId);arTeclas()}));z.addEventListener('contextmenu',e=>e.preventDefault())});
+function ajustaArcade(){const a=$('arcade');if(a.hidden)return;const land=innerWidth>=innerHeight;a.classList.toggle('rotado',!land);const W=land?innerWidth:innerHeight,H=land?innerHeight:innerWidth;let h=H-12,w=h*160/144;if(w>W-300){w=W-300;h=w*144/160}const cv=$('arCv');cv.style.width=Math.round(w)+'px';cv.style.height=Math.round(h)+'px'}
+addEventListener('resize',ajustaArcade);addEventListener('orientationchange',()=>setTimeout(ajustaArcade,200));
 addEventListener('keydown',e=>{if($('arcade').hidden)return;const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'J',' ':'J',z:'F',x:'F',Enter:'F'}[e.key];if(k){arKeys[k]=true;e.preventDefault()}});
 addEventListener('keyup',e=>{const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'J',' ':'J',z:'F',x:'F',Enter:'F'}[e.key];if(k)arKeys[k]=false});
 $('arSalir').onclick=()=>{sfx.clic();cerrarArcade()};$('bArcade').onclick=()=>{sfx.clic();abrirArcade(false)};$('bArc').onclick=()=>{sfx.clic();abrirArcade(true)};
