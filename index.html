@@ -294,7 +294,7 @@ input{-webkit-user-select:text;user-select:text}
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798427635";</script><script src="firebase-config.js"></script><script src="shim.js"></script><script>
+<script>window.NIDITO_V="1798427927";</script><script src="firebase-config.js?v=1798427927"></script><script src="shim.js?v=1798427927"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -1708,15 +1708,16 @@ function accionMueble(s){const[k,id]=s.split(':'),m=muebles.find(q=>q.id===id);i
 ICO.buzon=['..KKKK..','.KRRRRK.','KRRRRRRK','KwwwwwwK','KwKKKKwK','KwwwwwwK','KKKKKKKK','...Kn...'];delete icoC.buzon;{const im=$('bBuzon').querySelector('img');if(im)im.src=ico('buzon')}
 let buzon=[],buzDest='';try{const a=JSON.parse(localStorage.getItem('nidito.buzon')||'[]');if(Array.isArray(a))buzon=a.filter(validaB)}catch(e){}
 function validaB(v){return v&&okId(v.id)&&typeof v.txt==='string'&&v.txt.length>0&&v.txt.length<=500&&typeof v.de==='string'&&v.de.length<=12&&Number.isFinite(v.ts)}
+const miCorreo=()=>{try{const u=window.firebase&&firebase.auth&&firebase.auth().currentUser;return(u&&u.email)||window.nidEmail||''}catch(e){return window.nidEmail||''}};
 const correoOk=m=>typeof m==='string'&&m.length<=80&&/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(m);
 function pintaBuzon(){const L=$('buzLista');L.innerHTML=buzon.length?buzon.slice(0,20).map(b=>`<div class="resp"><b>${esc(b.de||'')}</b> · ${esc(new Date(b.ts).toLocaleDateString('es-CL'))}<br>${esc(b.txt)}</div>`).join(''):'<p class="small">Todavía no hay ideas. ¡Escriban la primera!</p>'}
 $('bBuzon').onclick=()=>{sfx.clic();pintaBuzon();$('shBuzon').hidden=false};$('buzCerrar').onclick=()=>{sfx.clic();$('shBuzon').hidden=true};
 $('buzEnviar').onclick=()=>{const txt=$('buzTxt').value.trim().slice(0,500);if(!txt){sfx.mal();return}const b={id:nuevoId(),txt,de:(yo.nm||'').slice(0,12),ts:Date.now()};buzon=[b,...buzon].slice(0,50);
   try{localStorage.setItem('nidito.buzon',JSON.stringify(buzon))}catch(e){}if(db)db.doc('buzon/'+b.id).set(b).catch(()=>{});$('buzTxt').value='';pintaBuzon();sfx.feliz();
-  const dest=correoOk(buzDest)?buzDest:(yo.pj==='e'&&correoOk(window.nidEmail)?window.nidEmail:'');
+  const dest=correoOk(buzDest)?buzDest:(yo.pj==='e'&&correoOk(miCorreo())?miCorreo():'');
   if(dest){location.href='mailto:'+encodeURIComponent(dest)+'?subject='+encodeURIComponent('[Nidito] Mejora de '+(yo.nm||'alguien'))+'&body='+encodeURIComponent(txt);toast('Se abrió tu correo: toca Enviar para que llegue.')}
   else toast('Idea guardada. Para enviarla, Esteban tiene que abrir Nidito una vez.')};
-function revisaDestBuzon(){if(yo.pj==='e'&&correoOk(window.nidEmail)&&buzDest!==window.nidEmail&&db){buzDest=window.nidEmail;db.doc('datos/buzondest').set({m:buzDest}).catch(()=>{})}}
+function revisaDestBuzon(){if(yo.pj==='e'&&correoOk(miCorreo())&&buzDest!==miCorreo()&&db){buzDest=miCorreo();db.doc('datos/buzondest').set({m:buzDest}).catch(()=>{})}}
 setInterval(revisaDestBuzon,15000);setTimeout(revisaDestBuzon,4000);
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
