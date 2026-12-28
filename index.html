@@ -243,6 +243,7 @@ input{-webkit-user-select:text;user-select:text}
       <button class="tile" id="bJuegos" data-ic="juegos">Juegos<small>De a dos</small></button>
       <button class="tile" id="bPregunta" data-ic="pregunta">Pregunta<small>Del día</small></button>
       <button class="tile" id="bAlbum" data-ic="album">Álbum<small>Recuerdos</small></button>
+      <button class="tile" id="bBuzon" data-ic="buzon">Buzón<small>Ideas</small></button>
       <button class="tile" id="bFechas" data-ic="fechas">Fechas<small>Especiales</small></button>
       <button class="tile" id="bPet" data-ic="pata" hidden>Adoptar<small>Mascota</small></button>
     </div>
@@ -283,8 +284,17 @@ input{-webkit-user-select:text;user-select:text}
     <div class="row"><button id="j2Cerrar">Cerrar</button><button class="pri" id="j2Nueva">Nueva partida</button></div>
   </div>
 </div>
+<div class="sheet" id="shBuzon" hidden>
+  <div class="box">
+    <h2>Buzón de mejoras</h2>
+    <p class="small">Escriban qué les gustaría cambiar o agregar a Nidito. Cada idea se envía por correo para que Claude la revise.</p>
+    <textarea id="buzTxt" maxlength="500" rows="3" placeholder="Me gustaría que..."></textarea>
+    <div class="items" id="buzLista"></div>
+    <div class="row"><button id="buzCerrar">Cerrar</button><button class="pri" id="buzEnviar">Enviar idea</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798426873";</script><script src="firebase-config.js"></script><script src="shim.js"></script><script>
+<script>window.NIDITO_V="1798427635";</script><script src="firebase-config.js"></script><script src="shim.js"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -1694,6 +1704,21 @@ function accionMueble(s){const[k,id]=s.split(':'),m=muebles.find(q=>q.id===id);i
   if(k==='leer'){const v=VISITAS[Math.floor(Math.random()*VISITAS.length)];toast('Leyeron: «'+v.v+'»');sumaAmor(1);return}
   if(k==='tina'){ps('b',10);sumaAmor(1);toast('Qué rico un baño de tina después del día.');[880,1047].forEach((f,i)=>tono(f,.08,i*.08,'triangle',.05))}}
 
+/* ---------- buzón de mejoras ---------- */
+ICO.buzon=['..KKKK..','.KRRRRK.','KRRRRRRK','KwwwwwwK','KwKKKKwK','KwwwwwwK','KKKKKKKK','...Kn...'];delete icoC.buzon;{const im=$('bBuzon').querySelector('img');if(im)im.src=ico('buzon')}
+let buzon=[],buzDest='';try{const a=JSON.parse(localStorage.getItem('nidito.buzon')||'[]');if(Array.isArray(a))buzon=a.filter(validaB)}catch(e){}
+function validaB(v){return v&&okId(v.id)&&typeof v.txt==='string'&&v.txt.length>0&&v.txt.length<=500&&typeof v.de==='string'&&v.de.length<=12&&Number.isFinite(v.ts)}
+const correoOk=m=>typeof m==='string'&&m.length<=80&&/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(m);
+function pintaBuzon(){const L=$('buzLista');L.innerHTML=buzon.length?buzon.slice(0,20).map(b=>`<div class="resp"><b>${esc(b.de||'')}</b> · ${esc(new Date(b.ts).toLocaleDateString('es-CL'))}<br>${esc(b.txt)}</div>`).join(''):'<p class="small">Todavía no hay ideas. ¡Escriban la primera!</p>'}
+$('bBuzon').onclick=()=>{sfx.clic();pintaBuzon();$('shBuzon').hidden=false};$('buzCerrar').onclick=()=>{sfx.clic();$('shBuzon').hidden=true};
+$('buzEnviar').onclick=()=>{const txt=$('buzTxt').value.trim().slice(0,500);if(!txt){sfx.mal();return}const b={id:nuevoId(),txt,de:(yo.nm||'').slice(0,12),ts:Date.now()};buzon=[b,...buzon].slice(0,50);
+  try{localStorage.setItem('nidito.buzon',JSON.stringify(buzon))}catch(e){}if(db)db.doc('buzon/'+b.id).set(b).catch(()=>{});$('buzTxt').value='';pintaBuzon();sfx.feliz();
+  const dest=correoOk(buzDest)?buzDest:(yo.pj==='e'&&correoOk(window.nidEmail)?window.nidEmail:'');
+  if(dest){location.href='mailto:'+encodeURIComponent(dest)+'?subject='+encodeURIComponent('[Nidito] Mejora de '+(yo.nm||'alguien'))+'&body='+encodeURIComponent(txt);toast('Se abrió tu correo: toca Enviar para que llegue.')}
+  else toast('Idea guardada. Para enviarla, Esteban tiene que abrir Nidito una vez.')};
+function revisaDestBuzon(){if(yo.pj==='e'&&correoOk(window.nidEmail)&&buzDest!==window.nidEmail&&db){buzDest=window.nidEmail;db.doc('datos/buzondest').set({m:buzDest}).catch(()=>{})}}
+setInterval(revisaDestBuzon,15000);setTimeout(revisaDestBuzon,4000);
+
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
@@ -1721,6 +1746,8 @@ function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&
     db.doc('datos/j2').onSnapshot(s=>{if(s.exists)recibeJ2(s.data())},()=>{});
     ['e','l'].forEach(k=>db.doc('datos/j2c_'+k).onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&typeof v.id==='string'&&Array.isArray(v.v)&&v.v.length<=20&&v.v.every(x=>GANA[x])){J2c[k]=v;revisaCach();pintaJ2()}}},()=>{}));
     db.doc('datos/luces').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Array.isArray(v.a)){apagadas=new Set(v.a.filter(okId).slice(0,40));try{localStorage.setItem('nidito.apagadas',JSON.stringify([...apagadas]))}catch(e){}panelKey=null}}},()=>{});
+    db.doc('datos/buzondest').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&correoOk(v.m))buzDest=v.m}},()=>{});
+    db.collection('buzon').onSnapshot(s=>{const a=[];s.docs.forEach(d=>{const v=d.data();if(validaB(v))a.push(v)});if(a.length){buzon=a.sort((x,y)=>y.ts-x.ts).slice(0,50);try{localStorage.setItem('nidito.buzon',JSON.stringify(buzon))}catch(e){}if(!$('shBuzon').hidden)pintaBuzon()}},()=>{});
     db.doc('datos/jardin').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&v.p&&typeof v.p==='object')jardin={p:v.p}}},()=>{});
     db.doc('datos/notaj').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&typeof v.prox==='string'&&Array.isArray(v.usados)){notaJ={prox:v.prox,usados:v.usados.filter(Number.isInteger).slice(-200)};try{localStorage.setItem('nidito.notaj',JSON.stringify(notaJ))}catch(e){}}}},()=>{});
     db.doc('datos/visita').onSnapshot(s=>{if(s.exists)recibeVisita(s.data())},()=>{});

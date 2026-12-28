@@ -10,7 +10,7 @@ function iniciar(){if(listo)return listo;listo=(async()=>{
     ;setTimeout(()=>{if(!auth.currentUser){const d=pantallaLogin();document.getElementById('nidBtn').onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(p).catch(()=>auth.signInWithRedirect(p))};auth.onAuthStateChanged(u=>{if(u)d.remove()})}},1200)});
   const R=firebase.database();
   try{await R.ref('n/_prueba').once('value')}catch(e){const d=document.getElementById('nidLogin')||pantallaLogin();document.getElementById('nidMsg').textContent='Esta cuenta no tiene permiso para entrar a esta casita. Entra con la cuenta de Google que Esteban registró.';document.getElementById('nidBtn').textContent='Usar otra cuenta';document.getElementById('nidBtn').onclick=()=>auth.signOut().then(()=>location.reload());throw e}
-  const uid=user.uid,P=p=>'n/'+p.replace(/[.#$\[\]]/g,'_');
+  window.nidEmail=user.email||'';const uid=user.uid,P=p=>'n/'+p.replace(/[.#$\[\]]/g,'_');
   const db={doc:p=>({set:v=>R.ref(P(p)).set({j:JSON.stringify(v)}),delete:()=>R.ref(P(p)).remove(),
       onSnapshot:(cb,err)=>{const r=R.ref(P(p)),h=s=>{const v=s.val();cb({exists:!!v,data:()=>v?JSON.parse(v.j):undefined})};r.on('value',h,err);return()=>r.off('value',h)}}),
     collection:n=>({onSnapshot:(cb,err)=>{const r=R.ref(P(n)),h=s=>{const docs=[];s.forEach(c=>{const v=c.val();if(v&&v.j)docs.push({id:c.key,data:()=>JSON.parse(v.j)})});cb({docs,metadata:{fromCache:false}})};r.on('value',h,err);return()=>r.off('value',h)}})};
