@@ -12,7 +12,15 @@ function cargar() {
   return { entrenos: Array.isArray(d.entrenos) ? d.entrenos : [], ajustes: Object.assign({}, DEF, d.ajustes || {}) };
 }
 let db = cargar();
-const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+const DEMO = /[?&]demo/.test(location.search);
+if (DEMO) { // datos de muestra para revisar pantallas; no se guardan
+  const dia = n => Date.now() - n * 864e5, S = (ex, reps, kg, cal, f) => ({ ex, reps, seg: ex === 'plancha' ? reps : 0, kg, calidad: cal, fallas: f || {}, t0: 0, t1: 0, detalle: [] });
+  db = { ajustes: Object.assign({}, DEF, { voz: false }), entrenos: [
+    { id: 1, inicio: dia(8), fin: dia(8) + 2.7e6, origen: 'camara', series: [S('sentadilla', 10, 40, 72, { pecho: 3 }), S('sentadilla', 9, 40, 78, { profundidad: 2 }), S('curl', 12, 10, 82, { codo: 2 })] },
+    { id: 2, inicio: dia(5), fin: dia(5) + 2.4e6, origen: 'camara', series: [S('flexiones', 15, null, 86), S('flexiones', 12, null, 80, { cadera_abajo: 2 }), S('plancha', 45, null, 91)] },
+    { id: 3, inicio: dia(1), fin: dia(1) + 3e6, origen: 'camara', series: [S('sentadilla', 10, 45, 84, { pecho: 1 }), S('sentadilla', 10, 45, 88), S('sentadilla', 8, 50, 76, { profundidad: 2 }), S('curl', 12, 12, 90)] }] };
+}
+const guardar = () => { if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 const FALLAS = {};
