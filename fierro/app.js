@@ -158,6 +158,12 @@ async function empezar(archivo) {
     if (archivo) { pararCamara(); video.srcObject = null; video.src = URL.createObjectURL(archivo); video.muted = true; await video.play(); }
     else await abrirCamara();
   } catch (e) {
+    if (DEMO) { // muestra la pantalla de entreno sin cámara
+      $('#carga').hidden = true; eng = M.create(); entreno = { id: 9, inicio: Date.now(), series: [] };
+      pintarEjercicio('sentadilla', false); $('#espera').hidden = true;
+      serie = { ex: 'sentadilla', t0: Date.now(), kg: 45, seg: 0, reps: [100, 100, 78, 100, 56, 100, 100].map((c, i) => ({ n: i + 1, calidad: c, fallas: [] })) };
+      pintarSerie(); mostrarAviso('Pecho arriba, no te vayas tan adelante', 'mal', 60000); return;
+    }
     if (e && e.name === 'NotAllowedError') return errorCarga('Chrome no tiene permiso para usar la cámara. Toca el candado junto a la dirección, activa Cámara y vuelve a intentarlo.');
     if (e && e.name === 'NotFoundError') return errorCarga('No encontré una cámara en este equipo.');
     return errorCarga(archivo ? 'No pude abrir ese video. Prueba con otro grabado con la cámara del celular.' : 'No pude abrir la cámara. Cierra otras apps que la estén usando y vuelve a intentarlo.');
