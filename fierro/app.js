@@ -1,4 +1,4 @@
-import { PoseLandmarker, FilesetResolver, ImageEmbedder } from './mp/vision_bundle.mjs';
+import { PoseLandmarker, FilesetResolver, ImageEmbedder, ImageClassifier } from './mp/vision_bundle.mjs';
 
 const M = window.FierroEngine, EX = M.EX;
 const $ = s => document.querySelector(s);
@@ -112,7 +112,7 @@ function decir(t) {
 }
 
 /* ---------- Detector ---------- */
-let lmk = null, fsRes = null, embedObj;
+let lmk = null, fsRes = null, embedObj, clsObj;
 async function detector() {
   if (lmk) return lmk;
   const fs = fsRes = await FilesetResolver.forVisionTasks(new URL('mp/wasm', location.href).href.replace(/\/$/, ''));
@@ -128,6 +128,16 @@ async function embedder() {
   catch (e) { embedObj = false; }
   return embedObj;
 }
+
+async function clasificador() {
+  if (clsObj !== undefined) return clsObj;
+  clsObj = null;
+  try { clsObj = await ImageClassifier.createFromOptions(fsRes, { baseOptions: { modelAssetPath: new URL('mp/efficientnet_lite0_int8.tflite', location.href).href, delegate: 'CPU' }, runningMode: 'IMAGE', maxResults: 5 }); }
+  catch (e) { clsObj = false; }
+  return clsObj;
+}
+/* Objetos que el clasificador ya conoce sin enseñarle */
+const OBJ = [['dumbbell', 'mancuernas'], ['barbell', 'barra'], ['horizontal bar', 'barra_fija'], ['parallel bars', 'paralelas']];
 
 /* ---------- Entreno ---------- */
 const video = $('#video'), lienzo = $('#lienzo'), ctx = lienzo.getContext('2d');
@@ -194,7 +204,7 @@ function bucle() {
   if (!corriendo) return;
   requestAnimationFrame(bucle);
   const ahora = performance.now();
-  if (modo === 'maquina') { if (video.readyState >= 2) dibujar(null); return; }
+  if (modo === 'maquina') { if (video.readyState >= 2) { dibujar(null); mirarObjeto(ahora); } return; }
   if (video.readyState >= 2 && video.currentTime !== lastVT) {
     lastVT = video.currentTime;
     let res = null;
@@ -372,12 +382,32 @@ $('#btnMaq').onclick = modoMaquina;
 
 /* ---------- Mostrar la máquina ---------- */
 const capt = document.createElement('canvas'); capt.width = capt.height = 256;
-function huella() {
+function recorte() {
   const vw = video.videoWidth, vh = video.videoHeight, m = Math.min(vw, vh) * 0.8;
   capt.getContext('2d').drawImage(video, (vw - m) / 2, (vh - m) / 2, m, m, 0, 0, 256, 256);
+}
+function huella() {
+  recorte();
   return Array.from(embedObj.embed(capt).embeddings[0].floatEmbedding, x => Math.round(x * 1000) / 1000);
 }
 function coseno(a, b) { let s = 0, na = 0, nb = 0; for (let i = 0; i < a.length; i++) { s += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; } return s / Math.sqrt(na * nb || 1); }
+function objetoVisto() {
+  if (!clsObj || !video.videoWidth) return null;
+  try {
+    recorte();
+    const cats = clsObj.classify(capt).classifications[0].categories;
+    for (const c of cats) { const o = OBJ.find(([n]) => (c.categoryName || '').toLowerCase() === n); if (o && c.score >= 0.12) return [o[1], c.score]; }
+  } catch (e) {}
+  return null;
+}
+let vistoT = 0, vistoK = null, vistoN = 0;
+function mirarObjeto(ahora) { // en modo máquina, cada 0,6 s: si ve mancuernas (u otro objeto conocido) dos veces seguidas, la elige sola
+  if (ahora - vistoT < 600 || !clsObj) return;
+  vistoT = ahora;
+  const o = objetoVisto();
+  if (o && o[1] >= 0.25) { vistoN = o[0] === vistoK ? vistoN + 1 : 1; vistoK = o[0]; } else { vistoN = 0; vistoK = null; }
+  if (vistoN >= 2 && $('#mListo')) { const k = vistoK; vistoN = 0; vistoK = null; usarMaquina(k, null); mostrarAviso('Reconocí ' + M.MAQ[k].nombre.toLowerCase() + '. Si no es, toca su nombre arriba.', 'info', 4000); }
+}
 const parecidas = v => Object.entries(db.maquinas).filter(([k, l]) => M.MAQ[k] && l.length).map(([k, l]) => [k, Math.max(...l.map(e => coseno(v, e)))]).sort((a, b) => b[1] - a[1]);
 function modoMaquina() {
   if (!eng) return;
@@ -385,18 +415,21 @@ function modoMaquina() {
   modo = 'maquina'; $('#entreno').classList.add('modo-maq');
   ['#hojaSerie', '#hojaEj'].forEach(cerrarHoja);
   const h = $('#hojaMaq');
-  h.innerHTML = `<h3>Muéstrame la máquina</h3><p class="sub mt">Apunta la cámara a la máquina o a las pesas que vas a usar, dentro del cuadro, y toca Listo. Así busco solo los ejercicios que se hacen ahí.</p>
+  h.innerHTML = `<h3>Muéstrame la máquina</h3><p class="sub mt">Apunta la cámara a la máquina o a las pesas que vas a usar, dentro del cuadro. Las mancuernas, la barra y la barra de dominadas las reconozco solas; para lo demás toca Listo.</p>
    <div class="acciones"><button class="btn claro" id="mListo">Listo</button><button class="btn" id="mLista">Elegir de la lista</button><button class="btn" id="mSin">Sin máquina</button></div>`;
   h.classList.add('on');
   h.querySelector('#mListo').onclick = capturarMaquina;
   h.querySelector('#mLista').onclick = () => listaMaquinas(null, []);
   h.querySelector('#mSin').onclick = () => usarMaquina(null, null);
+  vistoN = 0; vistoK = null; clasificador();
   decir('Muéstrame la máquina');
 }
 async function capturarMaquina() {
   const b = $('#mListo'); if (b) { b.disabled = true; b.textContent = 'Mirando…'; }
   const e = await embedder(); let v = null, sug = [];
   if (e && video.videoWidth) { try { v = huella(); sug = parecidas(v).filter(x => x[1] >= 0.6).slice(0, 3); } catch (err) { v = null; } }
+  await clasificador(); const o = objetoVisto();
+  if (o) sug = [[o[0], 1], ...sug.filter(x => x[0] !== o[0])].slice(0, 3);
   listaMaquinas(v, sug);
 }
 function listaMaquinas(v, sug) {
