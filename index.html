@@ -672,7 +672,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798567207";</script><script src="firebase-config.js?v=1798567207"></script><script src="shim.js?v=1798567207"></script><script>
+<script>window.NIDITO_V="1798578016";</script><script src="firebase-config.js?v=1798578016"></script><script src="shim.js?v=1798578016"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2069,7 +2069,7 @@ function guardaLuces(){const a=[...apagadas].slice(0,40);try{localStorage.setIte
 const enfria={};const libre=(k,ms)=>{const n=Date.now();if(n-(enfria[k]||0)<ms)return false;enfria[k]=n;return true};
 const CHARLAS=['Hablaron de cómo les fue en el día.','Se rieron recordando una anécdota.','Planearon la próxima salida juntos.','Se contaron un sueño que tuvieron.','Conversaron de lo que agradecen esta semana.','Hicieron una lista de películas pendientes.'];
 const TELE=['Están dando un documental de volcanes del sur.','Dan una teleserie y ya están enganchados.','Ven un partido y gritan los goles juntos.','Pusieron una película animada para ver abrazados.','Ven un programa de cocina y les dio hambre.'];
-const ACCM={cama:[['descansar','Descansar']],sillon:[['conversar','Conversar']],silla:[['conversar','Conversar']],mesa:[['comer','Comer juntos']],lampara:[['luz','Prender o apagar']],tele:[['tele','Ver tele']],
+const ACCM={cama:[['descansar','Descansar']],sillon:[['sentarse','Sentarse'],['conversar','Conversar']],silla:[['sentarse','Sentarse'],['conversar','Conversar']],puff:[['sentarse','Sentarse']],mesa:[['comer','Comer juntos']],lampara:[['luz','Prender o apagar']],tele:[['tele','Ver tele']],
   alfombra:[['bailar','Bailar']],ventana:[['mirar','Mirar afuera']],estante:[['leer','Leer']],tina:[['tina','Darse un baño']],cuna:[['mecer','Mecer'],['mamadera','Mamadera'],['jugarb','Jugar']]};
 const DESCM={cama:'Un rato de descanso',sillon:'Para conversar tranquilos',silla:'Para conversar tranquilos',mesa:'Usa algo de la despensa',lampara:'Luz para la noche',tele:'Algo para ver juntos',alfombra:'Pongan música',ventana:'Ver cómo está el día',estante:'Libros y una Biblia',tina:'Agua calentita',cuna:'Para el bebé'};
 function muebleCerca(){const cx=Math.floor(me.x+.5),cy=Math.floor(me.y+.5);let best=null,bd=9;muebles.forEach(m=>{if(!m.p||!ACCM[m.t])return;const d0=Math.max(Math.abs(m.x-cx),Math.abs(m.y-cy)),d=d0+(m.t==='ventana'?.5:0);if(d0<=1&&d<bd){bd=d;best=m}});return best}
@@ -3415,6 +3415,17 @@ function ckTinte(col){const base=C3[col];if(!MTINT||!base||MT_FIJO.test(col))ret
   todos.forEach(c=>{const e=emoLocal(c);if(!e||e.k!=='abrazo')return;const t0=c===me?(me.emT||0):(c.emT||0),age=(t-t0)/1000;if(age<.4||age>2.6)return;const o=todos.find(q=>q!==c&&Math.hypot(q.x-c.x,q.y-c.y)<2.2);if(!o)return;
     const[ax,ay]=cabeza(c),[bx,by]=cabeza(o),y=Math.round(Math.max(ay,by)+8*s),x0=Math.round(Math.min(ax,bx)),x1=Math.round(Math.max(ax,bx));ctx.fillStyle='#2a1a2e';ctx.fillRect(x0-2*s,y-1,x1-x0+4*s,2*s+2);ctx.fillStyle='#f0b890';ctx.fillRect(x0-2*s+1,y,x1-x0+4*s-2,2*s);
     if(Math.floor(t/350)!==c._hb){c._hb=Math.floor(t/350);parts.push({x:(c.x+o.x)/2,y:(c.y+o.y)/2,k:'c',t0:t})}})}catch(e){}}}
+
+/* sentarse, conversar y comer con animación (idea de Lisbet) */
+const ASIENTO={silla:.42,sillon:.32,puff:.3};if(typeof DESCM!=='undefined'&&!DESCM.puff)DESCM.puff='Para sentarse un rato';
+{const _am=accionMueble;accionMueble=function(s){const[k,id]=s.split(':'),m=muebles.find(q=>q.id===id);const t0=performance.now();
+  if(k==='sentarse'&&m){me.sent={x:m.x,y:m.y,z:ASIENTO[m.t]||.35,t0};me.path=[];me.x=m.x;me.y=m.y;sfx.clic();panelKey=null;toast('Te sentaste. Toca otra baldosa para pararte.');return}
+  if(k==='conversar')me.charla=t0;if(k==='comer')me.come=t0;return _am.apply(this,arguments)}}
+{const _ae2=aplicaEmotes;aplicaEmotes=function(t){_ae2.apply(this,arguments);if(me.sent){if(escena!=='casa'||(me.path&&me.path.length)){me.sent=null}else{me.x=me.sent.x;me.y=me.sent.y;me.jy=Math.round(me.sent.z*TW*.32);me.dy=1;me.mov=false}}}}
+{const _t3=tinte;tinte=function(ctx,W,H,t){_t3.apply(this,arguments);try{const s=SPS(),now=performance.now(),p=peers.find(q=>q.a.l===escena&&Math.hypot(q.a.x-me.x,q.a.y-me.y)<2.5);
+  if(me.charla&&now-me.charla<4200){const turno=Math.floor((now-me.charla)/700)%2,quien=turno&&p?p.a:me,[hx,hy]=cabeza(quien),n=1+Math.floor(now/250)%3;globoTxt(ctx,hx,hy-2*s,'·'.repeat(n).padEnd(3,' '),s)}
+  if(me.come&&now-me.come<3600){const[hx,hy]=cabeza(me),b=Math.floor(now/300)%2,x=Math.round(hx+5*s),y=Math.round(hy+10*s-(b?2*s:0));ctx.fillStyle='#2a1a2e';ctx.fillRect(x-1,y-1,4*s+2,3*s+2);ctx.fillStyle='#e0a25c';ctx.fillRect(x,y,4*s,3*s);ctx.fillStyle='#f6d58a';ctx.fillRect(x+s,y,2*s,s);
+    if(b)globoTxt(ctx,hx,hy-2*s,'ñam',s);if(p){const[px,py]=cabeza(p.a),x2=Math.round(px+5*s),y2=Math.round(py+10*s-(b?0:2*s));ctx.fillStyle='#2a1a2e';ctx.fillRect(x2-1,y2-1,4*s+2,3*s+2);ctx.fillStyle='#e0a25c';ctx.fillRect(x2,y2,4*s,3*s)}}}catch(e){}}}
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
