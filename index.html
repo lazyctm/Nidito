@@ -272,6 +272,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
 .sp-listas img{width:76px;height:76px;border-radius:5px;object-fit:cover}.sp-listas span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #spCon .link{background:none;border:0;text-decoration:underline;opacity:.7;align-self:flex-start;padding:2px 0}
 .sp-sep{margin-top:6px}
+.sp-junt{display:flex;gap:8px;align-items:center;font-size:.85em}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 </head>
@@ -565,7 +566,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798510665";</script><script src="firebase-config.js?v=1798510665"></script><script src="shim.js?v=1798510665"></script><script>
+<script>window.NIDITO_V="1798511116";</script><script src="firebase-config.js?v=1798511116"></script><script src="shim.js?v=1798511116"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2981,10 +2982,21 @@ let spPl=null,spDev=null,spEst=null,spSdkErr='';
 const spStream=()=>!!(spTok&&/\bstreaming\b/.test(spTok.s||''));
 function spSdk(){if(spPl||!spStream()||window.__spSdk)return;window.__spSdk=1;
   window.onSpotifyWebPlaybackSDKReady=()=>{try{spPl=new Spotify.Player({name:'Nidito',volume:.75,getOAuthToken:async cb=>{try{if(Date.now()>spTok.e)await spToken({grant_type:'refresh_token',refresh_token:spTok.r});cb(spTok.a)}catch(e){}}});
-    spPl.addListener('ready',({device_id})=>{spDev=device_id;spSdkErr='';pintaSpCon()});spPl.addListener('not_ready',()=>{spDev=null;pintaSpCon()});
+    spPl.addListener('ready',({device_id})=>{spDev=device_id;spSdkErr='';pintaSpCon();if(spRemoto&&spRemoto.by!==yo.pj&&!spRemoto.pa)spSigue(spRemoto)});spPl.addListener('not_ready',()=>{spDev=null;pintaSpCon()});
     ['initialization_error','authentication_error','account_error','playback_error'].forEach(ev=>spPl.addListener(ev,({message})=>{spSdkErr=ev;console.warn('spotify',ev,message);if(ev!=='playback_error'){spDev=null}pintaSpCon()}));
-    spPl.addListener('player_state_changed',st=>{spEst=st||null;pintaSpCon()});spPl.connect()}catch(e){spSdkErr='init'}};
+    spPl.addListener('player_state_changed',st=>{spEst=st||null;pintaSpCon();spPublica()});spPl.connect()}catch(e){spSdkErr='init'}};
   const sc=document.createElement('script');sc.src='https://sdk.scdn.co/spotify-player.js';sc.onerror=()=>{spSdkErr='carga';pintaSpCon()};document.head.appendChild(sc)}
+/* escuchar juntos: quien elige la música la comparte y el otro celular la sigue */
+let spDJ=false,spJuntos=lsG('spjuntos',true)!==false,spRemoto=null,spUltPub=null,spAplicando=0;
+const okUri=u=>typeof u==='string'&&/^spotify:(track|playlist|album|artist|episode|show):[A-Za-z0-9]{10,40}$/.test(u);
+function spPublica(){if(!spJuntos||!spDJ||!spEst||!db||!yo.pj)return;const ct=spEst.track_window&&spEst.track_window.current_track;if(!ct||!okUri(ct.uri))return;
+  const ctx=spEst.context&&okUri(spEst.context.uri)?spEst.context.uri:'',v={u:ct.uri,c:ctx,p:Math.max(0,spEst.position|0),pa:!!spEst.paused,ts:Date.now(),by:yo.pj};
+  const u=spUltPub;if(u&&u.u===v.u&&u.pa===v.pa&&Math.abs((u.pa?u.p:u.p+(v.ts-u.ts))-v.p)<3000)return;spUltPub=v;db.doc('datos/spmusica').set(v).catch(()=>{})}
+async function spSigue(v){spRemoto=v;if(!spJuntos||!v||v.by===yo.pj||!spDev||!spTok)return;if(Date.now()-v.ts>6*3600e3)return;
+  spDJ=false;const pos=v.pa?v.p:v.p+Math.max(0,Date.now()-v.ts),ct=spEst&&spEst.track_window&&spEst.track_window.current_track;
+  try{if(ct&&ct.uri===v.u){if(v.pa&&!spEst.paused){await spPl.pause();return}if(!v.pa&&spEst.paused){await spPl.resume()}if(Math.abs((spEst.position|0)-pos)>4000)await spPl.seek(pos);return}
+    const body=v.c?{context_uri:v.c,offset:{uri:v.u},position_ms:pos}:{uris:[v.u],position_ms:pos};
+    await spApi('/me/player/play?device_id='+spDev,{method:'PUT',body:JSON.stringify(body)});jazzOff();if(v.pa)setTimeout(()=>spPl&&spPl.pause(),900)}catch(e){console.warn('sigue',e.message)}}
 async function spRefresca(){spSdk();if(!spTok)return;try{spAhora=await spApi('/me/player');if(!spListas){const L=await spApi('/me/playlists?limit=20');spListas=(L&&L.items||[]).filter(Boolean).map(p=>({u:p.uri,n:p.name,img:p.images&&p.images[0]&&p.images[0].url}))}}catch(e){if(e.message==='sin'){spAhora=null}}pintaSpCon()}
 function pintaSpCon(){const B=$('spCon');if(!B)return;const con=!!(spCid&&spTok);['spLista','spBox','spApp'].forEach(id=>{const e=$(id);if(e)e.hidden=con});if(con&&$('spBox'))$('spBox').innerHTML='';document.querySelectorAll('#spZona .sp-sep,#spZona .sp-pega').forEach(e=>e.hidden=con);
   if(!spCid){B.innerHTML=yo.pj==='e'?`<p class="small">Para conectar tu cuenta, pega el Client ID de tu app de Spotify.</p><div class="sp-pega"><input id="spCidIn" maxlength="40" placeholder="Client ID (32 letras y números)" autocomplete="off"><button id="spCidOk">Guardar</button></div>`:'<p class="small">Esteban está terminando de conectar Spotify. Mientras, usen el botón de abajo.</p>';return}
@@ -2992,13 +3004,14 @@ function pintaSpCon(){const B=$('spCon');if(!B)return;const con=!!(spCid&&spTok)
   if(!spStream()){B.innerHTML=`<button class="pri" id="spConBtn">Conectar de nuevo para que suene aquí</button><p class="small">Falta un permiso nuevo para que la música suene dentro de Nidito.</p>`;return}
   const enNid=!!(spDev&&spEst),ct=enNid&&spEst.track_window&&spEst.track_window.current_track,it=ct||(spAhora&&spAhora.item),toca=enNid?!spEst.paused:!!(spAhora&&spAhora.is_playing),img=it&&it.album&&it.album.images&&it.album.images[0]&&it.album.images[0].url;
   B.innerHTML=`<div class="sp-ahora">${img?`<img src="${esc(img)}" alt="">`:'<i></i>'}<div><b>${esc(it?it.name:'Nada sonando')}</b><span>${esc(it?(it.artists||[]).map(a=>a.name).join(', '):'Elijan una playlist para empezar')}</span></div></div>
-    <p class="small">${spDev?(enNid?'Sonando dentro de Nidito.':'Elijan una playlist y suena aquí, dentro de Nidito.'):(spSdkErr?'Este celular no deja tocar Spotify dentro del juego, así que suena en su app de Spotify.':'Preparando el parlante de Nidito…')}</p><div class="sp-ctl"><button data-spc="prev">Anterior</button><button class="pri" data-spc="${toca?'pause':'play'}">${toca?'Pausa':'Tocar'}</button><button data-spc="next">Siguiente</button></div>
+    <label class="sp-junt"><input type="checkbox" id="spJunt" ${spJuntos?'checked':''}> Escuchar juntos: lo que uno elige suena en los dos celulares</label>${spJuntos&&spRemoto&&spRemoto.by!==yo.pj&&!spDJ&&spDev?'<p class="small">Siguiendo la música que eligió tu pareja.</p>':''}<p class="small">${spDev?(enNid?'Sonando dentro de Nidito.':'Elijan una playlist y suena aquí, dentro de Nidito.'):(spSdkErr?'Este celular no deja tocar Spotify dentro del juego, así que suena en su app de Spotify.':'Preparando el parlante de Nidito…')}</p><div class="sp-ctl"><button data-spc="prev">Anterior</button><button class="pri" data-spc="${toca?'pause':'play'}">${toca?'Pausa':'Tocar'}</button><button data-spc="next">Siguiente</button></div>
     <div class="sp-listas">${(spListas||[]).map(p=>`<button data-spl="${esc(p.u)}">${p.img?`<img src="${esc(p.img)}" alt="">`:''}<span>${esc(p.n)}</span></button>`).join('')}</div>
     <button class="link" data-spc="salir">Desconectar mi Spotify</button>`}
-$('spCon').onclick=async e=>{const t=e.target;
+$('spCon').onchange=e=>{if(e.target.id==='spJunt'){spJuntos=e.target.checked;lsS('spjuntos',spJuntos);if(spJuntos&&spRemoto)spSigue(spRemoto);pintaSpCon()}};
+$('spCon').onclick=async e=>{const t=e.target;if(t.id==='spJunt')return;
   if(t.id==='spCidOk'){const v=$('spCidIn').value.trim();if(!cidOk(v)){toast('El Client ID tiene 32 letras y números. Cópienlo de la app en Spotify.');return}guardaCid(v);toast('Listo, ya pueden conectar Spotify.');pintaSpCon();return}
   if(t.id==='spConBtn'){sfx.clic();spConectar();return}
-  const b=t.closest('[data-spc],[data-spl]');if(!b)return;sfx.clic();if(spPl&&spPl.activateElement)try{spPl.activateElement()}catch(e){}const dq=spDev?'?device_id='+spDev:'';
+  const b=t.closest('[data-spc],[data-spl]');if(!b)return;sfx.clic();if(spPl&&spPl.activateElement)try{spPl.activateElement()}catch(e){}const dq=spDev?'?device_id='+spDev:'';if(b.dataset.spl||['play','pause','next','prev'].includes(b.dataset.spc)){spDJ=true;spUltPub=null}
   try{if(b.dataset.spl){await spApi('/me/player/play'+dq,{method:'PUT',body:JSON.stringify({context_uri:b.dataset.spl})});jazzOff()}
     else{const c=b.dataset.spc;if(c==='salir'){if(spPl)try{spPl.disconnect()}catch(e){}spPl=null;spDev=null;spEst=null;window.__spSdk=0;spTok=null;lsS('sptok',null);spListas=null;pintaSpCon();return}
       if(spDev&&spEst){if(c==='play'||c==='pause'){await spPl.togglePlay();jazzOff()}if(c==='next')await spPl.nextTrack();if(c==='prev')await spPl.previousTrack()}else{if(c==='play'){await spApi('/me/player/play'+dq,{method:'PUT'});jazzOff()}if(c==='pause')await spApi('/me/player/pause',{method:'PUT'});if(c==='next')await spApi('/me/player/next',{method:'POST'});if(c==='prev')await spApi('/me/player/previous',{method:'POST'})}}
@@ -3042,6 +3055,7 @@ function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&
     db.doc('datos/torneo').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaT(v)){torneo=v;lsS('torneo',v)}}},()=>{});
     db.doc('datos/carrera').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaC(v)){carrera=v;lsS('carrera',v)}}},()=>{});
     db.doc('datos/spotifycid').onSnapshot(s=>{if(s.exists){const v=s.data()&&s.data().c;if(cidOk(v)&&v!==spCid){spCid=v;lsS('spcid',v);pintaSpCon()}}},()=>{});
+    db.doc('datos/spmusica').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&okUri(v.u)&&(!v.c||okUri(v.c))&&typeof v.ts==='number'&&(v.by==='e'||v.by==='l'))spSigue(v)}},()=>{});
     db.doc('datos/boda').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBoda(v)){boda=v;try{localStorage.setItem('nidito.boda',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/bebe').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBebe(v)){bebe=v;try{localStorage.setItem('nidito.bebe',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/arcade').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Number.isFinite(v.e)&&Number.isFinite(v.l)){arRec={e:Math.max(arRec.e,v.e),l:Math.max(arRec.l,v.l)};try{localStorage.setItem('nidito.arcade',JSON.stringify(arRec))}catch(e){}}}},()=>{});
