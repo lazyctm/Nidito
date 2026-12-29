@@ -185,6 +185,60 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
 .tiItem.bloq{background:#e2cfa8}.tiItem.bloq canvas{filter:grayscale(.85) brightness(.85)}.tiItem.bloq small{color:var(--soft)}
 .tiItem button{min-height:32px;padding:2px 12px;font-size:14px;width:100%}
 
+#catMall{position:fixed;inset:0;z-index:6;background:#efe4cc;display:flex;flex-direction:column;--tc:#6b3a26}
+#catMall[hidden]{display:none}
+.cm-top{background:var(--tc);color:#f8ecd6;padding:12px 14px 12px;display:flex;align-items:flex-start;gap:10px;border-bottom:3px solid rgba(0,0,0,.25)}
+.cm-top div{flex:1;min-width:0}.cm-top h2{margin:0;font:700 22px/1.15 'Shantell Sans',system-ui,sans-serif;color:#f8ecd6}.cm-top p{margin:2px 0 0;font-size:13px;color:#ecdcc0}
+.cm-top button{background:rgba(0,0,0,.2);color:#f8ecd6;border:1.5px solid rgba(248,236,214,.6);box-shadow:none;outline:none;min-height:34px;padding:2px 12px;font-size:14px}
+.cm-bar{display:flex;flex-direction:column;gap:8px;padding:10px 12px 4px}
+.cm-busca{position:relative}.cm-busca svg{position:absolute;left:11px;top:50%;width:16px;height:16px;margin-top:-8px;fill:#6e5640}
+#cmBuscar{width:100%;box-sizing:border-box;padding:9px 12px 9px 34px;border:1.5px solid #cdbb98;border-radius:999px;background:#fbf6ea;font-size:15px}
+.cm-chips{display:flex;gap:8px}.cm-chips button{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:40px;padding:3px 10px;border:1.5px solid #cdbb98;border-radius:999px;background:#fbf6ea;box-shadow:none;outline:none;font-size:14px}
+.cm-chips small{font-size:10px;color:var(--tc);font-weight:700;letter-spacing:.04em}
+#cmVista{flex:0 0 auto;justify-content:center;align-items:center}
+.cm-tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 8px;scrollbar-width:none}
+.cm-tabs button{flex:none;display:flex;align-items:center;gap:6px;min-height:34px;padding:2px 12px;border:1.5px solid #cdbb98;border-radius:8px;background:#fbf6ea;box-shadow:none;outline:none;font-size:14px}
+.cm-tabs button.on{background:var(--tc);border-color:var(--tc);color:#f8ecd6}
+.cm-tabs i{font-style:normal;font:16px/1 VT323,monospace;background:rgba(0,0,0,.1);border-radius:4px;padding:1px 5px}
+#cmLista{flex:1;overflow:auto;padding:4px 12px 20px}
+.cm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start}
+.cm-card{display:flex;flex-direction:column;flex:none;cursor:pointer;padding:0;text-align:left;background:#fbf6ea;border:1.5px solid #cdbb98;border-radius:8px;box-shadow:none;outline:none;overflow:hidden;font-weight:500;color:var(--ink)}
+.cm-card>*{flex-shrink:0}.cm-card:active{transform:translateY(1px)}.cm-card:focus-visible{outline:3px solid var(--mostaza);outline-offset:2px}
+.cm-h{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--tc);color:#f8ecd6;padding:3px 8px}
+.cm-cod{font:19px/1 VT323,monospace;letter-spacing:.03em}
+.cm-b{font:700 10px/1.3 'Shantell Sans',system-ui,sans-serif;font-style:normal;background:rgba(255,255,255,.18);border-radius:3px;padding:1px 5px;white-space:nowrap}
+.cm-b.ok{background:#c9dcb8;color:#2b1d14}.cm-b.mal{background:#f6c9cf;color:#2b1d14}.cm-b.gold{background:#f2d27a;color:#2b1d14}.cm-b.lock{background:#2b1d14;color:#f2d27a}
+.cm-img{position:relative;display:grid;place-items:center;height:106px;background:#efe4cc;border-bottom:1px solid #e0d0b0}
+.cm-img canvas{width:88px;height:88px;image-rendering:pixelated;transform:translateX(-18%)}
+.cm-esp{position:absolute;right:5px;top:5px;max-width:46%;background:#fffdf6;border:1px solid #cdbb98;border-radius:3px;padding:2px 5px;font:500 10px/1.2 'Shantell Sans',system-ui,sans-serif;color:#4a3a2c}
+.cm-esp b{display:block;font-size:9px;color:var(--tc)}
+.cm-n{padding:6px 8px 0;font:700 14px/1.2 'Shantell Sans',system-ui,sans-serif;min-height:calc(2.4em + 6px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cm-p{padding:2px 8px 4px}.cm-p small{display:block;font-size:10px;color:#6e5640;font-weight:700;letter-spacing:.04em}.cm-p strong{font:24px/1 VT323,monospace}
+.cm-f{display:flex;align-items:center;gap:6px;margin-top:auto;border-top:1px dashed #cdbb98;padding:4px 8px}
+.cm-f svg{width:10px;height:12px;fill:var(--tc);flex:none}
+.cm-t{font-size:10px;background:#efe4cc;border:1px solid #cdbb98;border-radius:3px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
+.cm-loc{font:16px/1 VT323,monospace;margin-left:auto}
+.cm-card.bloq .cm-img canvas{filter:grayscale(.9) brightness(.8)}
+.cm-mues{width:72px;height:72px;border:2px solid #2b1d14;border-radius:4px}
+.cm-fimg .cm-mues{width:140px;height:140px}
+.cm-lista{display:flex;flex-direction:column;gap:6px}
+.cm-lista .cm-card{display:grid;grid-template-columns:70px 1fr auto;grid-template-areas:"img h h" "img n p" "img f f"}
+.cm-lista .cm-h{grid-area:h}.cm-lista .cm-img{grid-area:img;height:auto;border:none;border-right:1px solid #e0d0b0}.cm-lista .cm-img canvas{width:64px;height:64px;transform:none}.cm-lista .cm-mues{width:48px;height:48px}
+.cm-lista .cm-esp{display:none}.cm-lista .cm-n{grid-area:n;padding:4px 8px;min-height:0}.cm-lista .cm-p{grid-area:p;text-align:right;align-self:center}.cm-lista .cm-f{grid-area:f}
+.cm-vacio{grid-column:1/-1;text-align:center;color:#6e5640;padding:30px 10px}
+#cmFicha{position:absolute;inset:0;background:rgba(46,65,82,.55);display:flex;align-items:flex-end;justify-content:center;z-index:2}
+#cmFicha[hidden]{display:none}
+.cm-fbox{position:relative;width:100%;max-width:520px;background:#fbf6ea;border-top:2px solid #2b1d14;border-radius:10px 10px 0 0;overflow:hidden;padding-bottom:14px;animation:cmSube .18s ease-out}
+@keyframes cmSube{from{transform:translateY(30px)}}
+.cm-fbox .cm-h{padding:6px 12px}.cm-fbox .cm-cod{font-size:24px}
+.cm-fimg{display:grid;place-items:center;height:196px;background:#efe4cc}
+.cm-fimg canvas{width:172px;height:172px;image-rendering:pixelated}
+.cm-girar{position:absolute;right:12px;top:200px;min-height:32px;padding:2px 12px;font-size:13px}
+.cm-fbox h3{margin:10px 14px 4px;font:700 20px/1.2 'Shantell Sans',system-ui,sans-serif}
+.cm-fbox dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:6px 14px 12px;font-size:14px}
+.cm-fbox dt{color:#6e5640;font-weight:700;font-size:12px;align-self:center}.cm-fbox dd{margin:0}
+.cm-fbox .row{display:flex;gap:10px;padding:0 14px}.cm-fbox .row button{flex:1}
+
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 </head>
@@ -246,6 +300,14 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
     <div class="sw" id="swNota"></div>
     <div class="row"><button id="notaCerrar">Cerrar</button><button class="pri" id="notaPegar">Pegar en el refri</button></div>
   </div>
+</div>
+<div id="catMall" hidden>
+  <div class="cm-top"><div><h2 id="cmNom">Catálogo</h2><p id="cmSub"></p></div><button id="cmCerrar">Volver al mall</button></div>
+  <div class="cm-bar"><label class="cm-busca"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 1a5.5 5.5 0 0 1 4.4 8.8l3.7 3.7-1.1 1.1-3.7-3.7A5.5 5.5 0 1 1 6.5 1zm0 1.6a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8z"/></svg><input id="cmBuscar" maxlength="40" placeholder="Buscar por nombre, código o ubicación" aria-label="Buscar en el catálogo" autocomplete="off"></label>
+  <div class="cm-chips"><button id="cmFiltro"></button><button id="cmOrden"></button><button id="cmVista">Lista</button></div></div>
+  <div class="cm-tabs" id="cmTabs"></div>
+  <div id="cmLista"></div>
+  <div id="cmFicha" hidden></div>
 </div>
 <div class="sheet" id="shPremios" hidden>
   <div class="box">
@@ -426,7 +488,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798476770";</script><script src="firebase-config.js?v=1798476770"></script><script src="shim.js?v=1798476770"></script><script>
+<script>window.NIDITO_V="1798504241";</script><script src="firebase-config.js?v=1798504241"></script><script src="shim.js?v=1798504241"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2460,6 +2522,72 @@ function pintaBodega(){const b=$('bodega');if(b.hidden)return;const cnt={};muebl
   if(selB&&!cnt[selB])selB=null;
   b.innerHTML=ks.length?ks.map(k=>`<button data-b="${k}" class="${k===selB?'on':''}">${esc(nombreBodega(k))} ×${cnt[k]}</button>`).join(''):'<p>La bodega está vacía. Compren muebles en el mall.</p>'}
 PAR.tienda=[{b:'#eadcc0',s:'#e0d0b0'},{b:'#d8c29c',s:'#ccb48c'},'#6b3a26'];
+
+/* ---------- catálogos del mall: tarjetas con código, ficha y filtros ---------- */
+const CMT={suenos:{c:'#4a3a6b',l:'A',pre:'DS',tipo:'Dormitorio'},nogal:{c:'#6b3a26',l:'B',pre:'SN',tipo:'Living'},fogon:{c:'#2f5a3a',l:'C',pre:'EF',tipo:'Cocina'},rincon:{c:'#8e1a2d',l:'D',pre:'RI',tipo:'Deco'},caja:{c:'#2e4152',l:'E',pre:'PP',tipo:'Muros y pisos'}};
+const MATN={madera:'Madera',rauli:'Raulí',coigue:'Coigüe',vidrio:'Vidrio',laton:'Latón',negrop:'Negro piano',terracota:'Greda',lana:'Lana',piedra:'Piedra',blancoh:'Lacado blanco',blanco:'Blanco',copihue:'Tela copihue',azul:'Tela azul',verdeo:'Tela verde',mostaza:'Tela mostaza',rojo:'Tela roja',rosa:'Tela rosa',gris:'Metal',celeste:'Celeste',negro:'Negro',maceta:'Greda',verde:'Hojas',crema:'Crema'};
+const CAJATAB={pintura:'Pinturas',papel:'Papel mural',piso:'Pisos',flotante:'Pisos flotantes',ventana:'Ventanas'};
+let CM={id:null,tab:'todo',q:'',f:'todos',o:'rel',sel:null,giro:0};
+try{const v=JSON.parse(localStorage.getItem('nidito.cmvista')||'"t"');CM.vista=v==='l'?'l':'t'}catch(e){CM.vista='t'}
+const prevCache=new Map();
+function previewMueble(t,v,r,big){const k=t+'|'+(v||0)+'|'+(r||0)+'|'+(big?1:0);if(prevCache.has(k))return prevCache.get(k);const S=big?172:88,cv=document.createElement('canvas');cv.width=S;cv.height=S;const c=cv.getContext('2d'),sv=[TW,ox,oy];
+  try{TW=Math.round(S*.52);ox=Math.round(S/2);oy=Math.round(S*.47);c.imageSmoothingEnabled=false;mueble(c,llaveM(t,v),0,0,r||0,0,0)}catch(e){}finally{TW=sv[0];ox=sv[1];oy=sv[2]}prevCache.set(k,cv);return cv}
+function materialDe(t,v){const L=DIB[llaveM(t,v)]||[],w={};L.forEach(b=>{const k=b[6];if(k==='PANTALLA'||k==='ampolleta'||k==='agua')return;w[k]=(w[k]||0)+(b[2]-b[0])*(b[3]-b[1])*(b[5]-b[4])});const k=Object.keys(w).sort((a,b)=>w[b]-w[a])[0];return MATN[k]||'Mixto'}
+function enBodega(t,v){return muebles.filter(m=>m.t===t&&(m.v||0)===(v||0)).length}
+function itemsTienda(id){const s=TIENDAS.find(q=>q.id===id),T=CMT[id];let n=0;const out=[];
+  s.t.forEach((t,ti)=>(VARS[t]||[{n:CAT[t].n,p:CAT[t].p}]).forEach((d,v)=>{n++;const lock=bloqueado(t,v),ten=enBodega(t,v),acc=ACCM[t]&&ACCM[t][0]?ACCM[t][0][1]:'Decorar';
+    out.push({k:t+'.'+v,t,v,n:d.n,p:d.p,tab:t,tabN:CAT[t].n,cod:T.pre+'-'+String(n).padStart(2,'0'),loc:T.l+'-'+(ti+1)+'-'+String(v+1).padStart(2,'0'),mat:materialDe(t,v),acc,lock,nv:d.nv||0,ten,
+      prev:big=>previewMueble(t,v,big?CM.giro:0,big),comprar:()=>comprar(t,v)})}));return out}
+function itemsCaja(){const out=[];let n=0;
+  Object.keys(CAJATAB).forEach((tab,ti)=>{const pa=tab==='pintura'||tab==='papel';const L=tab==='ventana'?[{id:'ventana',n:'Ventana',p:CAT.ventana.p}]:(pa?WALLS:FLOORS).filter(w=>w.c===tab);
+    const act=tab==='ventana'?null:pa?paredActual().id:pisoActual().id;
+    L.forEach((it,j)=>{n++;const ten=tab==='ventana'?enBodega('ventana',0):estilo.tengo.includes(it.id)?1:0;
+      out.push({k:tab+'.'+it.id,n:it.n,p:it.p,tab,tabN:CAJATAB[tab],cod:'PP-'+String(n).padStart(2,'0'),loc:'E-'+(ti+1)+'-'+String(j+1).padStart(2,'0'),mat:tab==='ventana'?'Raulí y vidrio':pa?'Para muros':'Para el piso',acc:tab==='ventana'?'Mirar afuera':'Se pone al tiro',lock:false,nv:0,ten,puesto:it.id===act,
+        prev:big=>{if(tab==='ventana')return previewMueble('ventana',0,0,big);const d=document.createElement('div');d.className='cm-mues';d.style.cssText=muestra(it,tab);return d},
+        comprar:()=>cajaAccion(tab,it.id)})})});return out}
+function cajaAccion(tab,id){if(tab==='ventana'){comprar('ventana');return}const pa=tab==='pintura'||tab==='papel',it=(pa?WALLS:FLOORS).find(x=>x.id===id);if(!it)return;
+  if(!estilo.tengo.includes(id)){if(monedas<it.p){sfx.mal();toast('No alcanzan las monedas.');return}monedas-=it.p;guardaMonedas();pintaMonedas();estilo.tengo.push(id);sfx.caja()}else sfx.clic();
+  if(pa)estilo.pared=id;else estilo.piso=id;guardaEstilo();toast(it.n+' quedó puesto en la casa.')}
+function cmItems(){return CM.id==='caja'?itemsCaja():itemsTienda(CM.id)}
+function cmEstado(it){if(it.lock)return['Premio Nv '+it.nv,'lock'];if(it.puesto)return['Puesto','ok'];if(it.ten)return[CM.id==='caja'&&it.tab!=='ventana'?'Ya lo tienen':'En bodega '+it.ten,'ok'];if(it.nv)return['Edición premio','gold'];if(monedas<it.p)return['Faltan $'+(it.p-monedas),'mal'];return['Disponible','']}
+function abrirCatalogo(id){if(!CMT[id])return;if(CM.id!==id){CM.tab='todo';CM.q='';CM.f='todos'}CM.id=id;CM.sel=null;$('cmBuscar').value=CM.q;pintaCM();$('catMall').hidden=false}
+function pintaCM(){const T=CMT[id0()],all=cmItems(),s=TIENDAS.find(q=>q.id===CM.id);
+  $('catMall').style.setProperty('--tc',T.c);$('cmNom').textContent=CM.id==='caja'?'Caja de pinturas y pisos':s.n;$('cmSub').textContent=(CM.id==='caja'?'Pinturas, papeles, pisos y ventanas':s.d)+'. '+all.length+' productos.';
+  const tabs=[['todo','Todo',all.length]];all.forEach(it=>{const x=tabs.find(q=>q[0]===it.tab);if(x)x[2]++;else tabs.push([it.tab,it.tabN,1])});if(!tabs.some(q=>q[0]===CM.tab))CM.tab='todo';
+  $('cmTabs').innerHTML=tabs.map(([k,n,c])=>`<button data-tab="${k}" class="${k===CM.tab?'on':''}">${esc(n)}<i>${c}</i></button>`).join('');
+  const FN={todos:'Todos',alcanza:'Me alcanza',tengo:'Ya tengo',premio:'De premio'},ON={rel:'Tienda',precio:'Precio',az:'A a Z'};
+  $('cmFiltro').innerHTML=`<small>Filtro</small>${FN[CM.f]}`;$('cmOrden').innerHTML=`<small>Orden</small>${ON[CM.o]}`;$('cmVista').textContent=CM.vista==='l'?'Tarjetas':'Lista';
+  let L=all.filter(it=>CM.tab==='todo'||it.tab===CM.tab);const q=CM.q.trim().toLowerCase();if(q)L=L.filter(it=>(it.n+' '+it.cod+' '+it.loc).toLowerCase().includes(q));
+  if(CM.f==='alcanza')L=L.filter(it=>!it.lock&&it.p<=monedas&&!it.puesto);if(CM.f==='tengo')L=L.filter(it=>it.ten>0||it.puesto);if(CM.f==='premio')L=L.filter(it=>it.nv>0);
+  if(CM.o==='precio')L=L.slice().sort((a,b)=>a.p-b.p);if(CM.o==='az')L=L.slice().sort((a,b)=>a.n.localeCompare(b.n,'es'));
+  const G=$('cmLista');G.className=CM.vista==='l'?'cm-lista':'cm-grid';G.textContent='';
+  if(!L.length){const p=document.createElement('p');p.className='cm-vacio';p.textContent=q?'Nada con "'+CM.q.trim()+'". Prueben con otra palabra o con el código.':'No hay productos con este filtro. Cambien el filtro para ver el resto.';G.appendChild(p)}
+  L.forEach(it=>{const[b,tone]=cmEstado(it),c=document.createElement('div');c.className='cm-card'+(it.lock?' bloq':'');c.dataset.k=it.k;c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',it.n+', $'+it.p);
+    c.innerHTML=`<div class="cm-h"><span class="cm-cod">${it.cod}</span><em class="cm-b ${tone}">${esc(b)}</em></div><div class="cm-img"><span class="cm-esp"><b>Esp.</b>${esc(it.mat)}</span></div><b class="cm-n">${esc(it.n)}</b><div class="cm-p"><small>Precio</small><strong>${it.p?"$"+it.p:"Gratis"}</strong></div><div class="cm-f"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M5 0a4 4 0 0 0-4 4c0 3 4 8 4 8s4-5 4-8a4 4 0 0 0-4-4zm0 5.6A1.6 1.6 0 1 1 5 2.4a1.6 1.6 0 0 1 0 3.2z"/></svg><span class="cm-t">${esc(it.tabN)}</span><span class="cm-loc">${it.loc}</span></div>`;
+    const pv=it.prev(false);c.querySelector('.cm-img').prepend(pv.tagName==='CANVAS'?cmClon(pv):pv);G.appendChild(c)});
+  if(CM.sel)pintaFicha();else $('cmFicha').hidden=true}
+const id0=()=>CM.id;
+function cmClon(n){if(n.tagName==='CANVAS'){const c=document.createElement('canvas');c.width=n.width;c.height=n.height;c.getContext('2d').drawImage(n,0,0);return c}return n}
+function pintaFicha(){const it=cmItems().find(q=>q.k===CM.sel);if(!it){CM.sel=null;$('cmFicha').hidden=true;return}const[b,tone]=cmEstado(it),F=$('cmFicha');
+  const giro=CM.id!=='caja'||it.tab==='ventana';
+  F.innerHTML=`<div class="cm-fbox"><div class="cm-h"><span class="cm-cod">${it.cod}</span><em class="cm-b ${tone}">${esc(b)}</em></div><div class="cm-fimg"></div>${giro&&CM.id!=='caja'?'<button class="cm-girar" data-cm="girar">Girar</button>':''}
+    <h3>${esc(it.n)}</h3><dl><dt>Precio</dt><dd>$${it.p}</dd><dt>Tienda</dt><dd>${esc(CM.id==='caja'?'Caja':TIENDAS.find(q=>q.id===CM.id).n)}</dd><dt>Ubicación</dt><dd>${it.loc}</dd><dt>Material</dt><dd>${esc(it.mat)}</dd><dt>Qué hace</dt><dd>${esc(it.acc)}</dd><dt>${CM.id==='caja'&&it.tab!=='ventana'?'En la casa':'En bodega'}</dt><dd>${it.puesto?'Puesto ahora':it.ten?it.ten:'Ninguno'}</dd></dl>
+    <div class="row"><button data-cm="cerrarF">Volver</button><button class="pri" data-cm="comprar" ${it.lock||it.puesto||(!(CM.id==='caja'&&it.ten)&&monedas<it.p)?'disabled':''}>${it.lock?'Se abre en Nv '+it.nv:CM.id==='caja'&&it.tab!=='ventana'?(it.puesto?'Ya está puesto':it.ten?'Usar en la casa':'Comprar y poner'):'Comprar $'+it.p}</button></div></div>`;
+  const pv=it.prev(true);F.querySelector('.cm-fimg').appendChild(pv.tagName==='CANVAS'?cmClon(pv):pv);F.hidden=false}
+$('cmLista').onclick=e=>{const c=e.target.closest('.cm-card');if(!c)return;sfx.clic();CM.sel=c.dataset.k;CM.giro=0;pintaFicha()};
+$('cmFicha').onclick=e=>{const b=e.target.closest('[data-cm]');if(!b){if(e.target.id==='cmFicha'){CM.sel=null;$('cmFicha').hidden=true}return}const a=b.dataset.cm;
+  if(a==='cerrarF'){sfx.clic();CM.sel=null;$('cmFicha').hidden=true;return}
+  if(a==='girar'){sfx.clic();CM.giro=(CM.giro+1)%4;pintaFicha();return}
+  if(a==='comprar'){const it=cmItems().find(q=>q.k===CM.sel);if(!it||it.puesto)return;it.comprar();pintaCM()}};
+$('cmLista').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cm-card')){e.preventDefault();e.target.click()}};
+$('cmTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){sfx.clic();CM.tab=b.dataset.tab;pintaCM()}};
+$('cmBuscar').oninput=e=>{CM.q=e.target.value.slice(0,40);pintaCM()};
+$('cmFiltro').onclick=()=>{sfx.clic();const o=['todos','alcanza','tengo','premio'];CM.f=o[(o.indexOf(CM.f)+1)%o.length];pintaCM()};
+$('cmOrden').onclick=()=>{sfx.clic();const o=['rel','precio','az'];CM.o=o[(o.indexOf(CM.o)+1)%o.length];pintaCM()};
+$('cmVista').onclick=()=>{sfx.clic();CM.vista=CM.vista==='l'?'t':'l';try{localStorage.setItem('nidito.cmvista',JSON.stringify(CM.vista))}catch(e){}pintaCM()};
+$('cmCerrar').onclick=()=>{sfx.clic();$('catMall').hidden=true;CM.sel=null};
+function abrirTienda(id){const s=TIENDAS.find(q=>q.id===id);if(!s)return;if(id==='patitas'){if(!mascota){petEsp='perro';petCol=0}else{petEsp=mascota.tipo;petCol=mascota.col}pintaPet();$('shPet').hidden=false;return}abrirCatalogo(id)}
+function abrirCat(){abrirCatalogo('caja')}
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
