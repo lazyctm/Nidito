@@ -356,6 +356,8 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
     <div id="spZona" hidden>
       <div id="spLista"></div>
       <div id="spBox"></div>
+      <p class="small">Si suenan solo muestras de 30 segundos, es porque Spotify no reconoce tu cuenta en este navegador. Inicia sesión una vez y vuelve aquí, o escúchala en tu app de Spotify mientras juegas.</p>
+      <div class="sp-pega"><button id="spLogin">Iniciar sesión en Spotify</button><button id="spApp">Abrir en mi app</button></div>
       <div class="sp-pega"><input id="spUrl" maxlength="200" placeholder="Pega aquí el enlace de tu playlist" autocomplete="off"><button id="spPegar">Usar</button></div>
     </div>
     <div class="row"><button id="musCerrar">Cerrar</button></div>
@@ -551,7 +553,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798508719";</script><script src="firebase-config.js?v=1798508719"></script><script src="shim.js?v=1798508719"></script><script>
+<script>window.NIDITO_V="1798508805";</script><script src="firebase-config.js?v=1798508805"></script><script src="shim.js?v=1798508805"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2940,6 +2942,9 @@ $('bMusica').onclick=()=>{sfx.clic();$('shMenu').hidden=true;pintaMusica();$('sh
 $('musOpc').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;musica={...musica,m:b.dataset.m};guardaMusica();if(musica.m==='jazz')jazzOn();else jazzOff();if(musica.m!=='spotify')spPausa();pintaMusica()};
 $('spLista').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;musica={...musica,sp:b.dataset.sp};guardaMusica();pintaMusica()};
 $('spPegar').onclick=()=>{const id=spId($('spUrl').value.trim());if(!id){toast('Peguen el enlace de una playlist o álbum de Spotify.');return}musica={...musica,sp:$('spUrl').value.trim()};guardaMusica();$('spUrl').value='';pintaMusica();toast('Listo, quedó su música en el reproductor.')};
+$('spLogin').onclick=()=>{window.open('https://accounts.spotify.com/es/login?continue=https%3A%2F%2Fopen.spotify.com%2F','_blank','noopener');toast('Inicia sesión en Spotify y después vuelve a Nidito. El reproductor va a recargar solo.');lsS('spRecarga',Date.now())};
+$('spApp').onclick=()=>{const id=spId(musica.sp)||'playlist/'+SPL[0][0];window.open('https://open.spotify.com/'+id,'_blank','noopener')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lsG('spRecarga',0)<15*60000&&musica.m==='spotify'){lsS('spRecarga',0);const b=$('spBox');b.dataset.id='';b.innerHTML='';if(!$('shMusica').hidden)spMostrar()}});
 document.addEventListener('pointerdown',()=>{if(musica.m==='jazz'&&snd&&!JZM.on)jazzOn()},{passive:true});
 $('bSnd').addEventListener('click',()=>{if(!snd)jazzOff();else if(musica.m==='jazz')jazzOn()});
 document.addEventListener('visibilitychange',()=>{if(!JZM.c)return;if(document.hidden)JZM.c.suspend();else if(JZM.on)JZM.c.resume()});
