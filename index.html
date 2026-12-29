@@ -565,7 +565,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798510275";</script><script src="firebase-config.js?v=1798510275"></script><script src="shim.js?v=1798510275"></script><script>
+<script>window.NIDITO_V="1798510450";</script><script src="firebase-config.js?v=1798510450"></script><script src="shim.js?v=1798510450"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2978,9 +2978,9 @@ async function spToken(body){const r=await fetch('https://accounts.spotify.com/a
 async function spApi(path,opt){if(!spTok)throw new Error('sin');if(Date.now()>spTok.e){if(!spTok.r)throw new Error('sin');await spToken({grant_type:'refresh_token',refresh_token:spTok.r})}
   const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+spTok.a,'Content-Type':'application/json'}});if(r.status===401){spTok=null;lsS('sptok',null);throw new Error('sin')}if(r.status===204)return null;if(r.status===404)throw new Error('nodev');if(!r.ok)throw new Error('api '+r.status);return r.json().catch(()=>null)}
 async function spRefresca(){if(!spTok)return;try{spAhora=await spApi('/me/player');if(!spListas){const L=await spApi('/me/playlists?limit=20');spListas=(L&&L.items||[]).filter(Boolean).map(p=>({u:p.uri,n:p.name,img:p.images&&p.images[0]&&p.images[0].url}))}}catch(e){if(e.message==='sin'){spAhora=null}}pintaSpCon()}
-function pintaSpCon(){const B=$('spCon');if(!B)return;
+function pintaSpCon(){const B=$('spCon');if(!B)return;const con=!!(spCid&&spTok);['spLista','spBox','spApp'].forEach(id=>{const e=$(id);if(e)e.hidden=con});if(con&&$('spBox'))$('spBox').innerHTML='';document.querySelectorAll('#spZona .sp-sep,#spZona .sp-pega').forEach(e=>e.hidden=con);
   if(!spCid){B.innerHTML=yo.pj==='e'?`<p class="small">Para conectar tu cuenta, pega el Client ID de tu app de Spotify.</p><div class="sp-pega"><input id="spCidIn" maxlength="40" placeholder="Client ID (32 letras y números)" autocomplete="off"><button id="spCidOk">Guardar</button></div>`:'<p class="small">Esteban está terminando de conectar Spotify. Mientras, usen el botón de abajo.</p>';return}
-  if(!spTok){B.innerHTML=`<button class="pri" id="spConBtn">Conectar mi Spotify</button><p class="small">Cada uno conecta su propia cuenta en su celular. La música suena desde su app de Spotify.</p>`;return}
+  if(!spTok){B.innerHTML=`<button class="pri" id="spConBtn">Conectar mi Spotify</button><p class="small">Cada uno conecta su propia cuenta en su celular. La música suena desde su app de Spotify.</p><p class="small">Si al tocar se abre la app de Spotify y no vuelve aquí, en Ajustes del celular busquen Spotify, Abrir de forma predeterminada, y apaguen Abrir vínculos compatibles. Después conecten de nuevo.</p>`;return}
   const it=spAhora&&spAhora.item,img=it&&it.album&&it.album.images&&it.album.images[0]&&it.album.images[0].url;
   B.innerHTML=`<div class="sp-ahora">${img?`<img src="${esc(img)}" alt="">`:'<i></i>'}<div><b>${esc(it?it.name:'Nada sonando')}</b><span>${esc(it?(it.artists||[]).map(a=>a.name).join(', '):'Elijan una playlist para empezar')}</span></div></div>
     <div class="sp-ctl"><button data-spc="prev">Anterior</button><button class="pri" data-spc="${spAhora&&spAhora.is_playing?'pause':'play'}">${spAhora&&spAhora.is_playing?'Pausa':'Tocar'}</button><button data-spc="next">Siguiente</button></div>
