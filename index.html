@@ -271,7 +271,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
     <canvas id="cCasa"></canvas>
     <div id="labels"></div>
     <p class="hint" id="casaHint">Mueve el joystick para caminar</p>
-    <div class="acciones"><button id="bMenu" class="pri ico"><img id="icMenu" width="24" height="24" alt="">Menú<i class="dot" id="dotMenu" hidden></i></button><button id="bArc" hidden>Hay bichos</button><button id="bEmo">Gestos</button><button id="bVolver" hidden>Volver a casa</button><button id="bListoDeco" class="on" hidden>Listo</button></div>
+    <div class="acciones"><button id="bMenu" class="pri ico"><img id="icMenu" width="24" height="24" alt="">Menú<i class="dot" id="dotMenu" hidden></i></button><button id="bArc" hidden>Hay bichos</button><button id="bGot" hidden>Arreglar gotera</button><button id="bEmo">Gestos</button><button id="bVolver" hidden>Volver a casa</button><button id="bListoDeco" class="on" hidden>Listo</button></div>
     <div class="panel" id="panel" hidden></div>
     <div class="bodega" id="bodega" hidden></div>
     <div id="joy" role="application" aria-label="Joystick para caminar"><div id="knob"></div></div>
@@ -488,7 +488,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798504241";</script><script src="firebase-config.js?v=1798504241"></script><script src="shim.js?v=1798504241"></script><script>
+<script>window.NIDITO_V="1798504444";</script><script src="firebase-config.js?v=1798504444"></script><script src="shim.js?v=1798504444"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2588,6 +2588,47 @@ $('cmVista').onclick=()=>{sfx.clic();CM.vista=CM.vista==='l'?'t':'l';try{localSt
 $('cmCerrar').onclick=()=>{sfx.clic();$('catMall').hidden=true;CM.sel=null};
 function abrirTienda(id){const s=TIENDAS.find(q=>q.id===id);if(!s)return;if(id==='patitas'){if(!mascota){petEsp='perro';petCol=0}else{petEsp=mascota.tipo;petCol=mascota.col}pintaPet();$('shPet').hidden=false;return}abrirCatalogo(id)}
 function abrirCat(){abrirCatalogo('caja')}
+
+/* ---------- lluvia de Temuco: chaparrones, charcos, paraguas y gotera ---------- */
+const fueraEsc=()=>escena==='plaza'||!!(ZONAS[escena]&&ZONAS[escena].out);
+const hashN=n=>{n=Math.imul(n^0x5bd1e995,0x27d4eb2d);n^=n>>>15;return(n>>>0)/4294967296};
+let lluviaDemo=0;try{const v=+localStorage.getItem('nidito.lluviaDemo');if(!v){lluviaDemo=Date.now();localStorage.setItem('nidito.lluviaDemo',String(lluviaDemo))}else lluviaDemo=v}catch(e){}
+function chaparron(){const n=Date.now();if(n-lluviaDemo<5*60000)return true;return hashN(Math.floor(n/(40*60000)))<.13}
+function climaPlaza(){const fresco=CLIMA.tipo&&Date.now()-CLIMA.ts<3*3600000;if(fresco&&['lluvia','tormenta','nieve'].includes(CLIMA.tipo))return CLIMA.tipo;if(chaparron())return'lluvia';if(fresco)return CLIMA.tipo;return estacion()==='invierno'&&Math.floor(Date.now()/1800000)%2===0?'lluvia':''}
+const lloviendo=()=>{const c=climaPlaza();return c==='lluvia'||c==='tormenta'};
+const PARAG=['#b8233a','#3f6b3a','#d8a830','#3c6cb4','#7c58b0'];
+function paraguas(ctx,x,y,a,t){const s=Math.max(1,SPS()*.75),col=PARAG[Math.abs((a.seed||0)+(a.nm||'').length)%PARAG.length],sw=Math.sin(t/260+(a.seed||0))*(a.mov?1.2:.4)*s,X=Math.round(x+sw),Y=Math.round(y-3*s);
+  ctx.fillStyle='#2b1d14';ctx.fillRect(X,Y,Math.max(1,Math.round(s*.8)),Math.round(9*s));
+  const w=13;for(let j=0;j<7;j++){const half=[3,7,10,12,14,15,15][j];ctx.fillStyle='#2b1d14';ctx.fillRect(X-(half+1)*s,Y-(8-j)*s,(half*2+2)*s,s);ctx.fillStyle=j===6?mezcla(col,'#000',.28):col;ctx.fillRect(X-half*s,Y-(8-j)*s,half*2*s,s)}
+  ctx.fillStyle=mezcla(col,'#fff',.4);ctx.fillRect(X-9*s,Y-5*s,4*s,s);ctx.fillRect(X-6*s,Y-6*s,3*s,s);ctx.fillStyle='#2b1d14';for(let k=-15;k<=15;k+=6)ctx.fillRect(X+k*s,Y-s,s,s);ctx.fillRect(X,Y-10*s,s,2*s);
+  if(a.mov&&Math.floor(t/180)%2){ctx.fillStyle='rgba(200,225,250,.8)';ctx.fillRect(X-4*s,Y+Math.round(w*1.9*s),s,s);ctx.fillRect(X+3*s,Y+Math.round(w*1.9*s),s,s)}}
+{const _mo=monito;monito=function(ctx,a,t){const r=_mo.apply(this,arguments);if(r&&fueraEsc()&&lloviendo())paraguas(ctx,r[0],r[1],a,t);return r}}
+let charcoCache={k:'',L:[]};
+function charcosDe(){const g=G(),k=escena+g.w+'x'+g.h;if(charcoCache.k===k)return charcoCache.L;const B=bloqueos(),L=[];for(let i=0;i<40&&L.length<9;i++){const x=Math.floor(hashN(i*7+3+k.length)*g.w),y=Math.floor(hashN(i*11+5+k.length*3)*g.h);if(!B.has(x+','+y)&&!L.some(p=>Math.abs(p.x-x)+Math.abs(p.y-y)<2))L.push({x,y,r:.25+hashN(i+91)*.18})}charcoCache={k,L};return L}
+function dibCharcos(ctx,t){const L=charcosDe(),s=SC(),T=TW;ctx.save();L.forEach((p,i)=>{const[cx,cy]=P(p.x+.5,p.y+.5),rx=T*p.r*1.6,ry=rx*.5;ctx.fillStyle='rgba(96,146,196,.6)';ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,6.283);ctx.fill();
+    ctx.fillStyle='rgba(225,240,255,.55)';ctx.beginPath();ctx.ellipse(cx-rx*.35,cy-ry*.3,rx*.3,ry*.22,0,0,6.283);ctx.fill();
+    for(let k=0;k<2;k++){const ph=((t/900)+hashN(i*13+k*5))%1;ctx.strokeStyle='rgba(225,240,255,'+(.7*(1-ph))+')';ctx.lineWidth=Math.max(1,s*.6);ctx.beginPath();ctx.ellipse(cx+(hashN(i+k*3)-.5)*rx*.8,cy+(hashN(i*2+k)-.5)*ry*.6,rx*.55*ph+1,ry*.55*ph+.5,0,0,6.283);ctx.stroke()}});
+  const g=G(),slot=Math.floor(t/120);ctx.fillStyle='rgba(215,232,250,.85)';for(let i=0;i<10;i++){const x=hashN(slot*31+i)*g.w,y=hashN(slot*17+i*7)*g.h,[sx,sy]=P(x,y);ctx.fillRect(Math.round(sx-s),Math.round(sy-s),s,s);ctx.fillRect(Math.round(sx+s),Math.round(sy-s),s,s);ctx.fillRect(Math.round(sx),Math.round(sy-2*s),s,s)}ctx.restore()}
+{const _dp=dibPlaza;dibPlaza=function(ctx,t,items,tags){_dp.apply(this,arguments);if(lloviendo())items.push({d:-3,f:()=>dibCharcos(ctx,t)})}}
+{const _dz=dibZona;dibZona=function(ctx,t,items,tags,Z,WH){_dz.apply(this,arguments);if(Z&&Z.out&&lloviendo())items.push({d:-3,f:()=>dibCharcos(ctx,t)})}}
+/* gotera en la casa */
+let gotera=null,goteraFix=0;try{goteraFix=+localStorage.getItem('nidito.goteraFix')||0}catch(e){}
+function goteraActiva(){return escena==='casa'&&!deco&&lloviendo()&&Date.now()-goteraFix>2*3600000}
+function lugarGotera(){const g=G(),B=bloqueos(),L=[];for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(piso(g,x,y)&&!B.has(x+','+y))L.push({x,y});if(!L.length)return null;return L[Math.floor(hashN(Math.floor(Date.now()/(40*60000))+7)*L.length)]}
+{const _fc=dibFestCasa;dibFestCasa=function(ctx,t,items,tags,g,WH){_fc.apply(this,arguments);if(!goteraActiva()){gotera=null;return}if(!gotera||!piso(g,gotera.x,gotera.y))gotera=lugarGotera();if(!gotera)return;const q=gotera;
+  items.push({d:q.x+q.y+1,f:()=>{caja(ctx,q.x+.32,q.y+.32,q.x+.68,q.y+.68,0,.32,'#9c968c','#7c766c','#5c564c');caja(ctx,q.x+.36,q.y+.36,q.x+.64,q.y+.64,.26,.3,'#8cc8e8','#6ca8c8','#5c8cac');
+    const[cx,cy]=P(q.x+.5,q.y+.5),s=SC(),per=1100,ph=(t%per)/per,top=cy-TW*2.2;if(ph<.75){ctx.fillStyle='#8cc8e8';ctx.fillRect(Math.round(cx-s),Math.round(top+(cy-TW*.16-top)*(ph/.75)),2*s,3*s)}else{ctx.fillStyle='rgba(200,230,250,.9)';const k=(ph-.75)/.25;ctx.fillRect(Math.round(cx-3*s-k*3*s),Math.round(cy-TW*.2-k*2*s),s,s);ctx.fillRect(Math.round(cx+2*s+k*3*s),Math.round(cy-TW*.2-k*2*s),s,s)}
+    if(Math.floor(t/per)!==dibFestCasa.ult){dibFestCasa.ult=Math.floor(t/per);if(snd&&escena==='casa')tono(1568,.04,0,'sine',.012)}}})}}
+function pintaGotera(){const b=$('bGot');if(b)b.hidden=!(goteraActiva()&&gotera)}
+setInterval(pintaGotera,1000);
+$('bGot').onclick=()=>{if(!goteraActiva())return;[220,220,330,220].forEach((f,i)=>tono(f,.06,i*.15,'square',.05));goteraFix=Date.now();try{localStorage.setItem('nidito.goteraFix',String(goteraFix))}catch(e){}gotera=null;pintaGotera();
+  const pj=peers.some(p=>p.a.l==='casa');monedas+=8;guardaMonedas();pintaMonedas();if(pj){sumaAmor(2);corazones(2)}
+  toast(['Arreglaron la gotera con cinta y fe. Ganaron $8.','Gotera tapada. El balde queda de recuerdo. Ganaron $8.','Listo, ya no gotea. Por ahora. Ganaron $8.'][Math.floor(Math.random()*3)])};
+/* truenos, mirar la lluvia y aviso del chaparrón */
+let ultRayo=0,lloviaAntes=null;
+setInterval(()=>{const ll=lloviendo();if(lloviaAntes!==null&&ll!==lloviaAntes&&document.visibilityState!=='hidden'){if(ll)toast(fueraEsc()?'Se largó a llover. Sacaron el paraguas.':'Se largó a llover en Temuco. Ojo con las goteras.');else toast('Paró de llover. Salió el sol entre las nubes.')}lloviaAntes=ll;
+  if(climaPlaza()==='tormenta'&&fueraEsc()&&Date.now()-ultRayo>8000){ultRayo=Date.now();setTimeout(()=>[55,49,41].forEach((f,i)=>tono(f,.5,i*.12,'sawtooth',.03)),700)}},2000);
+{const _am=accionMueble;accionMueble=function(s){const[k]=s.split(':');if(k==='mirar'&&lloviendo()){panelKey=null;const pj=peers.some(p=>p.a.l==='casa');if(libre('lluviaMirar',600000)){sumaAmor(pj?3:1);corazones(pj?3:1)}toast(pj?'Se quedaron mirando la lluvia juntos, con un tecito. Muy Temuco.':'Llueve afuera. Da para un tecito y una manta.');return}return _am(s)}}
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
