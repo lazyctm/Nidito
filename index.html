@@ -353,6 +353,9 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
 .panel .btns{gap:5px}
 .panel button{font-size:13px;min-height:32px;padding:2px 8px}
 .panel .stat{font-size:13px;gap:4px}.panel .stat span{width:4.2em}.panel .stat i{height:8px}
+#arVivo{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);z-index:3;flex:none;width:auto;padding:6px 14px;background:#e8a830;color:#2a1a2e;font-weight:700}
+#arVivo[hidden],#arInvita[hidden]{display:none}
+#arInvita{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);z-index:6;flex:none;width:auto;max-width:92vw;padding:8px 14px;background:#e8a830;color:#2a1a2e;font-weight:700}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 </head>
@@ -631,11 +634,12 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div id="arcade" hidden>
-  <button id="arSalir">✕ Salir</button>
+  <button id="arSalir">✕ Salir</button><button id="arVivo" hidden>Jugar de a dos en vivo</button>
   <div class="arZona izq" id="arIzq"><button data-k="L">◀</button><button data-k="R">▶</button></div>
   <canvas id="arCv" width="480" height="432"></canvas>
   <div class="arZona der" id="arDer"><div class="fila"><button data-k="J">Saltar</button><button data-k="F">Espuma</button></div></div>
 </div>
+<button id="arInvita" hidden></button>
 <div class="sheet" id="shEmo" hidden>
   <div class="box">
     <h2>Gestos</h2>
@@ -672,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798578016";</script><script src="firebase-config.js?v=1798578016"></script><script src="shim.js?v=1798578016"></script><script>
+<script>window.NIDITO_V="1798587740";</script><script src="firebase-config.js?v=1798587740"></script><script src="shim.js?v=1798587740"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3427,6 +3431,64 @@ const ASIENTO={silla:.42,sillon:.32,puff:.3};if(typeof DESCM!=='undefined'&&!DES
   if(me.come&&now-me.come<3600){const[hx,hy]=cabeza(me),b=Math.floor(now/300)%2,x=Math.round(hx+5*s),y=Math.round(hy+10*s-(b?2*s:0));ctx.fillStyle='#2a1a2e';ctx.fillRect(x-1,y-1,4*s+2,3*s+2);ctx.fillStyle='#e0a25c';ctx.fillRect(x,y,4*s,3*s);ctx.fillStyle='#f6d58a';ctx.fillRect(x+s,y,2*s,s);
     if(b)globoTxt(ctx,hx,hy-2*s,'ñam',s);if(p){const[px,py]=cabeza(p.a),x2=Math.round(px+5*s),y2=Math.round(py+10*s-(b?0:2*s));ctx.fillStyle='#2a1a2e';ctx.fillRect(x2-1,y2-1,4*s+2,3*s+2);ctx.fillStyle='#e0a25c';ctx.fillRect(x2,y2,4*s,3*s)}}}catch(e){}}}
 
+/* ---------- ¡Fuera Bichos! de a dos en vivo: un celular manda el juego y el otro lo sigue ---------- */
+const ARN={rol:null,rin:{L:false,R:false,J:false,F:false},envio:0,inEnv:'',sala:null,eid:1,snapT:0,ult:0};
+const nomPJ=p=>p==='l'?'Lisbet':'Esteban';
+{const _en=enemigo;enemigo=function(){const e=_en.apply(this,arguments);e.id=ARN.eid++;return e}}
+{const _cn=cargaNivel;cargaNivel=function(n){_cn.apply(this,arguments);if(ARN.rol==='host'){AR.b=jugador(AR.otro,15*AT,15*AT);AR.b.dir=-1;AR.b.remoto=true}}}
+{const _pj=pasoJugador;pasoJugador=function(j,ia){if(!j.remoto)return _pj.apply(this,arguments);const mio=arKeys;arKeys=ARN.rin;try{_pj.call(this,j,false)}finally{arKeys=mio}}}
+{const _ga=golpeAR;golpeAR=function(j){_ga.apply(this,arguments);if(j.remoto&&AR.fase==='juego'){j.x=15*AT;j.y=15*AT}}}
+const r1=v=>Math.round(v*10)/10;
+function arPaquete(){const pj=j=>j&&{pj:j.pj,x:r1(j.x),y:r1(j.y),w:j.w,h:j.h,vx:r1(j.vx),vy:r1(j.vy),dir:j.dir,suelo:j.suelo,inv:j.inv,aturd:j.aturd,tiro:j.tiro,pod:j.pod,vel:j.vel,anda:j.anda};
+  return{f:AR.f,fase:AR.fase,niv:AR.niv,pts:AR.pts,vidas:AR.vidas,msg:AR.msg,msgT:AR.msgT,limpio:AR.limpio,gano:AR.gano,mon:AR.mon||0,p:pj(AR.p),b:pj(AR.b),
+    e:AR.ents.map(e=>({id:e.id,k:e.k,x:r1(e.x),y:r1(e.y),w:e.w,h:e.h,vx:r1(e.vx),dir:e.dir,bola:e.bola,bT:e.bolaT-AR.f,rueda:e.rueda,cov:e.cov,flash:e.flash,hp:e.hp,muerto:e.muerto})),
+    bl:AR.balas.map(b=>({x:r1(b.x),y:r1(b.y),vx:b.vx,v:b.v,pw:b.pw})),it:AR.items.map(i=>({k:i.k,x:r1(i.x),y:r1(i.y),vy:r1(i.vy),t:i.t})),fx:AR.fx.filter(f=>f.t<5).map(f=>({...f}))}}
+function arAplica(S){if(!AR||ARN.rol!=='guest')return;ARN.snapT=performance.now();if(S.niv!==AR.niv||!AR.m){AR.niv=S.niv;AR.m=ARMAP[ARNIV[S.niv].m]}
+  Object.assign(AR,{fase:S.fase,pts:S.pts,vidas:S.vidas,msg:S.msg,msgT:S.msgT,limpio:S.limpio,gano:S.gano,mon:S.mon});
+  const sig=(o,n)=>{if(!n)return null;if(!o)return{...n,tx:n.x,ty:n.y};Object.assign(o,{...n,x:o.x,y:o.y,tx:n.x,ty:n.y});return o};AR.p=sig(AR.p,S.p);AR.b=sig(AR.b,S.b);
+  const viejo=new Map((AR.ents||[]).map(e=>[e.id,e]));AR.ents=S.e.map(n=>{const o=viejo.get(n.id);const e=o?Object.assign(o,{...n,x:o.x,y:o.y}):{...n,ph:Math.random()*6,by:n.y};e.tx=n.x;e.ty=n.y;e.bolaT=AR.f+n.bT;return e});
+  AR.balas=S.bl;AR.items=S.it;S.fx.forEach(f=>{if(!AR.fx.some(g=>g.k===f.k&&Math.abs(g.x-f.x)<1&&Math.abs(g.y-f.y)<1))AR.fx.push({...f,t:0})})}
+/* bucle: el que manda simula y envía; el otro solo dibuja y manda sus botones */
+{const _pa=pasoAR;pasoAR=function(){if(ARN.rol!=='guest')return _pa.apply(this,arguments);AR.f++;if(AR.msgT>0)AR.msgT--;AR.fx=AR.fx.filter(f=>++f.t<40);
+  const ease=o=>{if(o&&o.tx!==undefined){o.x+=(o.tx-o.x)*.3;o.y+=(o.ty-o.y)*.3}};ease(AR.p);ease(AR.b);(AR.ents||[]).forEach(ease);(AR.balas||[]).forEach(b=>{b.x+=b.vx||0})}}
+{const _lo=loopAR;loopAR=function(){_lo.apply(this,arguments);if(!AR||!db||!ARN.rol||$('arcade').hidden)return;const n=performance.now();
+  if(ARN.rol==='host'&&n-ARN.envio>66){ARN.envio=n;db.doc('datos/arest').set(arPaquete()).catch(()=>{})}
+  if(ARN.rol==='guest'){const k={L:!!arKeys.L,R:!!arKeys.R,J:!!arKeys.J,F:!!arKeys.F},s=JSON.stringify(k);if(s!==ARN.inEnv||n-ARN.envio>500){ARN.inEnv=s;ARN.envio=n;db.doc('datos/arin_'+yo.pj).set({...k,ts:Date.now()}).catch(()=>{})}
+    if(n-ARN.snapT>6000&&ARN.snapT){ARN.snapT=0;toast(nomPJ(AR.otro)+' se desconectó del juego.');arTermina(false)}}}}
+/* sala: invitar, unirse y salir */
+function arInvitar(){if(!db||!yo.pj){toast('Necesitan estar en línea para jugar en vivo.');return}ARN.sala={h:yo.pj,est:'espera',ts:Date.now()};db.doc('datos/arsala').set(ARN.sala).catch(()=>{});arPintaVivo();toast('Invitaste a '+nomPJ(yo.pj==='e'?'l':'e')+'. Cuando abra el arcade y toque Unirme, parten.')}
+function arUnirme(){const S=ARN.sala;if(!db||!S||S.est!=='espera'||S.h===yo.pj)return;db.doc('datos/arsala').set({...S,est:'juego',g:yo.pj,ts:Date.now()}).catch(()=>{});ARN.rol='guest';ARN.snapT=performance.now();
+  if($('arcade').hidden)abrirArcade(false);nuevoAR();AR.fase='juego';AR.niv=0;AR.m=ARMAP[ARNIV[0].m];AR.p=jugador(S.h,3*AT,15*AT);AR.b=jugador(yo.pj,15*AT,15*AT);AR.ents=[];AR.balas=[];AR.items=[];AR.fx=[];arPintaVivo();$('arInvita').hidden=true;sfx.hola()}
+function arEmpiezaHost(){ARN.rol='host';arAyuda=true;nuevoAR();AR.fase='juego';AR.pts=0;AR.vidas=3;cargaNivel(0);arPintaVivo();sfx.hola();toast('¡'+nomPJ(AR.otro)+' se unió! A jugar.')}
+function arTermina(avisar){if(avisar&&db&&ARN.rol)db.doc('datos/arsala').set({h:yo.pj,est:'fin',ts:Date.now()}).catch(()=>{});ARN.rol=null;ARN.rin={L:false,R:false,J:false,F:false};if(AR){nuevoAR()}arPintaVivo()}
+function arPintaVivo(){const b=$('arVivo');if(!b)return;const S=ARN.sala,fresca=S&&Date.now()-S.ts<180000;
+  if(ARN.rol){b.hidden=!AR||AR.fase!=='fin'||ARN.rol!=='guest';b.textContent='Esperando que '+nomPJ(AR&&AR.otro)+' parta otra vez';b.disabled=true;return}
+  b.disabled=false;b.hidden=!AR||AR.fase!=='titulo';b.textContent=fresca&&S.est==='espera'&&S.h!==yo.pj?'Unirme a '+nomPJ(S.h)+' en vivo':fresca&&S.est==='espera'&&S.h===yo.pj?'Esperando a '+nomPJ(yo.pj==='e'?'l':'e')+'…':'Jugar de a dos en vivo'}
+$('arVivo').onclick=e=>{e.stopPropagation();sfx.clic();const S=ARN.sala,fresca=S&&Date.now()-S.ts<180000;if(fresca&&S.est==='espera'&&S.h!==yo.pj)arUnirme();else if(!(fresca&&S.est==='espera'&&S.h===yo.pj))arInvitar()};
+$('arInvita').onclick=()=>{sfx.clic();arUnirme()};
+$('arVivo').addEventListener('pointerdown',e=>e.stopPropagation());
+{const sal=$('arSalir');sal.addEventListener('click',()=>{if(ARN.rol)arTermina(true);else if(ARN.sala&&ARN.sala.est==='espera'&&ARN.sala.h===yo.pj&&db)db.doc('datos/arsala').set({h:yo.pj,est:'fin',ts:Date.now()}).catch(()=>{})},true)}
+/* el invitado no reinicia; el que manda sí */
+$('arCv').addEventListener('pointerdown',e=>{if(ARN.rol==='guest'){e.stopImmediatePropagation()}},true);
+setInterval(arPintaVivo,1000);
+function arSalaCambio(v){ARN.sala=v;const fresca=v&&Date.now()-v.ts<180000;
+  if(v.est==='espera'&&v.h!==yo.pj&&fresca&&!ARN.rol){$('arInvita').hidden=false;$('arInvita').textContent=nomPJ(v.h)+' te invita a ¡Fuera Bichos! en vivo · Unirme';if($('arcade').hidden)toast(nomPJ(v.h)+' te invita a jugar ¡Fuera Bichos! en vivo.')}else $('arInvita').hidden=true;
+  if(v.est==='juego'&&v.h===yo.pj&&ARN.rol!=='host'&&fresca&&!$('arcade').hidden)arEmpiezaHost();
+  if(v.est==='fin'&&v.h!==yo.pj&&ARN.rol){toast(nomPJ(v.h)+' salió del juego en vivo.');arTermina(false)}
+  arPintaVivo()}
+/* animaciones con el entorno: acostarse, bañarse, leer, ver tele y mirar por la ventana */
+const POSES={descansar:'cama',tina:'tina',leer:'leer',tele:'tele',mirar:'mirar'};var ROT_SPR=0;
+{const _am2=accionMueble;accionMueble=function(s){const r=_am2.apply(this,arguments);try{const[k,id]=s.split(':'),m=muebles.find(q=>q.id===id),p=POSES[k];if(m&&p){me.pose={k:p,x:m.x,y:m.y,t0:performance.now()};me.path=[];me.sent=null;if(p==='cama'||p==='tina'){me.x=m.x;me.y=m.y}}}catch(e){}return r}}
+{const _ae3=aplicaEmotes;aplicaEmotes=function(t){_ae3.apply(this,arguments);const P_=me.pose;if(!P_)return;if(escena!=='casa'||(me.path&&me.path.length)||(P_.k!=='cama'&&P_.k!=='tina'&&performance.now()-P_.t0>25000)){me.pose=null;return}
+  if(P_.k==='cama'||P_.k==='tina'){me.x=P_.x;me.y=P_.y;me.mov=false;me.jy=Math.round(TW*(P_.k==='cama'?.12:.02))}else{const dx=P_.x-me.x,dy=P_.y-me.y;me.dy=dx+dy>=0?1:-1;me.dx=dx-dy>0?1:-1;me.mov=false}}}
+{const _mh3=monitoHi;monitoHi=function(ctx,a,t){if(a.yo&&me.pose&&me.pose.k==='cama')ROT_SPR=-Math.PI/2;try{return _mh3.apply(this,arguments)}finally{ROT_SPR=0}}}
+{const _ds=dibujaSuave;dibujaSuave=function(ctx,cv,cx,base,wPx,hPx,ps){if(!ROT_SPR)return _ds.apply(this,arguments);const cols=cv.width/SPU,rws=cv.height/SPU,k=Math.max(1,Math.round(wPx/cols)),w=cols*k,h=rws*k,sm=ctx.imageSmoothingEnabled;ctx.save();ctx.translate(Math.round(cx),Math.round(base-w/2));ctx.rotate(ROT_SPR);ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,Math.round(-w/2),Math.round(-h+w/2),w,h);ctx.restore();ctx.imageSmoothingEnabled=sm}}
+{const _t4=tinte;tinte=function(ctx,W,H,t){_t4.apply(this,arguments);const P_=me.pose;if(!P_||escena!=='casa')return;try{const s=SPS(),[hx,hy]=cabeza(me),[,fy]=P(me.x+.5,me.y+.5),now=performance.now();
+  if(P_.k==='tina'){const y0=Math.round(hy+9*s),x0=Math.round(hx-8*s);ctx.fillStyle='rgba(124,200,248,.82)';ctx.fillRect(x0,y0,16*s,Math.max(2,Math.round(fy-y0)));ctx.fillStyle='#fcfcfc';for(let i=0;i<6;i++){const k=((now/900)+i/6)%1;ctx.fillRect(Math.round(x0+((i*37)%16)*s),Math.round(y0-k*7*s),s,s)}ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(x0,y0,16*s,s)}
+  if(P_.k==='leer'){const x=Math.round(hx-4*s),y=Math.round(hy+11*s),f=Math.floor(now/1600)%2;ctx.fillStyle='#2a1a2e';ctx.fillRect(x-1,y-1,8*s+2,5*s+2);ctx.fillStyle='#8c3a2a';ctx.fillRect(x,y,8*s,5*s);ctx.fillStyle='#f6ead3';ctx.fillRect(x+s,y,3*s,4*s);ctx.fillRect(x+4*s,y,3*s,4*s);if(f){ctx.fillStyle='#e0d4bc';ctx.fillRect(x+4*s,y,s,4*s)}}
+  if(P_.k==='tele'){const on=Math.floor(now/180)%4;ctx.fillStyle=['rgba(90,150,255,.18)','rgba(255,220,120,.14)','rgba(90,150,255,.1)','rgba(255,120,160,.14)'][on];ctx.fillRect(Math.round(hx-7*s),Math.round(hy),14*s,Math.round(fy-hy))}
+  if(P_.k==='cama'&&Math.floor(now/1400)%3===0){ctx.fillStyle='rgba(240,240,255,.85)';ctx.font=`${Math.round(4.5*s)}px VT323, monospace`;ctx.fillText('z',Math.round(hx+6*s),Math.round(fy-14*s-(now%1400)/1400*6*s))}}catch(e){}}}
+
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
@@ -3464,6 +3526,9 @@ function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&
     db.doc('datos/spotifycid').onSnapshot(s=>{if(s.exists){const v=s.data()&&s.data().c;if(cidOk(v)&&v!==spCid){spCid=v;lsS('spcid',v);pintaSpCon()}}},()=>{});
     db.doc('datos/spmusica').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&okUri(v.u)&&(!v.c||okUri(v.c))&&typeof v.ts==='number'&&(v.by==='e'||v.by==='l'))spSigue(v)}},()=>{});
     db.doc('datos/deseos27').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaDes(v)){deseos27=v;lsS('deseos27',v);if(!$('shDeseos').hidden)pintaDeseos();pintaCuenta()}}},()=>{});
+    db.doc('datos/arsala').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&['e','l'].includes(v.h)&&['espera','juego','fin'].includes(v.est)&&typeof v.ts==='number')arSalaCambio(v)}},()=>{});
+    ['e','l'].forEach(q=>db.doc('datos/arin_'+q).onSnapshot(s=>{if(s.exists&&q!==yo.pj&&ARN.rol==='host'){const v=s.data()||{};ARN.rin.L=!!v.L;ARN.rin.R=!!v.R;ARN.rin.J=!!v.J;ARN.rin.F=!!v.F}},()=>{}));
+    db.doc('datos/arest').onSnapshot(s=>{if(s.exists&&ARN.rol==='guest'){const v=s.data();if(v&&Array.isArray(v.e)&&Number.isInteger(v.niv)&&ARNIV[v.niv])arAplica(v)}},()=>{});
     db.doc('datos/boda').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBoda(v)){boda=v;try{localStorage.setItem('nidito.boda',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/bebe').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBebe(v)){bebe=v;try{localStorage.setItem('nidito.bebe',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/arcade').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Number.isFinite(v.e)&&Number.isFinite(v.l)){arRec={e:Math.max(arRec.e,v.e),l:Math.max(arRec.l,v.l)};try{localStorage.setItem('nidito.arcade',JSON.stringify(arRec))}catch(e){}}}},()=>{});
