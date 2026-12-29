@@ -262,6 +262,16 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
 #tiles .tile img{width:36px;height:36px;padding:5px}
 #tiles .tile small{display:none}
 @media (min-width:560px){#tiles{grid-template-columns:repeat(5,1fr)}}
+#spCon{display:flex;flex-direction:column;gap:8px}
+.sp-ahora{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.18);border-radius:10px;padding:8px}
+.sp-ahora img,.sp-ahora i{width:52px;height:52px;border-radius:6px;object-fit:cover;flex:none;background:rgba(255,255,255,.08)}
+.sp-ahora div{min-width:0;display:flex;flex-direction:column}.sp-ahora b,.sp-ahora span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-ahora span{font-size:.85em;opacity:.75}
+.sp-ctl{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px}
+.sp-listas{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.sp-listas button{flex:none;width:88px;display:flex;flex-direction:column;gap:4px;padding:6px;font-size:.78em;text-align:left}
+.sp-listas img{width:76px;height:76px;border-radius:5px;object-fit:cover}.sp-listas span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#spCon .link{background:none;border:0;text-decoration:underline;opacity:.7;align-self:flex-start;padding:2px 0}
+.sp-sep{margin-top:6px}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 </head>
@@ -354,10 +364,11 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
     <div id="musOpc"><button data-m="jazz">Jazz de Nidito</button><button data-m="spotify">Spotify</button><button data-m="nada">Silencio</button></div>
     <p class="small" id="musEstado"></p>
     <div id="spZona" hidden>
+      <div id="spCon"></div>
+      <p class="small sp-sep">Sin conectar, estas playlists de jazz suenan como muestras de 30 segundos:</p>
       <div id="spLista"></div>
       <div id="spBox"></div>
-      <button class="pri" id="spApp">Escuchar completa en mi Spotify</button>
-      <p class="small">Abre la playlist en tu app de Spotify y sigue sonando mientras juegas. El reproductor de abajo, dentro del juego, por ahora da solo muestras de 30 segundos.</p>
+      <button id="spApp">Abrir la playlist en mi app de Spotify</button>
       <button id="spLogin" hidden></button>
       <div class="sp-pega"><input id="spUrl" maxlength="200" placeholder="Pega aquí el enlace de tu playlist" autocomplete="off"><button id="spPegar">Usar</button></div>
     </div>
@@ -554,7 +565,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798509134";</script><script src="firebase-config.js?v=1798509134"></script><script src="shim.js?v=1798509134"></script><script>
+<script>window.NIDITO_V="1798509746";</script><script src="firebase-config.js?v=1798509746"></script><script src="shim.js?v=1798509746"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2950,6 +2961,43 @@ document.addEventListener('pointerdown',()=>{if(musica.m==='jazz'&&snd&&!JZM.on)
 $('bSnd').addEventListener('click',()=>{if(!snd)jazzOff();else if(musica.m==='jazz')jazzOn()});
 document.addEventListener('visibilitychange',()=>{if(!JZM.c)return;if(document.hidden)JZM.c.suspend();else if(JZM.on)JZM.c.resume()});
 
+/* ---------- conexión con Spotify (cuenta propia, controla la app de Spotify del celular) ---------- */
+const SP_REDIR='https://lazyctm.github.io/Nidito/',SP_SCOPE='user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative';
+const cidOk=v=>typeof v==='string'&&/^[0-9a-f]{32}$/i.test(v.trim());
+let spCid=lsG('spcid','');if(!cidOk(spCid))spCid='';let spTok=lsG('sptok',null),spListas=null,spAhora=null,spT=0;
+function guardaCid(v){spCid=v;lsS('spcid',v);if(db)db.doc('datos/spotifycid').set({c:v}).catch(()=>{})}
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function spConectar(){if(!spCid)return;const a=new Uint8Array(48);crypto.getRandomValues(a);const ver=b64u(a),st=b64u(crypto.getRandomValues(new Uint8Array(12))),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+  lsS('spver',{v:ver,s:st});location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:spCid,response_type:'code',redirect_uri:SP_REDIR,code_challenge_method:'S256',code_challenge:ch,scope:SP_SCOPE,state:st})}
+async function spToken(body){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:spCid,...body})});if(!r.ok)throw new Error('token '+r.status);const j=await r.json();
+  spTok={a:j.access_token,r:j.refresh_token||(spTok&&spTok.r),e:Date.now()+(j.expires_in-60)*1000};lsS('sptok',spTok);return spTok}
+(async()=>{const q=new URLSearchParams(location.search),code=q.get('code'),st=q.get('state'),err=q.get('error'),v=lsG('spver',null);if(!code&&!err)return;history.replaceState(null,'',location.pathname);
+  if(err||!v||v.s!==st){if(v)toast('No se conectó Spotify. Pueden intentarlo de nuevo en Menú, Música.');lsS('spver',null);return}
+  if(!spCid){await new Promise(r=>setTimeout(r,2500))}
+  try{await spToken({grant_type:'authorization_code',code,redirect_uri:SP_REDIR,code_verifier:v.v});lsS('spver',null);musica={...musica,m:'spotify'};guardaMusica();jazzOff();toast('¡Spotify conectado! Abran Menú, Música para elegir qué escuchar.')}catch(e){toast('Spotify no aceptó la conexión. Revisen el código de la app y vuelvan a intentar.')}})();
+async function spApi(path,opt){if(!spTok)throw new Error('sin');if(Date.now()>spTok.e){if(!spTok.r)throw new Error('sin');await spToken({grant_type:'refresh_token',refresh_token:spTok.r})}
+  const r=await fetch('https://api.spotify.com/v1'+path,{...opt,headers:{Authorization:'Bearer '+spTok.a,'Content-Type':'application/json'}});if(r.status===401){spTok=null;lsS('sptok',null);throw new Error('sin')}if(r.status===204)return null;if(r.status===404)throw new Error('nodev');if(!r.ok)throw new Error('api '+r.status);return r.json().catch(()=>null)}
+async function spRefresca(){if(!spTok)return;try{spAhora=await spApi('/me/player');if(!spListas){const L=await spApi('/me/playlists?limit=20');spListas=(L&&L.items||[]).filter(Boolean).map(p=>({u:p.uri,n:p.name,img:p.images&&p.images[0]&&p.images[0].url}))}}catch(e){if(e.message==='sin'){spAhora=null}}pintaSpCon()}
+function pintaSpCon(){const B=$('spCon');if(!B)return;
+  if(!spCid){B.innerHTML=yo.pj==='e'?`<p class="small">Para conectar tu cuenta, pega el Client ID de tu app de Spotify.</p><div class="sp-pega"><input id="spCidIn" maxlength="40" placeholder="Client ID (32 letras y números)" autocomplete="off"><button id="spCidOk">Guardar</button></div>`:'<p class="small">Esteban está terminando de conectar Spotify. Mientras, usen el botón de abajo.</p>';return}
+  if(!spTok){B.innerHTML=`<button class="pri" id="spConBtn">Conectar mi Spotify</button><p class="small">Cada uno conecta su propia cuenta en su celular. La música suena desde su app de Spotify.</p>`;return}
+  const it=spAhora&&spAhora.item,img=it&&it.album&&it.album.images&&it.album.images[0]&&it.album.images[0].url;
+  B.innerHTML=`<div class="sp-ahora">${img?`<img src="${esc(img)}" alt="">`:'<i></i>'}<div><b>${esc(it?it.name:'Nada sonando')}</b><span>${esc(it?(it.artists||[]).map(a=>a.name).join(', '):'Elijan una playlist para empezar')}</span></div></div>
+    <div class="sp-ctl"><button data-spc="prev">Anterior</button><button class="pri" data-spc="${spAhora&&spAhora.is_playing?'pause':'play'}">${spAhora&&spAhora.is_playing?'Pausa':'Tocar'}</button><button data-spc="next">Siguiente</button></div>
+    <div class="sp-listas">${(spListas||[]).map(p=>`<button data-spl="${esc(p.u)}">${p.img?`<img src="${esc(p.img)}" alt="">`:''}<span>${esc(p.n)}</span></button>`).join('')}</div>
+    <button class="link" data-spc="salir">Desconectar mi Spotify</button>`}
+$('spCon').onclick=async e=>{const t=e.target;
+  if(t.id==='spCidOk'){const v=$('spCidIn').value.trim();if(!cidOk(v)){toast('El Client ID tiene 32 letras y números. Cópienlo de la app en Spotify.');return}guardaCid(v);toast('Listo, ya pueden conectar Spotify.');pintaSpCon();return}
+  if(t.id==='spConBtn'){sfx.clic();spConectar();return}
+  const b=t.closest('[data-spc],[data-spl]');if(!b)return;sfx.clic();
+  try{if(b.dataset.spl){await spApi('/me/player/play',{method:'PUT',body:JSON.stringify({context_uri:b.dataset.spl})});jazzOff()}
+    else{const c=b.dataset.spc;if(c==='salir'){spTok=null;lsS('sptok',null);spListas=null;pintaSpCon();return}
+      if(c==='play'){await spApi('/me/player/play',{method:'PUT'});jazzOff()}if(c==='pause')await spApi('/me/player/pause',{method:'PUT'});if(c==='next')await spApi('/me/player/next',{method:'POST'});if(c==='prev')await spApi('/me/player/previous',{method:'POST'})}
+    setTimeout(spRefresca,700)}
+  catch(err){if(err.message==='nodev'){toast('Abran la app de Spotify un momento para que Nidito la encuentre, y vuelvan.');window.open('https://open.spotify.com/','_blank','noopener')}else if(err.message==='sin'){toast('Se cerró la sesión de Spotify. Conéctenlo de nuevo.');pintaSpCon()}else toast('Spotify no respondió. Intenten otra vez.')}};
+{const _pm=pintaMusica;pintaMusica=function(){_pm.apply(this,arguments);if(musica.m==='spotify'){pintaSpCon();spRefresca()}}}
+setInterval(()=>{if(!$('shMusica').hidden&&musica.m==='spotify'&&spTok)spRefresca()},6000);
+
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
@@ -2984,6 +3032,7 @@ function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&
     db.doc('datos/misiones').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaMis(v)&&v.w>=mis.w){mis=v;lsS('misiones',v);if(!$('shMisiones').hidden)pintaMis()}}},()=>{});
     db.doc('datos/torneo').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaT(v)){torneo=v;lsS('torneo',v)}}},()=>{});
     db.doc('datos/carrera').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaC(v)){carrera=v;lsS('carrera',v)}}},()=>{});
+    db.doc('datos/spotifycid').onSnapshot(s=>{if(s.exists){const v=s.data()&&s.data().c;if(cidOk(v)&&v!==spCid){spCid=v;lsS('spcid',v);pintaSpCon()}}},()=>{});
     db.doc('datos/boda').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBoda(v)){boda=v;try{localStorage.setItem('nidito.boda',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/bebe').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBebe(v)){bebe=v;try{localStorage.setItem('nidito.bebe',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/arcade').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Number.isFinite(v.e)&&Number.isFinite(v.l)){arRec={e:Math.max(arRec.e,v.e),l:Math.max(arRec.l,v.l)};try{localStorage.setItem('nidito.arcade',JSON.stringify(arRec))}catch(e){}}}},()=>{});
