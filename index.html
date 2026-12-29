@@ -274,26 +274,26 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
 .sp-sep{margin-top:6px}
 .sp-junt{display:flex;gap:8px;align-items:center;font-size:.85em}
 #cocinaN{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:#3d2a26;overflow:hidden;
-  background:linear-gradient(#0000 0 0) ,repeating-linear-gradient(0deg,#f6e6d4 0 38px,#ead3bc 38px 40px),repeating-linear-gradient(90deg,transparent 0 38px,#ead3bc 38px 40px);background-blend-mode:normal,multiply}
+  background:linear-gradient(#0000 0 0) ,repeating-linear-gradient(0deg,#f7ece0 0 38px,#e6d6c4 38px 39px),repeating-linear-gradient(90deg,transparent 0 38px,#e6d6c4 38px 39px);background-blend-mode:normal,multiply}
 #cocinaN[hidden]{display:none}
-#cocinaN::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#b8794a,#a5683c);border-top:6px solid #8c5530;z-index:-1}
+#cocinaN::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(#0000,#0003),repeating-linear-gradient(90deg,#b77a48 0 3px,#ad7040 3px 7px,#b98050 7px 12px);border-top:8px solid #e9e4dc;box-shadow:0 -2px 0 #c9c0b2;z-index:-1}
 .ck-top{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;background:#fffaf3e6;border-bottom:2px solid #e2c9ae}
 .ck-top h2{flex:1;margin:0;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck-top span{font-size:.8rem;opacity:.75}
 #ckSel{padding:16px;overflow:auto;flex:1}
 #ckSel h3{margin:4px 0 2px;font-size:1.35rem}#ckSel p{margin:0 0 14px;font-size:.88rem;opacity:.8}
 #ckRecetas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ck-rec{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:#fffaf3;border:2px solid #4b2f2b;border-radius:16px;padding:10px;box-shadow:0 4px 0 #4b2f2b;cursor:pointer}
-.ck-rec:active{transform:translateY(3px);box-shadow:0 1px 0 #4b2f2b}
-.ck-recimg{width:100%;aspect-ratio:1.5;background:#f3d9bf;border-radius:10px;display:grid;place-items:center}.ck-recimg svg{width:92%;height:auto}
+.ck-rec{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:#fffdf9;border:1px solid #e3d2bf;border-radius:16px;padding:10px;box-shadow:0 6px 16px #6b402a24,0 1px 2px #6b402a1f;cursor:pointer}
+.ck-rec:active{transform:scale(.98)}
+.ck-recimg{width:100%;aspect-ratio:1.5;background:radial-gradient(ellipse at 50% 40%,#f8ead9,#e9cfb2);border-radius:10px;display:grid;place-items:center}.ck-recimg svg{width:92%;height:auto}
 .ck-rec b{font-size:.92rem;line-height:1.15}.ck-rec span{display:block;font-size:.75rem;opacity:.7}
 .ck-rec i,#ckEstr{font-style:normal}.ck-rec em{font-style:normal;color:#d8c6b4;font-size:.95rem}.ck-rec em.on{color:#f0a020}
 #ckJuego{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px);gap:8px}
 #ckJuego[hidden]{display:none}
 .ck-prog{height:7px;background:#e8d2bc;border-radius:4px;overflow:hidden}.ck-prog i{display:block;height:100%;background:#c8475a;transition:width .4s}
-#ckTxt{margin:0;font-weight:600;font-size:.98rem;line-height:1.3;background:#fffaf3;border:2px solid #4b2f2b;border-radius:14px;padding:9px 12px;min-height:2.6em}
-#ckZona{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-#ckEsc{width:100%;max-height:100%;aspect-ratio:6/5;touch-action:none;filter:drop-shadow(0 6px 0 #0002)}
+#ckTxt{margin:0;font-weight:600;font-size:.98rem;line-height:1.3;background:#fffdf9;border:1px solid #e3d2bf;box-shadow:0 4px 12px #6b402a1f;border-radius:14px;padding:9px 12px;min-height:2.6em}
+#ckZona{position:relative;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center}
+#ckEsc{width:100%;max-height:100%;aspect-ratio:6/5;touch-action:none}
 #ckEsc.ck-golpe{animation:ckGolpe .18s}
 @keyframes ckGolpe{50%{transform:scale(.97,1.02)}}
 #ckCuch{position:absolute;left:0;top:0;width:40px;pointer-events:none;z-index:2}#ckCuch g{display:none}
@@ -303,7 +303,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
 @keyframes ckPop{from{transform:translate(-50%,8px) scale(.8);opacity:0}}
 #ckEstr{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:2.4rem;pointer-events:none}#ckEstr span{color:#e0cdbb;text-shadow:0 2px 0 #4b2f2b}#ckEstr span.on{color:#f7b21d;animation:ckPop .4s backwards}
 #ckEstr span:nth-child(2){animation-delay:.15s!important}#ckEstr span:nth-child(3){animation-delay:.3s!important}
-#ckBar,#ckMed{position:relative;height:14px;background:#fffaf3;border:2px solid #4b2f2b;border-radius:8px;overflow:hidden}
+#ckBar,#ckMed{position:relative;height:14px;background:#fffdf9;border:1px solid #cdb79f;box-shadow:inset 0 1px 3px #0002;border-radius:8px;overflow:hidden}
 #ckBar[hidden],#ckMed[hidden]{display:none}
 #ckBarIn{display:block;height:100%;background:#5aa04a;transition:width .15s}
 #ckMed{height:20px;background:linear-gradient(90deg,#f6e7b8,#efc06a 45%,#c9822e 70%,#3a2620)}
@@ -311,8 +311,8 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
 #ckMedAg{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#4b2f2b;border-radius:3px}
 #ckRepisa{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 4px;scrollbar-width:none}
 #ckRepisa[hidden]{display:none}
-.ck-ing{flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fffaf3;border:2px solid #4b2f2b;border-radius:14px;padding:6px 4px;box-shadow:0 3px 0 #4b2f2b;touch-action:none;user-select:none;cursor:grab}
-.ck-ing svg{width:48px;height:48px;pointer-events:none}.ck-ing span{font-size:.7rem;font-weight:700;text-align:center;line-height:1.1;pointer-events:none}
+.ck-ing{flex:none;width:80px;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(#fffdf9,#f4ebe0);border:1px solid #d9c4ad;border-radius:14px;padding:6px 4px;box-shadow:0 6px 14px #3a201230;touch-action:none;user-select:none;cursor:grab}
+.ck-ing svg{width:56px;height:56px;pointer-events:none;filter:drop-shadow(0 3px 2px #0003)}.ck-ing span{font-size:.7rem;font-weight:700;text-align:center;line-height:1.1;pointer-events:none}
 .ck-ing.ck-no{animation:ckNo .4s}
 @keyframes ckNo{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .ck-ghost{position:fixed;z-index:80;pointer-events:none;box-shadow:0 10px 20px #0004;transform:scale(1.08)}
@@ -428,7 +428,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
     <div class="row"><button id="musCerrar">Cerrar</button></div>
   </div>
 </div>
-<div id="cocinaN" hidden>
+<div id="cocinaN" hidden><svg id="ckDefs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
   <div class="ck-top"><button id="ckCerrar">Cerrar</button><h2 id="ckNom">Cocina</h2><span id="ckPasoN"></span></div>
   <div id="ckSel"><h3>¿Qué cocinamos hoy?</h3><p>Elijan una receta. Ganan monedas y la mascota prueba un poquito.</p><div id="ckRecetas"></div></div>
   <div id="ckJuego" hidden>
@@ -633,7 +633,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798513456";</script><script src="firebase-config.js?v=1798513456"></script><script src="shim.js?v=1798513456"></script><script>
+<script>window.NIDITO_V="1798514442";</script><script src="firebase-config.js?v=1798514442"></script><script src="shim.js?v=1798514442"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3088,7 +3088,7 @@ $('spCon').onclick=async e=>{const t=e.target;if(t.id==='spJunt')return;
 setInterval(()=>{if(!$('shMusica').hidden&&musica.m==='spotify'&&spTok)spRefresca()},6000);
 
 /* ---------- cocina nueva: recetas chilenas paso a paso ---------- */
-const CKO='#4b2f2b',ckS=`stroke="${CKO}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const CKO='#3a2420',ckS=`stroke="${CKO}" stroke-opacity=".45" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"`;
 const CKI={
  leche:{n:'Leche',c:'#fbf7ee',s:`<path d="M20 24 28 12h10l6 12v30H20z" fill="#fff" ${ckS}/><path d="M20 34h24v10H20z" fill="#7fb3e0"/><path d="M20 24h24M20 34h24M20 44h24" ${ckS} stroke-width="2"/><path d="M28 12v12" ${ckS} stroke-width="2"/>`},
  harina:{n:'Harina',c:'#f4ecd8',s:`<path d="M16 22q2-8 16-8t16 8l3 30q0 6-19 6T13 52z" fill="#d9b483" ${ckS}/><ellipse cx="32" cy="20" rx="13" ry="5" fill="#fffaf0" ${ckS} stroke-width="2"/><path d="M26 40q6-8 12 0-6 7-12 0z" fill="#a9824f"/>`},
@@ -3129,63 +3129,92 @@ const CKR=[
 ];
 const ckH=t=>{let h=7;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))%9973;return h};
 let CK=null,ckMejor=lsG('recetas',{});if(!ckMejor||typeof ckMejor!=='object')ckMejor={};
+/* texturas y luces para que la cocina se vea más real */
+const CKDEFS=`<defs>
+<linearGradient id="gBol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4c0"/><stop offset=".45" stop-color="#3f8d8a"/><stop offset="1" stop-color="#1f5654"/></linearGradient>
+<linearGradient id="gBolH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity=".55"/><stop offset=".34" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+<radialGradient id="gBolIn" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#2c6866"/><stop offset="1" stop-color="#123a39"/></radialGradient>
+<linearGradient id="gBorde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbfa"/><stop offset="1" stop-color="#9fcfcb"/></linearGradient>
+<radialGradient id="gSarten" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#5b585e"/><stop offset=".75" stop-color="#2d2b2f"/><stop offset="1" stop-color="#141315"/></radialGradient>
+<radialGradient id="gSartenIn" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#6d6a70"/><stop offset=".6" stop-color="#3f3d42"/><stop offset="1" stop-color="#252427"/></radialGradient>
+<linearGradient id="gMango" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a3a"/><stop offset=".5" stop-color="#5a3622"/><stop offset="1" stop-color="#3a2114"/></linearGradient>
+<linearGradient id="gAcero" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d666e"/><stop offset=".18" stop-color="#c9d1d7"/><stop offset=".32" stop-color="#8d969e"/><stop offset=".62" stop-color="#b3bcc3"/><stop offset=".85" stop-color="#6c757d"/><stop offset="1" stop-color="#48505a"/></linearGradient>
+<linearGradient id="gAceroB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dfe3"/><stop offset="1" stop-color="#7a838b"/></linearGradient>
+<linearGradient id="gHorno" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0f1"/><stop offset=".5" stop-color="#c7ccd0"/><stop offset="1" stop-color="#9aa1a7"/></linearGradient>
+<linearGradient id="gVidrio" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="gPlato" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f1ec"/><stop offset="1" stop-color="#d9d3ca"/></radialGradient>
+<radialGradient id="gVol" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset=".75" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient>
+<radialGradient id="gSombra" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="gLiq" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient>
+<pattern id="pGrano" width="128" height="128" patternUnits="userSpaceOnUse"><image href="${ckTex('grano')}" width="128" height="128"/></pattern>
+<pattern id="pMadera" width="300" height="200" patternUnits="userSpaceOnUse"><image href="${ckTex('madera')}" width="300" height="200"/></pattern>
+<filter id="fRel" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="b"/><feSpecularLighting in="b" surfaceScale="3" specularConstant=".7" specularExponent="18" lighting-color="#fff" result="s"><fePointLight x="-40" y="-60" z="90"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k2="1" k3=".55"/></filter>
+</defs>`;
+function ckTex(k){ckTex.c=ckTex.c||{};if(ckTex.c[k])return ckTex.c[k];let u='';try{const c=document.createElement('canvas');
+ if(k==='grano'){c.width=c.height=128;const x=c.getContext('2d'),im=x.createImageData(128,128);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0,a=Math.random()<.5?0:(Math.random()*70|0);im.data[i]=im.data[i+1]=im.data[i+2]=v>128?255:40;im.data[i+3]=a}x.putImageData(im,0,0)}
+ else{c.width=300;c.height=200;const x=c.getContext('2d');x.fillStyle='#c98e57';x.fillRect(0,0,300,200);for(let y=0;y<200;y+=2){const w=Math.sin(y*.07)*6+Math.sin(y*.31)*2;x.strokeStyle=`rgba(${110+Math.random()*30|0},${62+Math.random()*20|0},${30},${.08+Math.random()*.16})`;x.lineWidth=1+Math.random()*1.6;x.beginPath();x.moveTo(0,y);for(let X=0;X<=300;X+=20)x.lineTo(X,y+Math.sin((X+w*20)*.02+y)*1.6+w*.3);x.stroke()}
+   for(let i=0;i<3;i++){const cx=Math.random()*300,cy=Math.random()*200;for(let r=4;r<22;r+=3){x.strokeStyle='rgba(90,50,25,.18)';x.beginPath();x.ellipse(cx,cy,r*2.2,r*.7,0,0,7);x.stroke()}}}
+ u=c.toDataURL('image/png')}catch(e){}return ckTex.c[k]=u}
+const ckVol=(x,y,rx,ry,t)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#gVol)"${t?` transform="${t}"`:''}/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#pGrano)" opacity=".35"${t?` transform="${t}"`:''}/>`;
+const ckSom=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#gSombra)"/>`;
 const ckHex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),ckMez=(a,b,t)=>{const A=ckHex(a),B=ckHex(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 function ckPromedio(ids){if(!ids.length)return'#f4ecd8';let r=[0,0,0];ids.forEach(i=>{const c=ckHex((CKI[i]||{c:'#cccccc'}).c);r=r.map((v,k)=>v+c[k])});return'#'+r.map(v=>Math.round(v/ids.length).toString(16).padStart(2,'0')).join('')}
 const ckCoc=t=>t<.35?ckMez('#f6e7b8','#efc06a',t/.35):t<.95?ckMez('#efc06a','#c9822e',(t-.35)/.6):ckMez('#c9822e','#3a2620',Math.min(1,(t-.95)/.45));
 function ckBlob(x,y,r,c,k){return`<path d="M${x-r} ${y}q${r*.2} ${-r} ${r} ${-r}t${r} ${r}-${r} ${r*.9}-${r}-${r*.9}z" fill="${c}" ${ckS} stroke-width="2" transform="rotate(${(k*47)%360} ${x} ${y})"/>`}
-function ckBol(c,sc,cont){const g=sc||1;return`<g transform="translate(180 ${g<1?165:150}) scale(${g}) translate(-180 -150)"><ellipse cx="180" cy="112" rx="122" ry="34" fill="#2f6f70" ${ckS}/><ellipse cx="180" cy="114" rx="110" ry="27" fill="#24585a"/>${cont||''}<path d="M58 112q2 120 122 122 120-2 122-122-4 30-122 32-118-2-122-32z" fill="#4f9a9a" ${ckS}/><path d="M80 150q20 50 70 62" stroke="#8fd0cc" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/></g>`}
+function ckBol(c,sc,cont){const g=sc||1;return`<g transform="translate(180 ${g<1?165:150}) scale(${g}) translate(-180 -150)">${ckSom(180,236,140,22)}<ellipse cx="180" cy="112" rx="122" ry="34" fill="url(#gBorde)" ${ckS}/><ellipse cx="180" cy="114" rx="112" ry="28" fill="url(#gBolIn)"/>${cont||''}<path d="M58 112q2 120 122 122 120-2 122-122-4 30-122 32-118-2-122-32z" fill="url(#gBol)" ${ckS}/><path d="M58 112q2 120 122 122 120-2 122-122-4 30-122 32-118-2-122-32z" fill="url(#gBolH)"/><path d="M84 150q16 44 62 60" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".35"/><path d="M60 113q120 40 240 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/></g>`}
 function ckVista(){const R=CK.r,st=CK.st,P=R.pasos[CK.i]||R.pasos[R.pasos.length-1],e=P.e;let o='';
  const items=st.items;
  if(e==='bol'||e==='pocillo'){let cont='';const mx=st.mix||0;
-   if(st.amasa){const a=Math.min(1,st.amasa/12);cont=`<ellipse cx="180" cy="${118-a*10}" rx="${70+a*15}" ry="${24+a*14}" fill="${ckMez(ckPromedio(items),R.col,a)}" ${ckS} class="ck-bounce"/>${a<1?items.map((i,k)=>ckBlob(130+k*30,112,10,CKI[i].c,k)).join(''):''}`}
-   else if(items.length){const col=ckMez(ckPromedio(items),R.col,mx);cont=`<ellipse cx="180" cy="116" rx="104" ry="24" fill="${col}"/>`+(mx<1?items.map((i,k)=>`<g opacity="${1-mx}">${ckBlob(110+((k*37)%140),110+(k%2)*8,12,CKI[i].c,k)}</g>`).join(''):`<path d="M120 112q30-12 60 0t60 0" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/>`)}
+   if(st.amasa){const a=Math.min(1,st.amasa/12);cont=`<ellipse cx="180" cy="${118-a*10}" rx="${70+a*15}" ry="${24+a*14}" fill="${ckMez(ckPromedio(items),R.col,a)}" ${ckS} class="ck-bounce"/>${ckVol(180,118-a*10,70+a*15,24+a*14)}${a<1?items.map((i,k)=>ckBlob(130+k*30,112,10,CKI[i].c,k)).join(''):''}`}
+   else if(items.length){const col=ckMez(ckPromedio(items),R.col,mx);cont=`<ellipse cx="180" cy="116" rx="104" ry="24" fill="${col}"/><ellipse cx="180" cy="116" rx="104" ry="24" fill="url(#gLiq)"/><ellipse cx="180" cy="116" rx="104" ry="24" fill="url(#pGrano)" opacity=".18"/>`+(mx<1?items.map((i,k)=>`<g opacity="${1-mx}">${ckBlob(110+((k*37)%140),110+(k%2)*8,12,CKI[i].c,k)}</g>`).join(''):`<path d="M120 112q30-12 60 0t60 0" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/>`)}
    o=ckBol(R.col,e==='pocillo'?.72:1,cont)}
- else if(e==='sarten'){o=`<rect x="262" y="140" width="96" height="22" rx="10" fill="#5a3d2b" ${ckS}/><circle cx="160" cy="150" r="112" fill="#3d3a3c" ${ckS}/><circle cx="160" cy="150" r="96" fill="#57545a"/>`;
-   if(R.id==='panq'){const p=Math.min(1.3,st.pour||0),r=p*92;if(r>4)o+=`<circle cx="160" cy="150" r="${r}" fill="${st.flip?ckCoc(.9):ckCoc(st.cook||0)}" ${ckS} stroke-width="2" class="${CK.fase==='flip'?'ck-flip':''}"/>${(st.cook||0)>.2?`<circle cx="130" cy="130" r="4" fill="#fff" opacity=".4"/><circle cx="185" cy="170" r="3" fill="#fff" opacity=".4"/>`:''}`}
-   else if(items.length){const mx=st.mix||0;o+=`<ellipse cx="160" cy="150" rx="84" ry="70" fill="${ckMez(ckPromedio(items),R.col,mx)}" opacity=".95"/>`+(mx<1?items.map((i,k)=>`<g opacity="${1-mx}">${ckBlob(110+((k*41)%110),120+(k%3)*28,13,CKI[i].c,k)}</g>`).join(''):Array.from({length:14},(_,k)=>`<circle cx="${100+(k*53)%130}" cy="${105+(k*31)%95}" r="4" fill="#5d2e1c"/>`).join(''))}}
+ else if(e==='sarten'){o=`${ckSom(170,268,150,18)}<rect x="262" y="140" width="96" height="22" rx="10" fill="url(#gMango)" ${ckS}/><circle cx="268" cy="151" r="5" fill="#bfc6cc"/><circle cx="160" cy="150" r="112" fill="url(#gSarten)" ${ckS}/><circle cx="160" cy="150" r="96" fill="url(#gSartenIn)"/><path d="M92 92q40-34 100-24" stroke="#fff" stroke-width="3" fill="none" opacity=".18"/>`;
+   if(R.id==='panq'){const p=Math.min(1.3,st.pour||0),r=p*92;if(r>4)o+=`<circle cx="160" cy="150" r="${r}" fill="${st.flip?ckCoc(.9):ckCoc(st.cook||0)}" ${ckS} class="${CK.fase==='flip'?'ck-flip':''}"/>${ckVol(160,150,r,r)}${(st.cook||0)>.2?`<circle cx="130" cy="130" r="4" fill="#fff" opacity=".4"/><circle cx="185" cy="170" r="3" fill="#fff" opacity=".4"/>`:''}`}
+   else if(items.length){const mx=st.mix||0;o+=`<ellipse cx="160" cy="150" rx="84" ry="70" fill="${ckMez(ckPromedio(items),R.col,mx)}" opacity=".95"/>${ckVol(160,150,84,70)}`+(mx<1?items.map((i,k)=>`<g opacity="${1-mx}">${ckBlob(110+((k*41)%110),120+(k%3)*28,13,CKI[i].c,k)}</g>`).join(''):Array.from({length:14},(_,k)=>`<circle cx="${100+(k*53)%130}" cy="${105+(k*31)%95}" r="4" fill="#5d2e1c"/>`).join(''))}}
  else if(e==='olla'||e==='olla2'){const lq=R.id==='comp'?'#cfe6f0':(e==='olla2'?'#7a4424':'#e8c547');
-   o=`<path d="M70 120v110q0 22 22 22h176q22 0 22-22V120" fill="#9aa3ab" ${ckS}/><rect x="40" y="132" width="34" height="14" rx="6" fill="#6b737a" ${ckS}/><rect x="286" y="132" width="34" height="14" rx="6" fill="#6b737a" ${ckS}/><ellipse cx="180" cy="120" rx="110" ry="34" fill="#6b737a" ${ckS}/><ellipse cx="180" cy="122" rx="98" ry="27" fill="${lq}"/>`+Array.from({length:7},(_,k)=>`<circle class="ck-burb" style="animation-delay:${k*.23}s" cx="${105+k*25}" cy="${118+(k%3)*6}" r="${3+(k%3)}" fill="#fff" opacity=".7"/>`).join('');
-   if(R.id==='sopa'&&st.cortes){const col=e==='olla2'?'#8a4a22':ckCoc(st.cook||0);o+=[0,1,2,3,4].map(k=>`<ellipse cx="${120+k*30}" cy="${116+(k%2)*10}" rx="18" ry="8" fill="${col}" ${ckS} stroke-width="2"/>`).join('')}
+   o=`${ckSom(180,256,140,16)}<path d="M70 120v110q0 22 22 22h176q22 0 22-22V120" fill="url(#gAcero)" ${ckS}/><rect x="40" y="132" width="34" height="14" rx="6" fill="url(#gMango)" ${ckS}/><rect x="286" y="132" width="34" height="14" rx="6" fill="url(#gMango)" ${ckS}/><ellipse cx="180" cy="120" rx="110" ry="34" fill="url(#gAceroB)" ${ckS}/><ellipse cx="180" cy="122" rx="98" ry="27" fill="${lq}"/><ellipse cx="180" cy="122" rx="98" ry="27" fill="url(#gLiq)"/>`+Array.from({length:7},(_,k)=>`<circle class="ck-burb" style="animation-delay:${k*.23}s" cx="${105+k*25}" cy="${118+(k%3)*6}" r="${3+(k%3)}" fill="#fff" opacity=".7"/>`).join('');
+   if(R.id==='sopa'&&st.cortes){const col=e==='olla2'?'#8a4a22':ckCoc(st.cook||0);o+=[0,1,2,3,4].map(k=>`<ellipse cx="${120+k*30}" cy="${116+(k%2)*10}" rx="18" ry="8" fill="${col}" ${ckS}/>${ckVol(120+k*30,116+(k%2)*10,18,8)}`).join('')}
    if(R.id==='comp'&&items.includes('vienesa')){o+=`<rect x="125" y="110" width="110" height="18" rx="9" fill="${ckMez('#e9a296','#c4513e',Math.min(1,st.cook||0))}" ${ckS} transform="rotate(-8 180 119)"/>`}}
- else if(e==='horno'){const g=CK.fase==='heat'?.55:.15,ins=R.id==='queque'?`<rect x="120" y="168" width="120" height="40" rx="6" fill="#9aa3ab" ${ckS}/><path d="M124 170q56-${18+(st.cook||0)*14} 112 0z" fill="${ckCoc(st.cook||0)}" ${ckS} stroke-width="2"/>`:[0,1,2].map(k=>`<path d="M${108+k*50} 200q22-40 44 0z" fill="${ckCoc(st.cook||0)}" ${ckS} stroke-width="2"/>`).join('');
-   o=`<rect x="44" y="34" width="272" height="236" rx="18" fill="#e7ddd0" ${ckS}/><rect x="44" y="34" width="272" height="44" rx="18" fill="#cbbfae" ${ckS}/>${[80,120,160].map(x=>`<circle cx="${x}" cy="56" r="10" fill="#fff" ${ckS} stroke-width="2"/>`).join('')}<rect x="220" y="48" width="72" height="16" rx="4" fill="#2f3a3f"/><text x="256" y="61" text-anchor="middle" font-size="12" fill="#ffb15a" font-family="monospace">180°</text><rect x="76" y="98" width="208" height="140" rx="12" fill="#2b2422" ${ckS}/><rect x="84" y="106" width="192" height="124" rx="8" fill="rgba(255,150,60,${g})"/>${ins}<path d="M84 220h192" stroke="#888" stroke-width="3"/><rect x="120" y="246" width="120" height="10" rx="5" fill="#9aa3ab" ${ckS} stroke-width="2"/>`}
- else if(e==='molde'){const p=Math.min(1.3,st.pour||0);o=`<rect x="80" y="110" width="200" height="120" rx="10" fill="#b8c0c7" ${ckS}/><rect x="92" y="${222-p*96}" width="176" height="${p*96}" fill="${R.col}" opacity=".95"/><path d="M92 150h176" stroke="#e64b4b" stroke-width="3" stroke-dasharray="8 6"/><text x="272" y="146" font-size="12" fill="#e64b4b" text-anchor="end">llenar hasta aquí</text><rect x="80" y="110" width="200" height="120" rx="10" fill="none" ${ckS}/>`}
- else if(e==='tabla'){o=`<rect x="34" y="78" width="292" height="182" rx="26" fill="#d9a066" ${ckS}/><circle cx="300" cy="104" r="9" fill="#f7efe6" ${ckS} stroke-width="2"/><path d="M60 120h200M70 170h220M60 220h180" stroke="#c48a52" stroke-width="3" fill="none" opacity=".6"/>`;
-   if(R.id==='sopa'){o+=`<path d="M70 120q110-30 220 0 20 50 0 100-110 30-220 0-20-50 0-100z" fill="#f1a24a" ${ckS}/>`+Array.from({length:Math.min(6,st.cortes||0)},(_,k)=>`<circle cx="${110+(k%3)*70}" cy="${145+Math.floor(k/3)*55}" r="24" fill="#f8bd6e" ${ckS} stroke-width="2"/><circle cx="${110+(k%3)*70}" cy="${145+Math.floor(k/3)*55}" r="4" fill="${CKO}"/>`).join('')}
-   else if(R.id==='empa'){const c=Math.min(1,(st.cierra||0)/9);o+=[0,1,2].map(k=>{const x=95+k*85,y=170;return c<1?`<circle cx="${x}" cy="${y}" r="${38-c*6}" fill="#f2deb6" ${ckS}/><ellipse cx="${x}" cy="${y}" rx="20" ry="14" fill="#8a4a2e"/>${items.includes('huevo')?`<ellipse cx="${x-6}" cy="${y-3}" rx="7" ry="5" fill="#fff"/><circle cx="${x-6}" cy="${y-3}" r="3" fill="#f6c945"/>`:''}${items.includes('aceituna')?`<ellipse cx="${x+8}" cy="${y+4}" rx="4" ry="5.5" fill="#3b2a33"/>`:''}`:`<path d="M${x-40} ${y+12}q40-70 80 0z" fill="#f2deb6" ${ckS}/><path d="M${x-36} ${y+10}h72" stroke="${CKO}" stroke-width="2" stroke-dasharray="4 5"/>`}).join('')}
+ else if(e==='horno'){const g=CK.fase==='heat'?.55:.15,ins=R.id==='queque'?`<rect x="120" y="168" width="120" height="40" rx="6" fill="#9aa3ab" ${ckS}/><path d="M124 170q56-${18+(st.cook||0)*14} 112 0z" fill="${ckCoc(st.cook||0)}" ${ckS}/>${ckVol(180,162,56,10)}`:[0,1,2].map(k=>`<path d="M${108+k*50} 200q22-40 44 0z" fill="${ckCoc(st.cook||0)}" ${ckS}/>${ckVol(130+k*50,190,20,10)}`).join('');
+   o=`<rect x="44" y="34" width="272" height="236" rx="18" fill="url(#gHorno)" ${ckS}/><rect x="44" y="34" width="272" height="44" rx="18" fill="url(#gAceroB)" ${ckS}/>${[80,120,160].map(x=>`<circle cx="${x}" cy="56" r="10" fill="#fff" ${ckS} stroke-width="2"/>`).join('')}<rect x="220" y="48" width="72" height="16" rx="4" fill="#2f3a3f"/><text x="256" y="61" text-anchor="middle" font-size="12" fill="#ffb15a" font-family="monospace">180°</text><rect x="76" y="98" width="208" height="140" rx="12" fill="#2b2422" ${ckS}/><rect x="84" y="106" width="192" height="124" rx="8" fill="rgba(255,150,60,${g})"/>${ins}<path d="M84 220h192" stroke="#888" stroke-width="3"/><rect x="84" y="106" width="192" height="124" rx="8" fill="url(#gVidrio)"/><rect x="120" y="246" width="120" height="10" rx="5" fill="#9aa3ab" ${ckS} stroke-width="2"/>`}
+ else if(e==='molde'){const p=Math.min(1.3,st.pour||0);o=`${ckSom(180,236,130,14)}<rect x="80" y="110" width="200" height="120" rx="10" fill="url(#gAcero)" ${ckS}/><rect x="90" y="118" width="180" height="106" rx="6" fill="#6c757d" opacity=".5"/><rect x="92" y="${222-p*96}" width="176" height="${p*96}" fill="${R.col}" opacity=".95"/><rect x="92" y="${222-p*96}" width="176" height="${Math.min(10,p*96)}" fill="#fff" opacity=".35"/><path d="M92 150h176" stroke="#e64b4b" stroke-width="3" stroke-dasharray="8 6"/><text x="272" y="146" font-size="12" fill="#e64b4b" text-anchor="end">llenar hasta aquí</text><rect x="80" y="110" width="200" height="120" rx="10" fill="none" ${ckS}/>`}
+ else if(e==='tabla'){o=`${ckSom(180,264,160,16)}<rect x="34" y="78" width="292" height="182" rx="26" fill="#c98e57" ${ckS}/><rect x="34" y="78" width="292" height="182" rx="26" fill="url(#pMadera)"/><rect x="34" y="78" width="292" height="182" rx="26" fill="url(#gVol)" opacity=".6"/><circle cx="300" cy="104" r="9" fill="#f6e6d4" ${ckS}/><path d="M50 252h260" stroke="#7a4a28" stroke-width="5" opacity=".35"/>`;
+   if(R.id==='sopa'){o+=`<path d="M70 120q110-30 220 0 20 50 0 100-110 30-220 0-20-50 0-100z" fill="#f1a24a" ${ckS}/>${ckVol(180,170,120,52)}`+Array.from({length:Math.min(6,st.cortes||0)},(_,k)=>`<circle cx="${110+(k%3)*70}" cy="${145+Math.floor(k/3)*55}" r="24" fill="#f8bd6e" ${ckS}/>${ckVol(110+(k%3)*70,145+Math.floor(k/3)*55,24,24)}<circle cx="${110+(k%3)*70}" cy="${145+Math.floor(k/3)*55}" r="4" fill="${CKO}"/>`).join('')}
+   else if(R.id==='empa'){const c=Math.min(1,(st.cierra||0)/9);o+=[0,1,2].map(k=>{const x=95+k*85,y=170;return c<1?`<circle cx="${x}" cy="${y}" r="${38-c*6}" fill="#f2deb6" ${ckS}/>${ckVol(x,y,38-c*6,38-c*6)}<ellipse cx="${x}" cy="${y}" rx="20" ry="14" fill="#8a4a2e"/><ellipse cx="${x}" cy="${y}" rx="20" ry="14" fill="url(#pGrano)" opacity=".6"/>${items.includes('huevo')?`<ellipse cx="${x-6}" cy="${y-3}" rx="7" ry="5" fill="#fff"/><circle cx="${x-6}" cy="${y-3}" r="3" fill="#f6c945"/>`:''}${items.includes('aceituna')?`<ellipse cx="${x+8}" cy="${y+4}" rx="4" ry="5.5" fill="#3b2a33"/>`:''}`:`<path d="M${x-40} ${y+12}q40-70 80 0z" fill="#f2deb6" ${ckS}/>${ckVol(x,y-4,34,16)}<path d="M${x-36} ${y+10}h72" stroke="${CKO}" stroke-width="2" stroke-dasharray="4 5"/>`}).join('')}
    else if(R.id==='pebre'){const p=Math.min(1,(st.pica||0)/14);if(p<.15)o+=items.map((i,k)=>`<g transform="translate(${60+k*62} 120) scale(1.2)">${CKI[i].s}</g>`).join('');else o+=Array.from({length:Math.round(30+p*40)},(_,k)=>{const i=items[k%items.length]||'tomate',sz=Math.max(4,14-p*9);return`<rect x="${70+(k*67)%220}" y="${110+(k*41)%120}" width="${sz}" height="${sz}" rx="2" fill="${CKI[i].c}" ${ckS} stroke-width="1.2" transform="rotate(${k*29} ${76+(k*67)%220} ${116+(k*41)%120})"/>`}).join('');
      o+=`<g transform="translate(${248+((st.pica||0)%2)*14} ${66+((st.pica||0)%2)*10}) rotate(35)"><rect x="0" y="0" width="16" height="44" rx="5" fill="#6b4a33" ${ckS} stroke-width="2"/><path d="M2 44h12l8 70-20-6z" fill="#dfe6ea" ${ckS} stroke-width="2"/></g>`}}
- else if(e==='plato'){o=`<ellipse cx="180" cy="176" rx="150" ry="78" fill="#fff" ${ckS}/><ellipse cx="180" cy="176" rx="114" ry="56" fill="#f3f0ea"/>`+ckPlato()}
+ else if(e==='plato'){o=ckPlatoBase()+ckPlato()}
  return o}
+function ckPlatoBase(){return`${ckSom(184,196,165,70)}<ellipse cx="180" cy="176" rx="150" ry="78" fill="url(#gPlato)" ${ckS}/><ellipse cx="180" cy="178" rx="112" ry="54" fill="#e9e3da" opacity=".55"/><ellipse cx="180" cy="176" rx="108" ry="51" fill="#f8f6f2"/><path d="M60 150q30-40 110-48" stroke="#fff" stroke-width="5" fill="none" opacity=".9" stroke-linecap="round"/>`}
 function ckPlato(){const R=CK.r,st=CK.st;
- if(R.id==='panq'){const rl=Math.min(3,st.roll||0);if(rl<3){const u=Math.min(1,(st.untar||0));return`<ellipse cx="180" cy="172" rx="${100-rl*22}" ry="${46-rl*6}" fill="${ckCoc(.85)}" ${ckS}/>${u>0?`<ellipse cx="${180-(1-u)*50}" cy="172" rx="${Math.max(6,(100-rl*22)*.82*u)}" ry="${(46-rl*6)*.72}" fill="#a8642e" opacity=".92"/>`:''}`}return[0,1].map(k=>`<rect x="100" y="${142+k*34}" width="160" height="28" rx="14" fill="${ckCoc(.85)}" ${ckS}/><ellipse cx="258" cy="${156+k*34}" rx="7" ry="12" fill="#a8642e" ${ckS} stroke-width="2"/>`).join('')}
- if(R.id==='queque'||CK.fin&&R.id==='queque')return`<path d="M110 190v-28q0-26 70-26t70 26v28z" fill="${ckCoc(st.cook||.85)}" ${ckS}/><path d="M110 190h140" ${ckS}/>`+(st.deco||[]).map(([x,y],k)=>Array.from({length:6},(_,j)=>`<circle cx="${x+((j*7+k*3)%22)-11}" cy="${y+((j*11+k)%16)-8}" r="2.4" fill="#fff"/>`).join('')).join('');
+ if(R.id==='panq'){const rl=Math.min(3,st.roll||0);if(rl<3){const u=Math.min(1,(st.untar||0));return`<ellipse cx="180" cy="172" rx="${100-rl*22}" ry="${46-rl*6}" fill="${ckCoc(.85)}" ${ckS}/>${ckVol(180,172,100-rl*22,46-rl*6)}${u>0?`<ellipse cx="${180-(1-u)*50}" cy="172" rx="${Math.max(6,(100-rl*22)*.82*u)}" ry="${(46-rl*6)*.72}" fill="#a8642e" opacity=".92"/>`:''}`}return[0,1].map(k=>`<rect x="100" y="${142+k*34}" width="160" height="28" rx="14" fill="${ckCoc(.85)}" ${ckS}/>${ckVol(180,156+k*34,80,14)}<path d="M112 ${150+k*34}q60-6 140 0" stroke="#7a3d14" stroke-width="2" fill="none" opacity=".35"/><ellipse cx="258" cy="${156+k*34}" rx="7" ry="12" fill="#a8642e" ${ckS} stroke-width="2"/>`).join('')}
+ if(R.id==='queque'||CK.fin&&R.id==='queque')return`<path d="M110 190v-28q0-26 70-26t70 26v28z" fill="${ckCoc(st.cook||.85)}" ${ckS}/>${ckVol(180,165,70,28)}<path d="M110 176q70 6 140 0" stroke="#f6e2b0" stroke-width="10" opacity=".7" fill="none"/><path d="M110 190h140" ${ckS}/>`+(st.deco||[]).map(([x,y],k)=>Array.from({length:6},(_,j)=>`<circle cx="${x+((j*7+k*3)%22)-11}" cy="${y+((j*11+k)%16)-8}" r="2.4" fill="#fff"/>`).join('')).join('');
  if(R.id==='comp'){const it=st.items.filter(i=>['pan','vienesa','tomate','palta','mayo'].includes(i));let s='';
-   if(it.includes('pan'))s+=`<path d="M72 176q0-26 30-26h156q30 0 30 26t-30 26H102q-30 0-30-26z" fill="#e0a25c" ${ckS}/>`;
-   if(it.includes('vienesa'))s+=`<rect x="68" y="158" width="224" height="22" rx="11" fill="#c4513e" ${ckS}/>`;
+   if(it.includes('pan'))s+=`<path d="M72 176q0-26 30-26h156q30 0 30 26t-30 26H102q-30 0-30-26z" fill="#e0a25c" ${ckS}/>${ckVol(180,178,108,24)}`;
+   if(it.includes('vienesa'))s+=`<rect x="68" y="158" width="224" height="22" rx="11" fill="#c4513e" ${ckS}/>${ckVol(180,169,112,11)}`;
    if(it.includes('tomate'))s+=Array.from({length:7},(_,k)=>`<rect x="${92+k*26}" y="150" width="16" height="12" rx="3" fill="#e2433a" ${ckS} stroke-width="1.5"/>`).join('');
    if(it.includes('palta'))s+=`<path d="M86 152q94-22 188 0-94 12-188 0z" fill="#a6cf5a" ${ckS} stroke-width="2"/>`;
    if(it.includes('mayo'))s+=`<path d="M92 146q12-10 24 0t24 0 24 0 24 0 24 0 24 0 24 0" stroke="#fff8e0" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M92 146q12-10 24 0t24 0 24 0 24 0 24 0 24 0 24 0" stroke="${CKO}" stroke-width="1" fill="none"/>`;
    return s}
- if(R.id==='sopa')return[0,1,2,3,4].map(k=>`<ellipse cx="${110+(k%3)*70}" cy="${160+Math.floor(k/3)*30}" rx="34" ry="16" fill="#7a3d1d" ${ckS}/>`).join('');
- if(R.id==='empa')return[0,1].map(k=>`<path d="M${100+k*90} 200q50-90 100 0z" fill="${ckCoc(st.cook||.85)}" ${ckS}/>`).join('');
+ if(R.id==='sopa')return[0,1,2,3,4].map(k=>`<ellipse cx="${110+(k%3)*70}" cy="${160+Math.floor(k/3)*30}" rx="34" ry="16" fill="#7a3d1d" ${ckS}/>${ckVol(110+(k%3)*70,160+Math.floor(k/3)*30,34,16)}<ellipse cx="${102+(k%3)*70}" cy="${154+Math.floor(k/3)*30}" rx="12" ry="4" fill="#fff" opacity=".35"/>`).join('');
+ if(R.id==='empa')return[0,1].map(k=>`<path d="M${100+k*90} 200q50-90 100 0z" fill="${ckCoc(st.cook||.85)}" ${ckS}/>${ckVol(150+k*90,182,46,22)}<path d="M${104+k*90} 198h92" stroke="#7a3d14" stroke-width="3" stroke-dasharray="3 5" opacity=".6"/>`).join('');
  if(R.id==='pebre')return ckBol('',.55,`<ellipse cx="180" cy="116" rx="104" ry="24" fill="#c9483a"/>${Array.from({length:18},(_,k)=>`<circle cx="${100+(k*29)%160}" cy="${106+(k*13)%18}" r="5" fill="${['#4c9a3a','#efe0d6','#e2433a'][k%3]}"/>`).join('')}`);
  return''}
 function ckPinta(){if(!CK)return;const R=CK.r,P=R.pasos[CK.i];$('ckEsc').innerHTML=ckVista();$('ckPasoN').textContent=CK.fin?'¡Listo!':`Paso ${CK.i+1} de ${R.pasos.length}`;$('ckTxt').textContent=CK.fin?CK.finTxt:P.x;
  $('ckProg').style.width=(CK.fin?100:CK.i/R.pasos.length*100)+'%';
  const need=P&&!CK.fin&&P.t==='add'?(P.ing2||R.ing):[];
  if(P&&!CK.fin&&P.t==='add'){const pool=[...need,...(P.ing2?(P.extra2||[]):R.extra)];const ord=pool.map((x,k)=>[x,ckH(R.id+x+CK.i)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
-   $('ckRepisa').innerHTML=ord.filter(i=>!CK.st.items.includes(i)||!need.includes(i)).map(i=>`<div class="ck-ing" role="button" tabindex="0" data-ing="${i}"><svg viewBox="0 0 64 64">${CKI[i].s}</svg><span>${CKI[i].n}</span></div>`).join('');$('ckRepisa').hidden=false}
- else if(P&&!CK.fin&&P.t==='spread'){$('ckRepisa').innerHTML=`<div class="ck-ing on"><svg viewBox="0 0 64 64">${CKI[P.ing].s}</svg><span>${CKI[P.ing].n}</span></div>`;$('ckRepisa').hidden=false}
+   $('ckRepisa').innerHTML=ord.filter(i=>!CK.st.items.includes(i)||!need.includes(i)).map(i=>`<div class="ck-ing" role="button" tabindex="0" data-ing="${i}"><svg viewBox="0 0 64 64"><g filter="url(#fRel)">${CKI[i].s}</g></svg><span>${CKI[i].n}</span></div>`).join('');$('ckRepisa').hidden=false}
+ else if(P&&!CK.fin&&P.t==='spread'){$('ckRepisa').innerHTML=`<div class="ck-ing on"><svg viewBox="0 0 64 64"><g filter="url(#fRel)">${CKI[P.ing].s}</g></svg><span>${CKI[P.ing].n}</span></div>`;$('ckRepisa').hidden=false}
  else $('ckRepisa').hidden=true;
  const b=$('ckBtn');b.hidden=!(P&&!CK.fin&&(P.t==='heat'||P.t==='pour'))&&!CK.fin;b.textContent=CK.fin?'Servir y terminar':(P.b||'');b.classList.toggle('pri',true);
  const m=$('ckMed');if(P&&!CK.fin&&(P.t==='heat'||P.t==='pour')){m.hidden=false;const v=P.t==='heat'?(CK.st.cook||0):(CK.st.pour||0),max=P.t==='heat'?1.45:1.3;$('ckMedAg').style.left=Math.min(100,v/max*100)+'%';$('ckMedZ').style.left=(.75/max*100)+'%';$('ckMedZ').style.width=(((P.t==='heat'?1.02:1.0)-.75)/max*100)+'%'}else m.hidden=true;
  const pr=$('ckBar');if(P&&!CK.fin&&['mix','tap','spread','deco'].includes(P.t)){pr.hidden=false;$('ckBarIn').style.width=Math.min(100,CK.prog*100)+'%'}else pr.hidden=true;
  $('ckEstr').innerHTML=CK.fin?[1,2,3].map(k=>`<span class="${k<=CK.estrellas?'on':''}">★</span>`).join(''):''}
-function ckFoto(R){const g=CK,demo={panq:{roll:3},sopa:{},queque:{cook:.85,deco:[[150,160],[205,165],[178,150]]},empa:{cook:.85},pebre:{},comp:{items:['pan','vienesa','tomate','palta','mayo']}};CK={r:R,st:{items:[],...(demo[R.id]||{})}};let o='';try{o=`<svg viewBox="26 92 308 168"><ellipse cx="180" cy="176" rx="150" ry="78" fill="#fff" ${ckS}/><ellipse cx="180" cy="176" rx="114" ry="56" fill="#f3f0ea"/>${ckPlato()}</svg>`}catch(e){}CK=g;return o}
+function ckFoto(R){const g=CK,demo={panq:{roll:3},sopa:{},queque:{cook:.85,deco:[[150,160],[205,165],[178,150]]},empa:{cook:.85},pebre:{},comp:{items:['pan','vienesa','tomate','palta','mayo']}};CK={r:R,st:{items:[],...(demo[R.id]||{})}};let o='';try{o=`<svg viewBox="26 92 308 176">${ckPlatoBase()}<g filter="url(#fRel)">${ckPlato()}</g></svg>`}catch(e){}CK=g;return o}
 function ckLista(){$('ckSel').hidden=false;$('ckJuego').hidden=true;$('ckNom').textContent='Cocina';$('ckPasoN').textContent='';$('ckCerrar').textContent='Cerrar';
  $('ckRecetas').innerHTML=CKR.map(R=>{const b=ckMejor[R.id]|0;return`<div class="ck-rec" role="button" tabindex="0" data-rec="${R.id}"><div class="ck-recimg">${ckFoto(R)}</div><div><b>${esc(R.n)}</b><span>${R.d} · ${R.pasos.length} pasos</span><i>${[1,2,3].map(k=>`<em class="${k<=b?'on':''}">★</em>`).join('')}</i></div></div>`}).join('')}
-function abrirCocinaN(){if(J&&!J.fin)return;$('cocinaN').hidden=false;ckLista();panelKey=null}
+function abrirCocinaN(){if(!$('ckDefs').innerHTML)$('ckDefs').innerHTML=CKDEFS;if(J&&!J.fin)return;$('cocinaN').hidden=false;ckLista();panelKey=null}
 function ckEmpieza(id){const R=CKR.find(r=>r.id===id);if(!R)return;CK={r:R,i:0,st:{items:[]},prog:0,pts:0,max:0,err:0,fin:false,fase:''};$('ckSel').hidden=true;$('ckJuego').hidden=false;$('ckNom').textContent=R.n;$('ckCerrar').textContent='Recetas';ckIniPaso();ckPinta()}
 function ckIniPaso(){const P=CK.r.pasos[CK.i];if(P.reset)CK.st.items=[];CK.prog=0;CK.err=0;CK.fase='';if(P.t==='heat'){CK.st.cook=0;CK.fase='heat';CK.t0=performance.now();ckAnim()}if(P.t==='pour'){CK.st.pour=0}if(P.t==='deco')CK.st.deco=[]}
 function ckAnim(){if(!CK||CK.fin)return;const P=CK.r.pasos[CK.i];if(!P)return;
@@ -3203,7 +3232,7 @@ function ckTermina(){const R=CK.r,ratio=CK.pts/Math.max(1,CK.max),e=ratio>=.9?3:
  CK.finTxt=`${e===3?'¡Les quedó perfecto!':e===2?'¡Les quedó muy rico!':'Quedó comestible, ¡a la próxima sale mejor!'} Ganaron $${m}${ing?' (con ingredientes de la feria)':''}${mascota?' y '+mascota.nombre+' probó un poquito':''}.`;
  CK.st.cook=Math.min(CK.st.cook||.85,1);sfx.caja();
  $('ckEsc').innerHTML='';ckPintaFin()}
-function ckPintaFin(){const R=CK.r;$('ckEsc').innerHTML=`<ellipse cx="180" cy="176" rx="150" ry="78" fill="#fff" ${ckS}/><ellipse cx="180" cy="176" rx="114" ry="56" fill="#f3f0ea"/>`+ckPlato()+Array.from({length:3},(_,k)=>`<path class="ck-vapor" style="animation-delay:${k*.4}s" d="M${150+k*30} 120q-10-14 0-28t0-28" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`).join('');
+function ckPintaFin(){const R=CK.r;$('ckEsc').innerHTML=ckPlatoBase()+ckPlato()+Array.from({length:3},(_,k)=>`<path class="ck-vapor" style="animation-delay:${k*.4}s" d="M${150+k*30} 120q-10-14 0-28t0-28" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`).join('');
  $('ckPasoN').textContent='¡Listo!';$('ckTxt').textContent=CK.finTxt;$('ckProg').style.width='100%';$('ckRepisa').hidden=true;$('ckMed').hidden=true;$('ckBar').hidden=true;$('ckBtn').hidden=false;$('ckBtn').textContent='Volver a las recetas';$('ckEstr').innerHTML=[1,2,3].map(k=>`<span class="${k<=CK.estrellas?'on':''}">★</span>`).join('')}
 function ckAgrega(i,el){const R=CK.r,P=R.pasos[CK.i];if(!P||P.t!=='add'||CK.fin)return;const need=P.ing2||R.ing;
  if(!need.includes(i)){CK.err++;sfx.mal();ckToast(CKI[i].n+' no va en esta receta');if(el){el.classList.add('ck-no');setTimeout(()=>el.classList.remove('ck-no'),450)}return}
