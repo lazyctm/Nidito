@@ -254,6 +254,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
 #crInfo{margin:0;font-size:15px}.cr-ped{display:flex;gap:12px;flex:1;max-height:240px}.cr-ped button{flex:1;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
 #carrera .row{display:flex;gap:10px}#carrera .row button{flex:1}
 
+#musOpc{display:flex;gap:8px}#musOpc button{flex:1}#spZona{display:flex;flex-direction:column;gap:8px}#spZona[hidden]{display:none}#spLista{display:flex;gap:8px;flex-wrap:wrap}#spLista button{flex:1 1 45%;font-size:14px}#spBox{min-height:152px;border-radius:10px;background:#2b1d14}.sp-pega{display:flex;gap:8px}.sp-pega input{flex:1;min-width:0}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 </head>
@@ -339,6 +340,19 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
   <p id="crInfo"></p>
   <div class="cr-ped"><button id="crL">Pedal izquierdo</button><button id="crR">Pedal derecho</button></div>
   <div class="row"><button id="crSalir">Volver a la plaza</button><button class="pri" id="crBtn" hidden>Otra vez</button></div>
+</div>
+<div class="sheet" id="shMusica" hidden>
+  <div class="box">
+    <h2>Música</h2>
+    <div id="musOpc"><button data-m="jazz">Jazz de Nidito</button><button data-m="spotify">Spotify</button><button data-m="nada">Silencio</button></div>
+    <p class="small" id="musEstado"></p>
+    <div id="spZona" hidden>
+      <div id="spLista"></div>
+      <div id="spBox"></div>
+      <div class="sp-pega"><input id="spUrl" maxlength="200" placeholder="Pega aquí el enlace de tu playlist" autocomplete="off"><button id="spPegar">Usar</button></div>
+    </div>
+    <div class="row"><button id="musCerrar">Cerrar</button></div>
+  </div>
 </div>
 <div id="catMall" hidden>
   <div class="cm-top"><div><h2 id="cmNom">Catálogo</h2><p id="cmSub"></p></div><button id="cmCerrar">Volver al mall</button></div>
@@ -446,6 +460,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
       <button class="tile" id="bPremios" data-ic="regalo">Premios<small>Por nivel</small></button>
       <button class="tile" id="bMisiones" data-ic="fechas">Misiones<small>De la semana</small></button>
       <button class="tile" id="bCamara" data-ic="album">Cámara<small>Fotos con pose</small></button>
+      <button class="tile" id="bMusica" data-ic="juegos">Música<small>Jazz y Spotify</small></button>
       <button class="tile" id="bBuzon" data-ic="buzon">Buzón<small>Ideas</small></button>
       <button class="tile" id="bFechas" data-ic="fechas">Fechas<small>Especiales</small></button>
       <button class="tile" id="bPet" data-ic="pata" hidden>Adoptar<small>Mascota</small></button>
@@ -529,7 +544,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798507726";</script><script src="firebase-config.js?v=1798507726"></script><script src="shim.js?v=1798507726"></script><script>
+<script>window.NIDITO_V="1798508403";</script><script src="firebase-config.js?v=1798508403"></script><script src="shim.js?v=1798508403"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2862,6 +2877,65 @@ function finCarrera(ms){CR.tf=ms;const yk=CR.yk,mejor=!carrera[yk]||ms<carrera[y
   misionSuma('carrera');monedas+=gana?15:6;guardaMonedas();pintaMonedas();if(gana){sumaAmor(2);corazones(3)}[523,659,784,1047].forEach((f,i)=>tono(f,.1,i*.1,'square',.04));
   $('crInfo').textContent=(ms/1000).toFixed(1)+' s. '+(gana?'¡Le ganaste el récord a tu pareja! +$15.':mejor?'Tu mejor tiempo. +$6.':'+$6. Tu récord sigue en '+(carrera[yk]/1000).toFixed(1)+' s.');$('crBtn').hidden=false}
 {const _ai=accionIdea;accionIdea=function(a){if(a.startsWith('huerto:')){accionHuerto(a.slice(7));return}if(a.startsWith('regatear:')){regatear(a.slice(9));return}if(a==='carrera'){panelKey=null;sfx.clic();abrirCarrera();return}return _ai(a)}}
+
+/* ---------- animación más natural: sprites suavizados con balanceo, inclinación y respiración ---------- */
+const SPRC=new Map(),SPU=4;
+function spriteCv(key,rows,pal,w,flip){let cv=SPRC.get(key);if(cv)return cv;cv=document.createElement('canvas');cv.width=w*SPU;cv.height=rows.length*SPU;const c=cv.getContext('2d');
+  rows.forEach((row,j)=>{for(let i=0;i<w;i++){const ch=row[flip?w-1-i:i];if(ch==='.'||!pal[ch])continue;c.fillStyle=pal[ch];c.fillRect(i*SPU,j*SPU,SPU,SPU)}});
+  if(SPRC.size>240)SPRC.delete(SPRC.keys().next().value);SPRC.set(key,cv);return cv}
+function pose(a,t){const p=(a.walk||0)*2.2,mov=!!a.mov&&!a.bici,sd=(a.seed||0)%997;
+  const bob=mov?(.5-.5*Math.cos(p*Math.PI))*1.15:0,sway=mov?Math.sin(p*Math.PI/2)*.35:0,
+    lean=mov&&Math.abs(a.dx||0)>.2?((a.dx||0)>0?.055:-.055):0,
+    sq=mov?.035*Math.cos(p*Math.PI):.014*Math.sin(t/720+sd);return{bob,sway,lean,sy:1+sq,sx:1-sq*.6}}
+function dibujaSuave(ctx,cv,cx,base,wPx,hPx,ps){ctx.save();ctx.translate(cx,base);if(ps.lean)ctx.rotate(ps.lean);ctx.scale(ps.sx,ps.sy);const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=true;try{ctx.imageSmoothingQuality='high'}catch(e){}
+  ctx.drawImage(cv,-wPx/2,-hPx,wPx,hPx);ctx.imageSmoothingEnabled=sm;ctx.restore()}
+function monitoHi(ctx,a,t){const D=PJ[a.pj],front=(a.dy??1)>=0,flip=(a.dx||0)<-.2,fr=a.mov?Math.floor((a.walk||0)*2.2)%4:0,blink=front&&(t+(a.seed||0))%3300<140;
+  const pal={K:'#2a1a2e',E:'#1c1020',w:'#fcfcfc',r:'#f49c9c',...D.pal,...PJHP[a.pj]};let rows=PJH[a.pj][front?'f':'b'][fr];const[sx,sy]=P(a.x+.5,a.y+.5),s=SPS(),h=s/2;
+  if(blink){let ult=-1;rows.forEach((r,j)=>{if(r.includes('E'))ult=j});rows=rows.map((r,j)=>/[Ew]/.test(r)?r.replace(/[Ew]/g,j===ult?'K':'S'):r)}
+  const ps=pose(a,t),lift=ps.bob*s+(a.jy||0)+(a.bici?3*s:0);
+  disco(ctx,sx+(a.ox||0)*.5,sy,5.5*s*(1-(a.jy||0)/(40*s))*(1-ps.bob*.06),1.8*s,'rgba(0,0,0,'+(a.jy?.22:.32)+')');
+  if(a.bici)dibBici(ctx,sx,sy,s,a,t);
+  const cv=spriteCv('H'+a.pj+(front?1:0)+fr+(flip?1:0)+(blink?1:0),rows,pal,28,flip),wPx=28*h,hPx=rows.length*h,base=sy-lift;
+  dibujaSuave(ctx,cv,sx+(a.ox||0)+ps.sway*h,base,wPx,hPx,ps);return[sx,Math.round(base-hPx*ps.sy)]}
+function monito(ctx,a,t){if(PJH[a.pj])return monitoHi(ctx,a,t);const[sx,sy]=P(a.x+.5,a.y+.5),s=SPS(),{rows,pal,flip}=armaMonito(a,t);
+  const ps=pose(a,t),lift=ps.bob*s*.9+(a.jy||0);
+  disco(ctx,sx+(a.ox||0)*.5,sy,5.5*s*(1-(a.jy||0)/(40*s))*(1-ps.bob*.06),1.8*s,'rgba(0,0,0,'+(a.jy?.22:.32)+')');
+  const key='N'+rows.join('')+(flip?1:0)+Object.values(pal).join(''),cv=spriteCv(key,rows,pal,14,flip),wPx=14*s,hPx=rows.length*s,base=sy-lift;
+  dibujaSuave(ctx,cv,sx+(a.ox||0)+ps.sway*s*.5,base,wPx,hPx,ps);return[sx,Math.round(base-hPx*ps.sy)]}
+
+/* ---------- música: jazz propio de Nidito y Spotify ---------- */
+const JZ_PROG=[[65,'M7'],[62,'m7'],[67,'m7'],[60,'7'],[69,'m7'],[62,'7'],[67,'m7'],[60,'7'],[65,'M7'],[70,'M7'],[64,'m7b5'],[69,'7'],[62,'m7'],[67,'7'],[67,'m7'],[60,'7']];
+const JZ_Q={M7:[0,4,7,11,14],m7:[0,3,7,10,14],'7':[0,4,7,10,14],m7b5:[0,3,6,10,13]};
+let JZM={c:null,on:false,beat:0,next:0,timer:0,master:null,noise:null,filt:null};
+function jzCtx(){if(!JZM.c){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;JZM.c=new C();JZM.master=JZM.c.createGain();JZM.master.gain.value=.55;JZM.filt=JZM.c.createBiquadFilter();JZM.filt.type='lowpass';JZM.filt.frequency.value=2600;JZM.filt.connect(JZM.master);JZM.master.connect(JZM.c.destination);
+  const n=JZM.c.createBuffer(1,JZM.c.sampleRate*.5,JZM.c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;JZM.noise=n}return JZM.c}
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function jzNota(m,t0,dur,vol,tipo){const c=JZM.c,o=c.createOscillator(),g=c.createGain();o.type=tipo||'triangle';o.frequency.value=mtof(m);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0008,t0+dur);o.connect(g);g.connect(JZM.filt);o.start(t0);o.stop(t0+dur+.05)}
+function jzRuido(t0,dur,vol,f,tipo){const c=JZM.c,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=JZM.noise;fl.type=tipo;fl.frequency.value=f;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0005,t0+dur);s.connect(fl);fl.connect(g);g.connect(JZM.master);s.start(t0,Math.random()*.3);s.stop(t0+dur+.02)}
+function jzPaso(){const c=JZM.c;if(!c||!JZM.on)return;const spb=60/94;while(JZM.next<c.currentTime+.35){const b=JZM.beat,bar=Math.floor(b/4)%JZ_PROG.length,bt=b%4,[root,q]=JZ_PROG[bar],iv=JZ_Q[q],t0=JZM.next,sw=spb*2/3;
+    /* bajo caminante */const nxt=JZ_PROG[(bar+1)%JZ_PROG.length][0];let bm=root-24;if(bt===1)bm=root-24+iv[1];if(bt===2)bm=root-24+iv[2];if(bt===3)bm=nxt-24+(Math.random()<.5?1:-1);jzNota(bm,t0,spb*.9,.11,'triangle');jzNota(bm+12,t0,spb*.5,.025,'sine');
+    /* platillo y escobillas */jzRuido(t0,.11,.018,7200,'highpass');if(bt===1||bt===3){jzRuido(t0+sw,.08,.012,7200,'highpass');jzRuido(t0,.16,.012,1800,'bandpass')}
+    /* piano: charleston */if(bt===0||(bt===1&&Math.random()<.7)){const tt=bt===0?t0:t0+sw;iv.slice(1).forEach(k=>jzNota(root-12+k+(k>11?-12:0)+12,tt,1.3,.022,'triangle'));}
+    /* vibráfono que improvisa */for(const off of[0,sw]){if(Math.random()<.42){const k=iv[Math.floor(Math.random()*iv.length)]+(Math.random()<.3?2:0);jzNota(root+12+k-(k>12?12:0),t0+off,.55,.03,'sine');jzNota(root+24+k-(k>12?12:0),t0+off,.25,.006,'sine')}}
+    JZM.beat++;JZM.next+=spb}}
+function jazzOn(){if(!snd)return;const c=jzCtx();if(!c)return;if(c.state==='suspended')c.resume();if(JZM.on)return;spPausa();JZM.on=true;JZM.next=c.currentTime+.1;JZM.master.gain.cancelScheduledValues(c.currentTime);JZM.master.gain.setValueAtTime(0,c.currentTime);JZM.master.gain.linearRampToValueAtTime(.55,c.currentTime+1.5);clearInterval(JZM.timer);JZM.timer=setInterval(jzPaso,90);pintaMusica()}
+function jazzOff(){if(!JZM.c||!JZM.on){JZM.on=false;return}const c=JZM.c;JZM.master.gain.cancelScheduledValues(c.currentTime);JZM.master.gain.setValueAtTime(JZM.master.gain.value,c.currentTime);JZM.master.gain.linearRampToValueAtTime(0,c.currentTime+.8);JZM.on=false;setTimeout(()=>{if(!JZM.on)clearInterval(JZM.timer)},900);pintaMusica()}
+/* Spotify */
+const SPL=[['1PosPZl8x5zgVpCLWvuIKq','Jazz relajante de café'],['6ezjSpHHc4LnsFYZuEFfVJ','Jazz suave para desconectar']];
+let musica=lsG('musica',{m:'jazz',sp:SPL[0][0]});if(!musica||!['jazz','spotify','nada'].includes(musica.m))musica={m:'jazz',sp:SPL[0][0]};
+const spId=v=>{const m=String(v||'').match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album)\/([A-Za-z0-9]{16,30})/);return m?m[1]+'/'+m[2]:/^[A-Za-z0-9]{16,30}$/.test(v)?'playlist/'+v:null};
+function spMostrar(){const id=spId(musica.sp)||'playlist/'+SPL[0][0],box=$('spBox');if(box.dataset.id===id&&box.firstChild)return;box.dataset.id=id;box.innerHTML='';const f=document.createElement('iframe');f.src='https://open.spotify.com/embed/'+id+'?utm_source=generator&theme=0';f.width='100%';f.height='152';f.loading='lazy';f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.style.border='0';f.style.borderRadius='10px';f.title='Reproductor de Spotify';box.appendChild(f)}
+function spPausa(){const b=$('spBox');if(b&&musica.m!=='spotify'){b.innerHTML='';b.dataset.id=''}}
+function guardaMusica(){lsS('musica',musica)}
+function pintaMusica(){if(!$('shMusica'))return;document.querySelectorAll('#musOpc [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===musica.m));$('musEstado').textContent=musica.m==='jazz'?(JZM.on?'Sonando el jazz de Nidito, tocado en vivo por el juego.':snd?'El jazz parte cuando toquen la pantalla.':'El sonido está apagado. Préndanlo con el botón de música de arriba.'):musica.m==='spotify'?'Dale play en el reproductor. Si tu Spotify está abierto en este navegador, suenan las canciones completas.':'Sin música de fondo.';
+  $('spZona').hidden=musica.m!=='spotify';$('spLista').innerHTML=SPL.map(([id,n])=>`<button data-sp="${id}" class="${musica.sp===id?'on':''}">${esc(n)}</button>`).join('');if(musica.m==='spotify')spMostrar()}
+$('bMusica').onclick=()=>{sfx.clic();$('shMenu').hidden=true;pintaMusica();$('shMusica').hidden=false};$('musCerrar').onclick=()=>{$('shMusica').hidden=true};
+$('musOpc').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;musica={...musica,m:b.dataset.m};guardaMusica();if(musica.m==='jazz')jazzOn();else jazzOff();if(musica.m!=='spotify')spPausa();pintaMusica()};
+$('spLista').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;musica={...musica,sp:b.dataset.sp};guardaMusica();pintaMusica()};
+$('spPegar').onclick=()=>{const id=spId($('spUrl').value.trim());if(!id){toast('Peguen el enlace de una playlist o álbum de Spotify.');return}musica={...musica,sp:$('spUrl').value.trim()};guardaMusica();$('spUrl').value='';pintaMusica();toast('Listo, quedó su música en el reproductor.')};
+document.addEventListener('pointerdown',()=>{if(musica.m==='jazz'&&snd&&!JZM.on)jazzOn()},{passive:true});
+$('bSnd').addEventListener('click',()=>{if(!snd)jazzOff();else if(musica.m==='jazz')jazzOn()});
+document.addEventListener('visibilitychange',()=>{if(!JZM.c)return;if(document.hidden)JZM.c.suspend();else if(JZM.on)JZM.c.resume()});
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
