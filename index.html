@@ -356,8 +356,9 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
     <div id="spZona" hidden>
       <div id="spLista"></div>
       <div id="spBox"></div>
-      <p class="small">Si suenan solo muestras de 30 segundos, es porque Spotify no reconoce tu cuenta en este navegador. Inicia sesión una vez y vuelve aquí, o escúchala en tu app de Spotify mientras juegas.</p>
-      <div class="sp-pega"><button id="spLogin">Iniciar sesión en Spotify</button><button id="spApp">Abrir en mi app</button></div>
+      <button class="pri" id="spApp">Escuchar completa en mi Spotify</button>
+      <p class="small">Abre la playlist en tu app de Spotify y sigue sonando mientras juegas. El reproductor de abajo, dentro del juego, solo da muestras de 30 segundos con cuentas gratuitas.</p>
+      <button id="spLogin" hidden></button>
       <div class="sp-pega"><input id="spUrl" maxlength="200" placeholder="Pega aquí el enlace de tu playlist" autocomplete="off"><button id="spPegar">Usar</button></div>
     </div>
     <div class="row"><button id="musCerrar">Cerrar</button></div>
@@ -553,7 +554,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798508964";</script><script src="firebase-config.js?v=1798508964"></script><script src="shim.js?v=1798508964"></script><script>
+<script>window.NIDITO_V="1798509111";</script><script src="firebase-config.js?v=1798509111"></script><script src="shim.js?v=1798509111"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2936,7 +2937,7 @@ const spId=v=>{const m=String(v||'').match(/open\.spotify\.com\/(?:intl-[a-z-]+\
 function spMostrar(){const id=spId(musica.sp)||'playlist/'+SPL[0][0],box=$('spBox');if(box.dataset.id===id&&box.firstChild)return;box.dataset.id=id;box.innerHTML='';const f=document.createElement('iframe');f.src='https://open.spotify.com/embed/'+id+'?utm_source=generator&theme=0';f.width='100%';f.height='152';f.loading='lazy';f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';f.style.border='0';f.style.borderRadius='10px';f.title='Reproductor de Spotify';box.appendChild(f)}
 function spPausa(){const b=$('spBox');if(b&&musica.m!=='spotify'){b.innerHTML='';b.dataset.id=''}}
 function guardaMusica(){lsS('musica',musica)}
-function pintaMusica(){if(!$('shMusica'))return;document.querySelectorAll('#musOpc [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===musica.m));$('musEstado').textContent=musica.m==='jazz'?(JZM.on?'Sonando el jazz de Nidito, tocado en vivo por el juego.':snd?'El jazz parte cuando toquen la pantalla.':'El sonido está apagado. Préndanlo con el botón de música de arriba.'):musica.m==='spotify'?'Dale play en el reproductor. Si tu Spotify está abierto en este navegador, suenan las canciones completas.':'Sin música de fondo.';
+function pintaMusica(){if(!$('shMusica'))return;document.querySelectorAll('#musOpc [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===musica.m));$('musEstado').textContent=musica.m==='jazz'?(JZM.on?'Sonando el jazz de Nidito, tocado en vivo por el juego.':snd?'El jazz parte cuando toquen la pantalla.':'El sonido está apagado. Préndanlo con el botón de música de arriba.'):musica.m==='spotify'?'Toquen Escuchar completa en mi Spotify para oír las canciones enteras en su app.':'Sin música de fondo.';
   $('spZona').hidden=musica.m!=='spotify';$('spLista').innerHTML=SPL.map(([id,n])=>`<button data-sp="${id}" class="${musica.sp===id?'on':''}">${esc(n)}</button>`).join('');if(musica.m==='spotify')spMostrar()}
 $('bMusica').onclick=()=>{sfx.clic();$('shMenu').hidden=true;pintaMusica();$('shMusica').hidden=false};$('musCerrar').onclick=()=>{$('shMusica').hidden=true};
 $('musOpc').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;musica={...musica,m:b.dataset.m};guardaMusica();if(musica.m==='jazz')jazzOn();else jazzOff();if(musica.m!=='spotify')spPausa();pintaMusica()};
