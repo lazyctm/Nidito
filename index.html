@@ -488,7 +488,7 @@ input,.dm select,textarea{font:500 17px 'Shantell Sans',system-ui,sans-serif;bor
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798504444";</script><script src="firebase-config.js?v=1798504444"></script><script src="shim.js?v=1798504444"></script><script>
+<script>window.NIDITO_V="1798507170";</script><script src="firebase-config.js?v=1798507170"></script><script src="shim.js?v=1798507170"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2629,6 +2629,81 @@ let ultRayo=0,lloviaAntes=null;
 setInterval(()=>{const ll=lloviendo();if(lloviaAntes!==null&&ll!==lloviaAntes&&document.visibilityState!=='hidden'){if(ll)toast(fueraEsc()?'Se largó a llover. Sacaron el paraguas.':'Se largó a llover en Temuco. Ojo con las goteras.');else toast('Paró de llover. Salió el sol entre las nubes.')}lloviaAntes=ll;
   if(climaPlaza()==='tormenta'&&fueraEsc()&&Date.now()-ultRayo>8000){ultRayo=Date.now();setTimeout(()=>[55,49,41].forEach((f,i)=>tono(f,.5,i*.12,'sawtooth',.03)),700)}},2000);
 {const _am=accionMueble;accionMueble=function(s){const[k]=s.split(':');if(k==='mirar'&&lloviendo()){panelKey=null;const pj=peers.some(p=>p.a.l==='casa');if(libre('lluviaMirar',600000)){sumaAmor(pj?3:1);corazones(pj?3:1)}toast(pj?'Se quedaron mirando la lluvia juntos, con un tecito. Muy Temuco.':'Llueve afuera. Da para un tecito y una manta.');return}return _am(s)}}
+
+/* ---------- vecinos del barrio: doña Mireya, don Lucho y el Canela ---------- */
+const VMIR={x:5,y:4},VCASA={x:3,y:5};
+const vGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('nidito.vec.'+k));return v==null?d:v}catch(e){return d}},vSet=(k,v)=>{try{localStorage.setItem('nidito.vec.'+k,JSON.stringify(v))}catch(e){}};
+const hoyV=()=>fechaCL().slice(0,10);
+let vecGlobo={k:'',txt:'',t0:0};
+function vecDice(k,txt){vecGlobo={k,txt,t0:performance.now()}}
+const COPUCHAS=[
+ 'El de la esquina se compró una parrilla y todavía no la estrena. Yo creo que no sabe prenderla.',
+ 'Anoche alguien cantaba a todo pulmón en la ducha. No digo quién, pero era en su casa.',
+ 'El cartero se demora porque se queda conversando con todos. Igual que yo, pero yo no reparto nada.',
+ 'Dicen que en la feria hay paltas buenas, pero hay que llegar temprano. Yo llego a las seis y media.',
+ 'Al Canela lo vi otra vez con un calcetín en la boca. No es mío, eso se los aseguro.',
+ 'En el lago vieron un pato enorme. Mi sobrino dice que era un cisne. Mi sobrino ve mal.',
+ 'Va a llover más tarde, me duele la rodilla. Nunca falla.',
+ 'La vecina del 12 pintó la reja de verde. Muy valiente.',
+ 'Ustedes hacen tan linda pareja. Mi difunto Ramón y yo éramos igualitos, pero más bajitos.',
+ 'Me contaron que en el Paseo Raulí hay una cama con dosel. Para cuando se casen, digo yo.',
+ 'Hoy pasó un camión de mudanza y no alcancé a ver de quién era. Me tiene sin dormir.',
+ 'En la iglesia el domingo cantaron precioso. Vayan, que hay sopaipillas después.'];
+function copuchaDinamica(){const L=[];const pj=peers.some(p=>p.a.l===escena);
+  if(mascota)L.push('Su '+(PETNOM[mascota.tipo]||'mascota').toLowerCase()+' '+mascota.nombre+' es un amor. Ayer me miró por la ventana y casi le doy una galleta.');
+  if(nivel(amor.xp)>=4)L.push('Se nota que se quieren harto, se les ve de lejos. Nivel '+nivel(amor.xp)+', dirían los jóvenes.');
+  if(typeof boda!=='undefined'&&boda&&boda.t)L.push('Todavía me acuerdo del matrimonio. Lloré más que la novia.');
+  if(lloviendo())L.push('Con esta lluvia mejor ni salgo. Bueno, salgo un poquito, para ver quién pasa.');
+  if(!pj)L.push('¿Y su pareja? Salúdemela mucho. Dígale que la vecina pregunta.');
+  return L}
+function copucha(){const L=COPUCHAS.concat(copuchaDinamica()),vistas=vGet('copVistas',[]),ok=L.map((_,j)=>j).filter(j=>!vistas.includes(j)),i=ok.length?ok[Math.floor(Math.random()*ok.length)]:Math.floor(Math.random()*L.length);vSet('copVistas',vistas.concat(i).slice(-8));return L[i]}
+const CARTAS=[
+ {t:'Cuenta de la luz',d:'Este mes salió $12. Doña Mireya dice que es por la tele prendida.',m:-12},
+ {t:'Postal de la tía Gladys',d:'Manda saludos desde Pucón y $15 para un completo.',m:15},
+ {t:'Cupón del Paseo Raulí',d:'El mall les regala $20 para gastar en lo que quieran.',m:20},
+ {t:'Folleto de pizzas',d:'Prometen llegar en 30 minutos. Nunca nadie ha comprobado si es cierto.',m:0},
+ {t:'Carta equivocada',d:'Era para el vecino del frente. Don Lucho se disculpa y les deja $5.',m:5},
+ {t:'Invitación de la junta de vecinos',d:'Reunión el sábado. Habrá sopaipillas y pelea por los estacionamientos.',m:0,a:2},
+ {t:'Revista de jardinería',d:'Trae un truco para que las plantas florezcan. Lo leyeron y ganaron $8.',m:8},
+ {t:'Carta de amor sin remitente',d:'Dice "para la pareja más linda del barrio". Sospechan de doña Mireya.',m:0,a:3},
+ {t:'Multa del perro',d:'El Canela no es de ustedes, pero igual les llegó a ustedes. Pagaron $6 por buena onda.',m:-6}];
+const ROBOS=['una chala','el diario del día','un calcetín de Esteban','el cojín del sillón','la escoba de doña Mireya','un pan amasado','la manguera del jardín','un guante de Lisbet'];
+function cartaPend(){return Date.now()>=vGet('nextCarta',0)}
+function roboPend(){return Date.now()>=vGet('nextRobo',Date.now()+20*60000)&&vGet('robo',-1)>=0}
+if(vGet('robo',-1)<0&&Date.now()>=vGet('nextRobo',0)){vSet('robo',Math.floor(Math.random()*ROBOS.length));vSet('nextRobo',Date.now()+15*60000)}
+function luchoPos(t){if(cartaPend())return{x:2.1,y:5.7,dx:1,dy:0,mov:false};const per=9000,k=(t/per)%2,u=k<1?k:2-k;return{x:.4+u*14.2,y:5.55,dx:k<1?1:-1,dy:0,mov:true}}
+function canelaPos(t){if(roboPend())return{x:12.4,y:6.3,mov:false,flip:true};const per=13000,k=(t/per+.3)%2,u=k<1?k:2-k;return{x:9.6+u*5,y:7.25,mov:true,flip:k>=1}}
+const MIREYA={nm:'Mireya',col:'#7c58b0',pelo:'largo',hc:1,ropa:'vestido',acc:'nada',seed:4242};
+const LUCHO={nm:'Lucho',col:'#3c6cb4',pelo:'corto',hc:0,ropa:'polera',acc:'gorro',seed:5151};
+function dibVecinos(ctx,t,items,tags){const s=SPS();
+  items.push({d:VMIR.x+VMIR.y+1,f:()=>{caja(ctx,VMIR.x+.78,VMIR.y+.3,VMIR.x+.84,VMIR.y+.36,0,1.15,'#c8925a','#8c4a2c','#6b3a26');caja(ctx,VMIR.x+.7,VMIR.y+.24,VMIR.x+.92,VMIR.y+.42,0,.22,'#d8a830','#a88028','#7c5c18');
+    const look=Math.sin(t/1700)>0?1:-1,r=monito(ctx,{...MIREYA,x:VMIR.x,y:VMIR.y,dx:look,dy:1,mov:false},t);
+    if(r){const gb=vecGlobo.k==='mireya'&&performance.now()-vecGlobo.t0<4000;if(gb)globoTxt(ctx,r[0],r[1]-2*s,vecGlobo.txt,s);else if(Math.floor(t/5200)%3===0)globoTxt(ctx,r[0],r[1]-2*s,'¿Supieron...?',s)}}});
+  const L=luchoPos(t);items.push({d:L.x+L.y+1,f:()=>{const r=monito(ctx,{...LUCHO,...L,walk:t/150},t);const[bx,by]=P(L.x+.5+(L.dx>0?-.25:.25),L.y+.55);ctx.fillStyle='#6b3a26';ctx.fillRect(Math.round(bx-3*s),Math.round(by-9*s),6*s,5*s);ctx.fillStyle='#f6ead3';ctx.fillRect(Math.round(bx-2*s),Math.round(by-10*s),4*s,2*s);
+    if(r&&cartaPend())globoTxt(ctx,r[0],r[1]-2*s,vecGlobo.k==='lucho'&&performance.now()-vecGlobo.t0<4000?vecGlobo.txt:'¡Carta!',s)}});
+  const C=canelaPos(t);items.push({d:C.x+C.y+1,f:()=>{const[sx,sy]=P(C.x+.5,C.y+.5),k=Math.max(1,s*.8),bob=C.mov&&Math.floor(t/140)%2?k:0;ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(Math.round(sx-5*k),Math.round(sy-k),10*k,2*k);
+    drawPet(ctx,Math.round(sx-8*k),Math.round(sy-12.5*k-bob),k,'perro',3,C.mov?Math.floor(t/160)%2:0,Math.floor(t/200)%2,C.flip);
+    if(roboPend()){ctx.fillStyle='#b8233a';ctx.fillRect(Math.round(sx+(C.flip?-9:5)*k),Math.round(sy-8*k),4*k,2*k);globoTxt(ctx,sx,sy-15*k,'¡Je!',s)}}});}
+{const _zd=zDib;zDib=function(Z,k,ctx,t,items,tags,WH){_zd.apply(this,arguments);if(k==='barrio')dibVecinos(ctx,t,items,tags)}}
+{const _bl=bloqueos;bloqueos=function(){const B=_bl();if(escena==='barrio')B.add(VMIR.x+','+VMIR.y);return B}}
+function cercaDe(x,y,r){return Math.hypot(me.x-x,me.y-y)<(r||1.5)}
+function panelVecinos(){if(escena!=='barrio'||deco||trans)return null;const t=performance.now();
+  if(cercaDe(VMIR.x,VMIR.y)){const pan=vGet('panMir','')!==hoyV();return['vmir'+pan,`<b>Doña Mireya</b><span>La vecina que sabe todo lo que pasa en el barrio</span><div class="btns"><button class="pri" data-acc="i:vec:mireya:charlar">Copuchar</button>${pan?'<button data-acc="i:vec:mireya:pan">Llevarle un pancito</button>':''}</div>`]}
+  const L=luchoPos(t);if(cartaPend()&&cercaDe(L.x,L.y,1.7))return['vluc',`<b>Don Lucho, el cartero</b><span>Trae algo para ustedes, y está apurado</span><div class="btns"><button class="pri" data-acc="i:vec:lucho:carta">Recibir la carta</button></div>`];
+  const C=canelaPos(t);if(roboPend()&&cercaDe(C.x,C.y,1.7))return['vcan',`<b>El Canela</b><span>Tiene ${esc(ROBOS[vGet('robo',0)])} en el hocico y mueve la cola</span><div class="btns"><button class="pri" data-acc="i:vec:canela:pan">Cambiárselo por un pan</button><button data-acc="i:vec:canela:pillar">Tratar de pillarlo</button></div>`];
+  return null}
+{const _pi=panelIdeas;panelIdeas=function(){return panelVecinos()||_pi()}}
+function accionVecino(q){const[k,a]=q.split(':'),pj=peers.some(p=>p.a.l===escena);panelKey=null;
+  if(k==='mireya'&&a==='charlar'){const c=copucha();vecDice('mireya','Mmm, ¿supieron?');[523,494,523,587].forEach((f,i)=>tono(f,.07,i*.09,'triangle',.04));toast('Doña Mireya: '+c);return}
+  if(k==='mireya'&&a==='pan'){if(vGet('panMir','')===hoyV())return;vSet('panMir',hoyV());const r=Math.random();vecDice('mireya','¡Ay, qué amorosos!');sumaAmor(pj?3:1);corazones(2);
+    if(r<.5){monedas+=12;guardaMonedas();pintaMonedas();toast('Doña Mireya se emocionó y les pasó $12 "para la micro".')}else toast('Doña Mireya les regaló un frasco de mermelada de mora y un consejo que nadie pidió.');return}
+  if(k==='lucho'&&a==='carta'){if(!cartaPend())return;const c=CARTAS[Math.floor(Math.random()*CARTAS.length)];vSet('nextCarta',Date.now()+90*60000);vecDice('lucho','¡Que estén bien!');sfx.caja();
+    if(c.m){monedas=Math.max(0,monedas+c.m);guardaMonedas();pintaMonedas()}if(c.a){sumaAmor(c.a);corazones(2)}toast(c.t+'. '+c.d);return}
+  if(k==='canela'&&a==='pan'){if(!roboPend())return;const it=ROBOS[vGet('robo',0)];vSet('robo',-1);vSet('nextRobo',Date.now()+2*3600000+Math.random()*3600000);vecDice('canela','');[784,988,1175].forEach((f,i)=>tono(f,.08,i*.08,'square',.04));corazones(pj?3:1);sumaAmor(pj?2:1);
+    toast('El Canela soltó '+it+', se comió el pan y se fue moviendo la cola. Amigos de nuevo.');setTimeout(()=>{if(vGet('robo',-1)<0)vSet('robo',Math.floor(Math.random()*ROBOS.length))},1000);return}
+  if(k==='canela'&&a==='pillar'){const ok=Math.random()<.25;if(ok){accionVecino('canela:pan');return}[330,262].forEach((f,i)=>tono(f,.1,i*.12,'square',.04));toast(['El Canela se hizo el leso y salió corriendo. Era obvio.','Casi lo pillan, pero se metió debajo de un auto.','El Canela los miró, bostezó y se corrió dos metros.'][Math.floor(Math.random()*3)]);return}}
+{const _ai=accionIdea;accionIdea=function(a){if(a.startsWith('vec:')){accionVecino(a.slice(4));return}return _ai(a)}}
+{const _ie=irEscena;irEscena=function(e){_ie.apply(this,arguments);if(e==='barrio')setTimeout(()=>vecDice('mireya',peers.some(p=>p.a.l==='barrio')?'¡Hola, tortolitos!':(yo.pj==='l'?'¡Buenas, mijita!':'¡Buenas, mijo!')),900)}}
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
