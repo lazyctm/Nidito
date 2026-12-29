@@ -672,7 +672,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798546046";</script><script src="firebase-config.js?v=1798546046"></script><script src="shim.js?v=1798546046"></script><script>
+<script>window.NIDITO_V="1798556401";</script><script src="firebase-config.js?v=1798556401"></script><script src="shim.js?v=1798556401"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -1093,7 +1093,7 @@ function dibCasa(t){
     items.push({d:PERCH.x+PERCH.y+1,f:()=>mueble(ctx,'planta',PERCH.x,PERCH.y,0,t,0)});
     const caj={nm:'Pinturas',col:'#00a800',pelo:'largo',x:CAJERA.x,y:CAJERA.y,dx:-1,dy:1,mov:false,seed:900};
     items.push({d:CAJERA.x+CAJERA.y+1,f:()=>{const[sx,sy]=monito(ctx,caj,t);tags.push({sx,sy,nm:'Pinturas y pisos',k:'vende'})}});
-  }else if(plaza)dibPlaza(ctx,t,items,tags);else if(ZN)dibZona(ctx,t,items,tags,ZN,WH);else{dibFiesta(ctx,t,items,tags,g,WH);dibFestCasa(ctx,t,items,tags,g,WH);}if(escena==='casa')muebles.forEach(m=>{if(!m.p||m.t==='ventana'||!piso(g,m.x,m.y))return;const pis=CAT[m.t].pisable;items.push({d:m.x+m.y+(pis?.6:1),f:()=>{mueble(ctx,llaveM(m.t,m.v),m.x,m.y,m.r,t,0,m.t==='refri'?postits():null);if(m.t==='planta')dibFlores(ctx,m,t);if(m.t==='refri'&&nuevas().length)burbuja(ctx,m,t)}})});
+  }else if(plaza)dibPlaza(ctx,t,items,tags);else if(ZN)dibZona(ctx,t,items,tags,ZN,WH);else{dibFiesta(ctx,t,items,tags,g,WH);dibFestCasa(ctx,t,items,tags,g,WH);}if(escena==='casa')muebles.forEach(m=>{if(!m.p||m.t==='ventana'||!piso(g,m.x,m.y))return;const pis=CAT[m.t].pisable;items.push({d:m.x+m.y+(pis?.6:1),f:()=>{MTINT=m.c|0;mueble(ctx,llaveM(m.t,m.v),m.x,m.y,m.r,t,0,m.t==='refri'?postits():null);MTINT=0;if(m.t==='planta')dibFlores(ctx,m,t);if(m.t==='refri'&&nuevas().length)burbuja(ctx,m,t)}})});
   if(escena==='casa'&&mascota&&mas.ok)items.push({d:mas.x+mas.y+1,f:()=>{const[sx,sy]=dibMascota(ctx,t);tags.push({sx,sy,nm:mascota.nombre,k:'mascota'})}});
   const todos=[{...yo,x:me.x,y:me.y,mov:me.mov,walk:me.walk,dx:me.dx,dy:me.dy,seed:0,yo:true,ox:me.ox,jy:me.jy,bici:me.bici}].concat(peers.filter(p=>p.a.l===escena).map(p=>p.a));
   if(VIS&&!tienda)items.push({d:VIS.x+VIS.y+1.05,f:()=>dibJesus(ctx,t,tags)});
@@ -1212,7 +1212,7 @@ const DIB={
 function mueble(ctx,t,x,y,r,tm,zb,extra){const L=DIB[t]&&extra?DIB[t].concat(extra):DIB[t];if(!L)return;
   if(!String(t).startsWith('alfombra'))poly(ctx,[P(x+.2,y+.24),P(x+1.04,y+.24),P(x+1.04,y+1.08),P(x+.2,y+1.08)].map(p=>[p[0],p[1]-Math.round(zb*TW*.5)]),'rgba(28,10,36,.3)');
   for(const[a,b,c,d,z0,z1,col]of L){let u0=a,v0=b,u1=c,v1=d;if(r===1){u0=b;v0=a;u1=d;v1=c}else if(r===2){u0=1-c;v0=1-d;u1=1-a;v1=1-b}else if(r===3){u0=1-d;v0=1-c;u1=1-b;v1=1-a}
-    const k=col==='PANTALLA'?(Math.floor(tm/300)%3?['#3cbcfc','#3cbcfc','#3cbcfc']:['#0058f8','#0058f8','#0058f8']):C3[col];
+    const k=col==='PANTALLA'?(Math.floor(tm/300)%3?['#3cbcfc','#3cbcfc','#3cbcfc']:['#0058f8','#0058f8','#0058f8']):ckTinte(col);
     caja(ctx,x+u0,y+v0,x+u1,y+v1,z0+zb,z1+zb,k[0],k[1],k[2],!(col==='PANTALLA'||col.startsWith('nota')))}if(t==='cuna')dibBebe(ctx,x,y,zb+.2)}
 const okId=v=>typeof v==='string'&&/^[a-z0-9]{4,16}$/.test(v);
 function validaM(v){return v&&okId(v.id)&&CAT[v.t]&&Number.isInteger(v.x)&&Number.isInteger(v.y)&&v.x>=0&&v.y>=0&&v.x<N&&v.y<N&&[0,1,2,3].includes(v.r)&&(v.t!=='ventana'||v.r<2)&&typeof v.p==='boolean'}
@@ -1262,7 +1262,7 @@ function tickUI(){let key='',html='';
   if(!key&&escena==='casa'&&!deco&&!trans){const cx=Math.floor(me.x+.5),cy=Math.floor(me.y+.5),pl=muebles.find(m=>m.p&&m.t==='planta'&&Math.max(Math.abs(m.x-cx),Math.abs(m.y-cy))<=1),hoy=hoyStr();
     if(pl){key='pl'+tareas.riego;html=tareas.riego===hoy?`<b>Plantas</b><span>Ya las regaron hoy</span>`:`<b>Plantas</b><span>Riéguenlas una vez al día y ganan $10</span><div class="btns"><button class="pri" data-acc="regar" data-id="${pl.id}">Regar</button></div>`}}
   if(!key&&escena==='casa'&&!deco&&!trans){const r=panelMueble();if(r){key=r[0];html=r[1]}}
-  if(!key&&deco&&selM){const m=muebles.find(q=>q.id===selM);if(m){key='m'+m.id+m.r;html=`<b>${CAT[m.t].n}</b><div class="btns"><button data-acc="girar">Girar</button><button data-acc="guardar">A la bodega</button></div>`}}
+  if(!key&&deco&&selM){const m=muebles.find(q=>q.id===selM);if(m){key='m'+m.id+m.r+'c'+(m.c|0);html=`<b>${CAT[m.t].n}</b><div class="btns"><button data-acc="girar">Girar</button><button data-acc="color">Color: ${MTONOS[m.c|0][0]}</button><button data-acc="guardar">A la bodega</button></div>`}}
   const p=$('panel');p.classList.toggle('alto',deco);if(key===panelKey)return;panelKey=key;p.hidden=!key;p.innerHTML=html}
 $('panel').onclick=e=>{const b=e.target.closest('[data-acc]');if(!b)return;const a=b.dataset.acc;
   if(a==='comprar'){comprar(b.dataset.t,b.dataset.v);return}
@@ -1280,6 +1280,7 @@ $('panel').onclick=e=>{const b=e.target.closest('[data-acc]');if(!b)return;const
   if(a==='banar'){sfx.clic();abrirJuego('bano');return}
   if(a==='comer'||a==='jugar'||a==='acariciar'){accionPet(a);return}
   const m=muebles.find(q=>q.id===selM);if(!m)return;
+  if(a==='color'){m.c=((m.c|0)+1)%MTONOS.length;sfx.pinta();guardaMueble(m);panelKey=null;return}
   if(a==='girar'){if(m.t==='ventana'&&!(m.r?!piso(casa,m.x,m.y-1):!piso(casa,m.x-1,m.y))){sfx.mal();toast('Ahí hay una sola pared.');return}m.r=m.t==='ventana'?1-m.r:(m.r+1)%4;sfx.clic()}else{m.p=false;selM=null;sfx.clic();pintaBodega()}guardaMueble(m);panelKey=null};
 function decoTap(gx,gy){if(!piso(casa,gx,gy)){sfx.mal();return}
   const aqui=muebles.find(m=>m.p&&m.t!=='ventana'&&m.x===gx&&m.y===gy)||muebles.find(m=>m.p&&m.t==='ventana'&&m.x===gx&&m.y===gy);
@@ -2699,8 +2700,8 @@ $('tiCerrar').onclick=()=>{$('shTienda').hidden=true};
 {const _ai=accionIdea;accionIdea=function(a){if(a.startsWith('tienda:')){sfx.clic();panelKey=null;abrirTienda(a.slice(7));return}return _ai(a)}}
 function nombreBodega(k){const[t,v]=k.split('|');return varInfo(t,+v).n}
 
-function validaM(v){const NT=['velador','ropero','escritorio','piano','acuario','salamandra','reloj','puff'];return v&&okId(v.id)&&typeof v.t==='string'&&(CAT[v.t]||NT.includes(v.t))&&Number.isInteger(v.x)&&Number.isInteger(v.y)&&v.x>=0&&v.y>=0&&v.x<N&&v.y<N&&[0,1,2,3].includes(v.r)&&(v.t!=='ventana'||v.r<2)&&typeof v.p==='boolean'&&(v.v===undefined||(Number.isInteger(v.v)&&v.v>=0&&v.v<10))}
-function guardaMueble(m){try{localStorage.setItem('nidito.muebles',JSON.stringify(muebles))}catch(e){}const o={id:m.id,t:m.t,x:m.x,y:m.y,r:m.r,p:m.p};if(m.v)o.v=m.v;if(db)db.doc('muebles/'+m.id).set(o).catch(()=>toast('No pude guardar el mueble en línea.'))}
+function validaM(v){const NT=['velador','ropero','escritorio','piano','acuario','salamandra','reloj','puff'];return v&&okId(v.id)&&typeof v.t==='string'&&(CAT[v.t]||NT.includes(v.t))&&Number.isInteger(v.x)&&Number.isInteger(v.y)&&v.x>=0&&v.y>=0&&v.x<N&&v.y<N&&[0,1,2,3].includes(v.r)&&(v.t!=='ventana'||v.r<2)&&typeof v.p==='boolean'&&(v.v===undefined||(Number.isInteger(v.v)&&v.v>=0&&v.v<10))&&(v.c===undefined||(Number.isInteger(v.c)&&v.c>=0&&v.c<7))}
+function guardaMueble(m){try{localStorage.setItem('nidito.muebles',JSON.stringify(muebles))}catch(e){}const o={id:m.id,t:m.t,x:m.x,y:m.y,r:m.r,p:m.p};if(m.v)o.v=m.v;if(m.c)o.c=m.c;if(db)db.doc('muebles/'+m.id).set(o).catch(()=>toast('No pude guardar el mueble en línea.'))}
 const llaveB=m=>m.t+'|'+(m.v||0);
 function pintaBodega(){const b=$('bodega');if(b.hidden)return;const cnt={};muebles.forEach(m=>{if(!m.p){const k=llaveB(m);cnt[k]=(cnt[k]||0)+1}});const ks=Object.keys(cnt);
   if(selB&&!cnt[selB])selB=null;
@@ -3393,6 +3394,13 @@ let regMano=0;
 {const _ts=toast;toast=function(t){if(typeof t==='string'&&t.startsWith('Le dejaste '))regMano=performance.now();return _ts.apply(this,arguments)}}
 {const _mh2=monitoHi;monitoHi=function(ctx,a,t){const r=_mh2.apply(this,arguments);try{if(a.yo&&regMano&&performance.now()-regMano<9000){const s=SPS(),[sx]=r,[,sy]=P(a.x+.5,a.y+.5),x=Math.round(sx+((a.dx||0)<-.2?-7:4)*s/2*2),y=Math.round(sy-9*s),k=Math.max(1,Math.round(s*.9));
   ctx.fillStyle='#2a1a2e';ctx.fillRect(x-1,y-1,6*k+2,5*k+2);ctx.fillStyle='#c0444e';ctx.fillRect(x,y,6*k,5*k);ctx.fillStyle='#fcd474';ctx.fillRect(x+2.5*k,y,k,5*k);ctx.fillRect(x,y+2*k,6*k,k);ctx.fillRect(x+1.5*k,y-k,k,k);ctx.fillRect(x+3.5*k,y-k,k,k)}}catch(e){}return r}}
+
+/* color de los muebles (idea de Lisbet): cambia el tono de las telas y pinturas, no la madera ni el metal */
+var MTINT=0;const MTONOS=[['Original',0,0],['Copihue',352,.62],['Azul lago',208,.5],['Verde nalca',112,.38],['Mostaza',42,.7],['Rosado',330,.5],['Grafito',230,.1]];
+const MT_FIJO=/madera|rauli|coigue|laton|negro|blanco|gris|ampolleta|PANTALLA|nota|libro|crema|agua/;const MTC=new Map();
+function ckHsl(h){const n=parseInt(h.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let H=0,S=0;if(mx!==mn){const d=mx-mn;S=l>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60}return[H,S,l]}
+function ckHex2(H,S,L){const f=n=>{const k=(n+H/30)%12,a=S*Math.min(L,1-L);return Math.round(255*(L-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)}
+function ckTinte(col){const base=C3[col];if(!MTINT||!base||MT_FIJO.test(col))return base;const key=col+MTINT;let v=MTC.get(key);if(v)return v;const[,h,sa]=MTONOS[MTINT];v=base.map(c=>{const[,S,L]=ckHsl(c);return ckHex2(h,S<.12?S:Math.max(.12,sa*(.6+S*.4)),L)});MTC.set(key,v);return v}
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
