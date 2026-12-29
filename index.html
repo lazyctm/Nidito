@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798587740";</script><script src="firebase-config.js?v=1798587740"></script><script src="shim.js?v=1798587740"></script><script>
+<script>window.NIDITO_V="1798588367";</script><script src="firebase-config.js?v=1798588367"></script><script src="shim.js?v=1798588367"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3488,6 +3488,36 @@ const POSES={descansar:'cama',tina:'tina',leer:'leer',tele:'tele',mirar:'mirar'}
   if(P_.k==='leer'){const x=Math.round(hx-4*s),y=Math.round(hy+11*s),f=Math.floor(now/1600)%2;ctx.fillStyle='#2a1a2e';ctx.fillRect(x-1,y-1,8*s+2,5*s+2);ctx.fillStyle='#8c3a2a';ctx.fillRect(x,y,8*s,5*s);ctx.fillStyle='#f6ead3';ctx.fillRect(x+s,y,3*s,4*s);ctx.fillRect(x+4*s,y,3*s,4*s);if(f){ctx.fillStyle='#e0d4bc';ctx.fillRect(x+4*s,y,s,4*s)}}
   if(P_.k==='tele'){const on=Math.floor(now/180)%4;ctx.fillStyle=['rgba(90,150,255,.18)','rgba(255,220,120,.14)','rgba(90,150,255,.1)','rgba(255,120,160,.14)'][on];ctx.fillRect(Math.round(hx-7*s),Math.round(hy),14*s,Math.round(fy-hy))}
   if(P_.k==='cama'&&Math.floor(now/1400)%3===0){ctx.fillStyle='rgba(240,240,255,.85)';ctx.font=`${Math.round(4.5*s)}px VT323, monospace`;ctx.fillText('z',Math.round(hx+6*s),Math.round(fy-14*s-(now%1400)/1400*6*s))}}catch(e){}}}
+
+/* ---------- oficio de granja pixel: techos con tejas, vigas, chimeneas, ventanas que brillan y cosas que saltan al ganarlas ---------- */
+function pxLinea(c,a,b,col){const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])));c.fillStyle=col;for(let i=0;i<=n;i++)c.fillRect(Math.round(a[0]+(b[0]-a[0])*i/n),Math.round(a[1]+(b[1]-a[1])*i/n),1,1)}
+const Pz=(x,y,z)=>{const[a,b]=P(x,y);return[a,b-Math.round(z*TW*.5)]};
+{const _ed2=edif;edif=function(c,x0,y0,x1,y1,h,wall,roof){_ed2.apply(this,arguments);try{const W=ramp(wall),R=ramp(roof),zt=h+.22,t=performance.now();
+  /* vigas de madera en la fachada y esquinas */
+  for(let x=Math.ceil(x0+.5);x<x1-.4;x++)pxLinea(c,Pz(x,y1,.05),Pz(x,y1,h-.05),W[3]);for(let y=Math.ceil(y0+.5);y<y1-.4;y++)pxLinea(c,Pz(x1,y,.05),Pz(x1,y,h-.05),W[3]);
+  pxLinea(c,Pz(x0,y1,h*.5),Pz(x1,y1,h*.5),W[3]);pxLinea(c,Pz(x1,y0,h*.5),Pz(x1,y1,h*.5),W[3]);
+  /* zócalo de piedra */
+  for(let x=x0;x<x1;x+=.25)pxLinea(c,Pz(x,y1,.12),Pz(Math.min(x1,x+.2),y1,.12),W[3]);
+  /* hileras de tejas en el techo */
+  for(let v=y0;v<=y1+.04;v+=.24){pxLinea(c,Pz(x0-.08,v,zt),Pz(x1+.08,v,zt),R[3]);for(let u=x0-.08+((Math.round(v/.24))%2?.12:0);u<x1+.08;u+=.24)pxLinea(c,Pz(u,v,zt),Pz(u,Math.min(y1+.08,v+.24),zt),R[2])}
+  pxLinea(c,Pz(x0-.08,y1+.08,zt),Pz(x1+.08,y1+.08,zt),'#fff3');
+  /* chimenea con humo */
+  const cx=x1-.7,cy=y0+.35;caja(c,cx,cy,cx+.3,cy+.3,zt,zt+.55,'#b8685a','#8c4a3c','#6b382c');caja(c,cx-.03,cy-.03,cx+.33,cy+.33,zt+.55,zt+.62,'#6b5a5a','#4c3c3c','#3a2c2c');
+  const[sx,sy]=Pz(cx+.15,cy+.15,zt+.62);for(let i=0;i<4;i++){const k=((t/2200)+i/4)%1,r=Math.max(1,Math.round(TW*(.05+k*.09)));c.fillStyle=`rgba(236,232,240,${(.55*(1-k)).toFixed(2)})`;c.fillRect(Math.round(sx-r+Math.sin(k*5+i)*TW*.08),Math.round(sy-k*TW*.9-r),r*2,r*2)}}catch(e){}}}
+/* ventanas con marco, cruz y luz cálida de noche */
+{const vent=(orig,dir)=>function(c,x,y,z){const dk=oscuro();if(!dk)orig.apply(this,arguments);else{if(dir==='f')caja(c,x,y-.02,x+.42,y+.02,z,z+.38,'#fcd47c','#f0b04c','#c8843c');else caja(c,x-.02,y,x+.02,y+.42,z,z+.38,'#fcd47c','#f0b04c','#c8843c')}
+  try{const K='#4a2e24';if(dir==='f'){pxLinea(c,Pz(x,y+.02,z),Pz(x+.42,y+.02,z),K);pxLinea(c,Pz(x,y+.02,z+.38),Pz(x+.42,y+.02,z+.38),K);pxLinea(c,Pz(x+.21,y+.02,z),Pz(x+.21,y+.02,z+.38),K);pxLinea(c,Pz(x,y+.02,z+.19),Pz(x+.42,y+.02,z+.19),K);if(!dk)pxLinea(c,Pz(x+.05,y+.02,z+.33),Pz(x+.15,y+.02,z+.25),'#fff8')}
+   else{pxLinea(c,Pz(x+.02,y,z),Pz(x+.02,y+.42,z),K);pxLinea(c,Pz(x+.02,y,z+.38),Pz(x+.02,y+.42,z+.38),K);pxLinea(c,Pz(x+.02,y+.21,z),Pz(x+.02,y+.21,z+.38),K);pxLinea(c,Pz(x+.02,y,z+.19),Pz(x+.02,y+.42,z+.19),K)}}catch(e){}}; ventF=vent(ventF,'f');ventD=vent(ventD,'d')}
+/* monedas que saltan sobre el monito al ganarlas, con brillo */
+let COINFX=[],monPrev=null;
+{const _pm=pintaMonedas;pintaMonedas=function(){if(monPrev!==null&&monedas>monPrev&&casa)COINFX.push({v:monedas-monPrev,t0:performance.now(),x:me.x,y:me.y});monPrev=monedas;COINFX=COINFX.slice(-4);return _pm.apply(this,arguments)}}
+{const _t5=tinte;tinte=function(ctx,W,H,t){_t5.apply(this,arguments);try{const s=SPS(),now=performance.now();COINFX=COINFX.filter(f=>now-f.t0<1500);
+  COINFX.forEach((f,i)=>{const k=(now-f.t0)/1500,[hx,hy]=cabeza({...me,x:f.x,y:f.y}),up=Math.sin(Math.min(1,k*2.2)*Math.PI*.5)*14*s,bx=Math.round(hx+i*3*s),by=Math.round(hy-4*s-up),al=k<.7?1:1-(k-.7)/.3,r=Math.round(3*s);
+    ctx.globalAlpha=al;ctx.fillStyle='#2a1a2e';ctx.fillRect(bx-r-1,by-r,2*r+2,2*r);ctx.fillRect(bx-r,by-r-1,2*r,2*r+2);ctx.fillStyle='#f8c830';ctx.fillRect(bx-r,by-r,2*r,2*r);ctx.fillStyle='#c8902c';ctx.fillRect(bx-r,by+r-s,2*r,s);ctx.fillStyle='#fff4b0';ctx.fillRect(bx-r+s,by-r+s,s,s);
+    if(Math.floor(now/120)%2){ctx.fillStyle='#fff';ctx.fillRect(bx+r+s,by-r-s,s,s)}ctx.font=`${Math.round(8*s)}px VT323, monospace`;ctx.fillStyle='#2a1a2e';ctx.fillText('+$'+f.v,bx+r+2*s+1,by+3*s+1);ctx.fillStyle='#fce098';ctx.fillText('+$'+f.v,bx+r+2*s,by+3*s);ctx.globalAlpha=1});
+  /* polvito al caminar también dentro de la casa, y hojas que caen afuera */
+  if(me.mov&&escena==='casa'&&now-(me.polvoC||0)>520){me.polvoC=now;parts.push({x:me.x,y:me.y+.15,k:'p',t0:t})}
+  const out=escena==='plaza'||!!(ZONAS[escena]&&ZONAS[escena].out);if(out&&estacion()!=='invierno'){const col=estacion()==='otono'?['#d8782c','#f8b84c']:['#5cbc4c','#8cd86c'];for(let i=0;i<7;i++){const k=((t/9000)+hsh(i+3))%1,x=Math.round((hsh(i)*W+Math.sin(k*9+i)*20+k*40)%W),y=Math.round(k*H*.9);ctx.fillStyle=col[i%2];ctx.fillRect(x,y,2,1);ctx.fillRect(x+(Math.floor(t/300+i)%2),y+1,1,1)}}}catch(e){}}}
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
