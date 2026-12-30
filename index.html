@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798599636";</script><script src="firebase-config.js?v=1798599636"></script><script src="shim.js?v=1798599636"></script><script>
+<script>window.NIDITO_V="1798632182";</script><script src="firebase-config.js?v=1798632182"></script><script src="shim.js?v=1798632182"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3636,6 +3636,27 @@ function jzDib(ctx,v,k,t,sx,sy,s,back,flip,hop){const A=JZS.im;if(!A.complete||!
   return petDibu(ctx,A,r,sx,sy+.2*s-hop,s/2,flip)}
 {const _gs=gesto;gesto=function(t){const r=_gs.apply(this,arguments);try{const Z=JZ;if(Z.g&&Z.g.t0===t&&Math.random()<.12&&!Z.sent&&!Z.mov)Z.g.k='milagro'}catch(e){}return r}}
 
+/* ---------- tpesca mensual de pesca: el que pesca más en el mes gana un trofeo ---------- */
+var tpesca={mes:'',r:{},tro:{},ult:''};
+const MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const mesHoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')},nomMes=m=>MESN[(+String(m).slice(5,7)||1)-1];
+const okPj=k=>k==='e'||k==='l';
+const validaTor=v=>v&&typeof v.mes==='string'&&v.mes.length<=7&&typeof v.ult==='string'&&v.ult.length<=40&&v.r&&typeof v.r==='object'&&v.tro&&typeof v.tro==='object'
+  &&Object.keys(v.r).every(k=>okPj(k)&&v.r[k]&&Number.isInteger(v.r[k].n)&&v.r[k].n>=0&&v.r[k].n<=5&&typeof v.r[k].nm==='string'&&v.r[k].nm.length<=12)&&Object.keys(v.tro).every(k=>okPj(k)&&Number.isInteger(v.tro[k])&&v.tro[k]>=0&&v.tro[k]<999);
+try{const v=JSON.parse(localStorage.getItem('nidito.tpesca')||'null');if(validaTor(v))tpesca=v}catch(e){}
+function guardaTor(){try{localStorage.setItem('nidito.tpesca',JSON.stringify(tpesca))}catch(e){}if(db)db.doc('datos/tpesca').set(tpesca).catch(()=>{})}
+function cierraMes(){const hoy=mesHoy();if(tpesca.mes===hoy)return false;const R=tpesca.r||{},top=Math.max(0,...Object.values(R).map(x=>x.n)),gan=top?Object.keys(R).filter(k=>R[k].n===top):[];
+  const tro={...tpesca.tro};gan.forEach(k=>tro[k]=(tro[k]||0)+1);tpesca={mes:hoy,r:{},tro,ult:gan.length&&tpesca.mes?(gan.map(k=>R[k].nm).join(' y ')+'|'+tpesca.mes).slice(0,40):tpesca.ult||''};return true}
+function avisaTorneo(){const u=tpesca.ult;if(!u||localStorage.getItem('nidito.torneoVisto')===u)return;try{localStorage.setItem('nidito.torneoVisto',u)}catch(e){}const[n,m]=u.split('|');toast('🏆 '+n+' ganó el tpesca de pesca de '+nomMes(m)+'.')}
+function textoTorneo(){const R=Object.values(tpesca.r),tr=Object.keys(tpesca.tro).filter(k=>tpesca.tro[k]).map(k=>(k==='e'?'Esteban':'Lisbet')+' '+tpesca.tro[k]).join(', ');
+  return' Torneo de '+nomMes(tpesca.mes)+': '+(R.length?R.map(x=>x.nm+' '+x.n).join(', '):'nadie ha pescado aún')+'.'+(tr?' Trofeos: '+tr+'.':'')}
+function recibeTorneo(v){if(!validaTor(v))return;const r={...tpesca.r};if(v.mes===tpesca.mes)Object.keys(v.r).forEach(k=>{if(!r[k]||v.r[k].n>r[k].n)r[k]=v.r[k]});
+  const tro={...tpesca.tro};Object.keys(v.tro).forEach(k=>tro[k]=Math.max(tro[k]||0,v.tro[k]));tpesca=v.mes>tpesca.mes?{...v,tro}:{...tpesca,r:v.mes===tpesca.mes?r:tpesca.r,tro,ult:v.ult||tpesca.ult};
+  try{localStorage.setItem('nidito.tpesca',JSON.stringify(tpesca))}catch(e){}if(cierraMes())guardaTor();avisaTorneo()}
+if(cierraMes())guardaTor();setTimeout(avisaTorneo,4000);
+{const _tp=terminarPesca;terminarPesca=function(){const ok=J?J.ok:0,r=_tp.apply(this,arguments);try{cierraMes();const k=yo.pj==='l'?'l':'e',prev=tpesca.r[k]?tpesca.r[k].n:0,rec=ok>prev;
+  if(rec){tpesca={...tpesca,r:{...tpesca.r,[k]:{n:ok,nm:String(yo.nm||'').slice(0,12)}}};guardaTor()}$('jHint').textContent+=(rec?' ¡Nuevo récord tuyo del mes!':'')+textoTorneo()}catch(e){}return r}}
+
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
@@ -3677,6 +3698,7 @@ function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&
     ['e','l'].forEach(q=>db.doc('datos/arin_'+q).onSnapshot(s=>{if(s.exists&&q!==yo.pj&&ARN.rol==='host'){const v=s.data()||{};ARN.rin.L=!!v.L;ARN.rin.R=!!v.R;ARN.rin.J=!!v.J;ARN.rin.F=!!v.F}},()=>{}));
     db.doc('datos/arest').onSnapshot(s=>{if(s.exists&&ARN.rol==='guest'){const v=s.data();if(v&&Array.isArray(v.e)&&Number.isInteger(v.niv)&&ARNIV[v.niv])arAplica(v)}},()=>{});
     [1,2].forEach(i=>db.doc(PSLOT[i].doc).onSnapshot(s=>{if(s.exists)recibeMascota(i,s.data())},()=>{}));
+    db.doc('datos/torneo').onSnapshot(s=>{if(s.exists)recibeTorneo(s.data())},()=>{});
     db.doc('datos/boda').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBoda(v)){boda=v;try{localStorage.setItem('nidito.boda',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/bebe').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBebe(v)){bebe=v;try{localStorage.setItem('nidito.bebe',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/arcade').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Number.isFinite(v.e)&&Number.isFinite(v.l)){arRec={e:Math.max(arRec.e,v.e),l:Math.max(arRec.l,v.l)};try{localStorage.setItem('nidito.arcade',JSON.stringify(arRec))}catch(e){}}}},()=>{});
