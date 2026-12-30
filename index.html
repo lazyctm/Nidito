@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798593648";</script><script src="firebase-config.js?v=1798593648"></script><script src="shim.js?v=1798593648"></script><script>
+<script>window.NIDITO_V="1798593805";</script><script src="firebase-config.js?v=1798593805"></script><script src="shim.js?v=1798593805"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2080,7 +2080,7 @@ function muebleCerca(){const cx=Math.floor(me.x+.5),cy=Math.floor(me.y+.5);let b
 function panelMueble(){const m=muebleCerca();if(!m)return null;const L=m.t==='cama'&&boda&&!bebe?[...ACCM.cama,['bebe','Tener un bebé']]:ACCM[m.t],txt=m.t==='lampara'?(apagadas.has(m.id)?'Está apagada':'Está prendida'):m.t==='cuna'&&bebe?esc(bebe.nm)+(edadBebe()>=7?' ya se para solit'+bebe.sx:', '+(edadBebe()===1?'1 día':edadBebe()+' días')):DESCM[m.t];
   return['mu'+m.id+(m.t==='lampara'?apagadas.has(m.id):'')+(boda?1:0)+(bebe?bebe.c:''),`<b>${CAT[m.t].n}</b><span>${txt}</span><div class="btns">${L.map(([k,n],i)=>`<button class="${i?'':'pri'}" data-acc="m:${k}:${m.id}">${n}</button>`).join('')}</div>`]}
 function accionMueble(s){const[k,id]=s.split(':'),m=muebles.find(q=>q.id===id);if(!m)return;if(['bebe','mecer','mamadera','jugarb'].includes(k)){accionBebe(k,m);return}panelKey=null;const pj=peers.some(p=>p.a.l==='casa'&&Math.hypot(p.a.x-me.x,p.a.y-me.y)<3),t0=performance.now(),ps=(kk,n)=>{for(let i=0;i<n;i++)parts.push({x:m.x,y:m.y,k:kk,o:(Math.random()-.5),t0:t0+i*120})};
-  if(k==='descansar'){ps('b',6);const noche=faseDia()==='noche';if(noche&&pj&&!hechoHoy('dormir')){marcaZona('dormir');corazones(5);sumaAmor(5);toast('Buenas noches. Se quedaron conversando hasta dormirse.')}else toast(noche?'Zzz… a descansar.':'Una siestita rica.');[392,330,262].forEach((f,i)=>tono(f,.3,i*.3,'triangle',.04));return}
+  if(k==='descansar'){const noche=faseDia()==='noche';if(noche&&pj&&!hechoHoy('dormir')){marcaZona('dormir');corazones(5);sumaAmor(5);toast('Buenas noches. Se quedaron conversando hasta dormirse.')}else toast(noche?'Zzz… a descansar.':'Una siestita rica.');[392,330,262].forEach((f,i)=>tono(f,.3,i*.3,'triangle',.04));return}
   if(k==='conversar'){if(!libre('charla',180000)){toast('Recién conversaron. Den una vuelta y vuelvan.');return}corazones(pj?4:1);sumaAmor(pj?3:1);toast(CHARLAS[Math.floor(Math.random()*CHARLAS.length)]);sfx.hola();return}
   if(k==='comer'){const q=despensa.fr>0?'fr':despensa.pa>0?'pa':'';if(!q){sfx.mal();toast('No hay nada en la despensa. Compren en la feria del barrio.');return}despensa={...despensa,[q]:despensa[q]-1};guardaDespensa();corazones(4);sumaAmor(pj?4:2);sfx.feliz();toast(q==='fr'?'Comieron fruta fresca juntos.':'Pan amasado con mantequilla. Delicioso.');return}
   if(k==='luz'){if(apagadas.has(id))apagadas.delete(id);else apagadas.add(id);guardaLuces();sfx.clic();return}
@@ -3629,8 +3629,10 @@ function pjElige(a,t){const P=PJS[a.pj];if(!P)return null;const src=a.yo?me:a,fr
 
 /* dormir: se dibuja justo después de la cama, alineado con ella */
 var SUENO=null;
-function dibSueno(ctx,m){const f=SUENO&&SUENO.f;if(!f||!f.im.complete)return;const r=(m.r||0)%2,HD=[[.5,.13],[.13,.5]][r],BA=[[-1,.5],[1,.5]][r],z=TW*.5*.5,[hx0,hy0]=P(m.x+HD[0],m.y+HD[1]),k=(TW*.42)/f.w;
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(hx0),Math.round(hy0-z-f.h*k*.6));ctx.transform(BA[0]*k,BA[1]*k,0,k,0,0);ctx.drawImage(f.im,0,0);ctx.restore()}
+function dibSueno(ctx,m){const f=SUENO&&SUENO.f;if(!f||!f.im.complete)return;const r=(m.r||0)%2,key=f.im;
+  let c=PJFC.get('cab'+r+(f.im.src||f.w));if(!c){const cw=Math.round(f.w*.42);c=document.createElement('canvas');c.width=f.h;c.height=cw;const x=c.getContext('2d');if(r){x.translate(f.h,0);x.scale(-1,1)}x.translate(f.h,0);x.rotate(Math.PI/2);x.drawImage(f.im,0,0,cw,f.h,0,0,cw,f.h);PJFC.set('cab'+r+(f.im.src||f.w),c)}
+  const HD=[[.6,.06],[.06,.6]][r],[hx0,hy0]=P(m.x+HD[0],m.y+HD[1]),s=SPS(),h=s/2*(15/c.width),W=Math.round(c.width*h),H=Math.round(c.height*h),z=TW*.5*.5;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(hx0-W/2),Math.round(hy0-z-H*.78),W,H);ctx.restore()}
 {const _ms=mueble;mueble=function(ctx,t,x,y,r){const res=_ms.apply(this,arguments);try{if(escena==='casa'&&EN_CASA&&me.pose&&me.pose.k==='cama'&&String(t).split('.')[0]==='cama'&&me.pose.x===x&&me.pose.y===y)dibSueno(ctx,{x,y,r})}catch(e){}return res}}
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
