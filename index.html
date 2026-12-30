@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798632182";</script><script src="firebase-config.js?v=1798632182"></script><script src="shim.js?v=1798632182"></script><script>
+<script>window.NIDITO_V="1798642989";</script><script src="firebase-config.js?v=1798642989"></script><script src="shim.js?v=1798642989"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -2876,7 +2876,7 @@ function panelHuerto(){if(escena!=='barrio'||deco||trans)return null;const i=HPL
 function accionHuerto(q){const[i,a,c]=q.split(':'),k=+i,pl=huerto.p[k],pj=pjEnEsc();panelKey=null;
   if(a==='sembrar'&&!pl&&CULT[c]){if(!paga(3))return;huerto.p[k]={c,s:0,tr:Date.now(),reg:true,f:pj};guardaHuerto();sfx.paso();toast('Sembraron '+CULT[c].n.toLowerCase()+'. Ya quedaron regadas.');return}
   if(a==='regar'&&pl&&!pl.reg&&pl.s<3){pl.reg=true;pl.tr=Date.now();pl.f=pj;guardaHuerto();[880,1047].forEach((f,i)=>tono(f,.06,i*.08,'triangle',.04));toast(pj?'Regaron juntos. Van a crecer el doble de rápido.':'Regadas. Vuelvan en un rato.');return}
-  if(a==='cosechar'&&pl&&pl.s===3){const cu=CULT[pl.c];huerto.p[k]=null;guardaHuerto();monedas+=cu.m;guardaMonedas();pintaMonedas();despensa={...despensa,[cu.d]:Math.min(99,(despensa[cu.d]||0)+1)};guardaDespensa();sumaAmor(pj?3:1);corazones(2);sfx.caja();misionSuma('huerto');toast('Cosecharon '+cu.n.toLowerCase()+' del huerto. Ganaron $'+cu.m+' y algo para la despensa.');return}}
+  if(a==='cosechar'&&pl&&pl.s===3){const cu=CULT[pl.c];huerto.p[k]=null;guardaHuerto();monedas+=cu.m;guardaMonedas();pintaMonedas();despensa={...despensa,[cu.d]:Math.min(99,(despensa[cu.d]||0)+1)};guardaDespensa();if(typeof huCosecha==='function')huCosecha(pl.c);sumaAmor(pj?3:1);corazones(2);sfx.caja();misionSuma('huerto');toast('Cosecharon '+cu.n.toLowerCase()+' del huerto. Ganaron $'+cu.m+' y algo para la despensa.');return}}
 /* 5. misiones semanales */
 const MPOOL=[['cocina','Cocinen en casa',3],['paseo','Paseen a la mascota',2],['riego','Rieguen las plantas',3],['j2','Jueguen de a dos',3],['carta','Reciban cartas de don Lucho',2],['compra','Compren algo en el mall',2],['huerto','Cosechen el huerto',2],['copucha','Copucheen con doña Mireya',3],['pesca','Vayan a pescar al lago',2],['foto','Saquen fotos con la cámara',2],['carrera','Corran en bici en la plaza',2],['canela','Recuperen lo que robe el Canela',1]];
 let mis=lsG('misiones',{w:0,c:{},done:[],racha:0,ult:0});
@@ -3657,6 +3657,22 @@ if(cierraMes())guardaTor();setTimeout(avisaTorneo,4000);
 {const _tp=terminarPesca;terminarPesca=function(){const ok=J?J.ok:0,r=_tp.apply(this,arguments);try{cierraMes();const k=yo.pj==='l'?'l':'e',prev=tpesca.r[k]?tpesca.r[k].n:0,rec=ok>prev;
   if(rec){tpesca={...tpesca,r:{...tpesca.r,[k]:{n:ok,nm:String(yo.nm||'').slice(0,12)}}};guardaTor()}$('jHint').textContent+=(rec?' ¡Nuevo récord tuyo del mes!':'')+textoTorneo()}catch(e){}return r}}
 
+/* ---------- recetas del huerto: cada cultivo cosechado da un plato distinto ---------- */
+const HUREC={papa:{n:'Papas doradas caseras',e:'🥔',m:12},lechuga:{n:'Ensalada de lechuga con limón',e:'🥬',m:10},tomate:{n:'Tomates rellenos',e:'🍅',m:14},frutilla:{n:'Frutillas con crema',e:'🍓',m:16}};
+const HUMIX={n:'Ensalada a la chilena del huerto',e:'🥗',m:30,usa:['lechuga','tomate']};
+const validaCos=v=>v&&typeof v==='object'&&Object.keys(v).every(k=>HUREC[k]&&Number.isInteger(v[k])&&v[k]>=0&&v[k]<=99);
+let cosechas=lsG('cosechas',{});if(!validaCos(cosechas))cosechas={};
+function guardaCos(){lsS('cosechas',cosechas);if(db)db.doc('datos/cosechas').set(cosechas).catch(()=>{})}
+function huCosecha(c){if(!HUREC[c])return;cosechas={...cosechas,[c]:Math.min(99,(cosechas[c]|0)+1)};guardaCos()}
+function huTarjeta(id,R,ok,falta){return`<div class="ck-rec" role="button" tabindex="0" data-hu="${id}" style="${ok?'':'opacity:.5'}"><div class="ck-recimg" style="font-size:34px;display:grid;place-items:center">${R.e}</div><div><b>${esc(R.n)}</b><span>${ok?'Del huerto · +$'+R.m:esc(falta)}</span></div></div>`}
+{const _cl=ckLista;ckLista=function(){const r=_cl.apply(this,arguments);try{const L=$('ckRecetas');let h='<p style="grid-column:1/-1;margin:10px 0 2px;font-weight:700">Con lo que cosecharon</p>';
+  h+=huTarjeta('mix',HUMIX,HUMIX.usa.every(c=>cosechas[c]>0),'Necesitan lechugas y tomates del huerto');
+  for(const c in HUREC){const n=cosechas[c]|0;h+=huTarjeta(c,{...HUREC[c],n:HUREC[c].n+(n?' ('+n+')':'')},n>0,'Cosechen '+CULT[c].n.toLowerCase()+' en el huerto')}L.insertAdjacentHTML('beforeend',h)}catch(e){}return r}}
+function huCocina(id){const R=id==='mix'?HUMIX:HUREC[id],usa=id==='mix'?HUMIX.usa:[id];if(!R)return;if(!usa.every(c=>cosechas[c]>0)){sfx.mal();toast('Primero cosechen en el huerto del barrio.');return}
+  const n={...cosechas};usa.forEach(c=>n[c]--);cosechas=n;guardaCos();monedas+=R.m;guardaMonedas();pintaMonedas();ultCocina=Date.now();sumaAmor(2);corazones(2);if(mascota)cuidarPet('h',stat('h')+10);
+  try{misionSuma('cocina')}catch(e){}sfx.caja();toast(R.e+' Cocinaron '+R.n.toLowerCase()+' con lo de su huerto. Ganaron $'+R.m+'.');ckLista()}
+$('ckRecetas').addEventListener('click',e=>{const b=e.target.closest('[data-hu]');if(b){e.stopPropagation();huCocina(b.dataset.hu)}},true);
+
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
@@ -3699,6 +3715,7 @@ function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&
     db.doc('datos/arest').onSnapshot(s=>{if(s.exists&&ARN.rol==='guest'){const v=s.data();if(v&&Array.isArray(v.e)&&Number.isInteger(v.niv)&&ARNIV[v.niv])arAplica(v)}},()=>{});
     [1,2].forEach(i=>db.doc(PSLOT[i].doc).onSnapshot(s=>{if(s.exists)recibeMascota(i,s.data())},()=>{}));
     db.doc('datos/torneo').onSnapshot(s=>{if(s.exists)recibeTorneo(s.data())},()=>{});
+    db.doc('datos/cosechas').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaCos(v)){cosechas={...v};lsS('cosechas',cosechas)}}},()=>{});
     db.doc('datos/boda').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBoda(v)){boda=v;try{localStorage.setItem('nidito.boda',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/bebe').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBebe(v)){bebe=v;try{localStorage.setItem('nidito.bebe',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/arcade').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Number.isFinite(v.e)&&Number.isFinite(v.l)){arRec={e:Math.max(arRec.e,v.e),l:Math.max(arRec.l,v.l)};try{localStorage.setItem('nidito.arcade',JSON.stringify(arRec))}catch(e){}}}},()=>{});
