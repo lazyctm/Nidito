@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798593805";</script><script src="firebase-config.js?v=1798593805"></script><script src="shim.js?v=1798593805"></script><script>
+<script>window.NIDITO_V="1798593997";</script><script src="firebase-config.js?v=1798593997"></script><script src="shim.js?v=1798593997"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3631,8 +3631,13 @@ function pjElige(a,t){const P=PJS[a.pj];if(!P)return null;const src=a.yo?me:a,fr
 var SUENO=null;
 function dibSueno(ctx,m){const f=SUENO&&SUENO.f;if(!f||!f.im.complete)return;const r=(m.r||0)%2,key=f.im;
   let c=PJFC.get('cab'+r+(f.im.src||f.w));if(!c){const cw=Math.round(f.w*.42);c=document.createElement('canvas');c.width=f.h;c.height=cw;const x=c.getContext('2d');if(r){x.translate(f.h,0);x.scale(-1,1)}x.translate(f.h,0);x.rotate(Math.PI/2);x.drawImage(f.im,0,0,cw,f.h,0,0,cw,f.h);PJFC.set('cab'+r+(f.im.src||f.w),c)}
-  const HD=[[.6,.06],[.06,.6]][r],[hx0,hy0]=P(m.x+HD[0],m.y+HD[1]),s=SPS(),h=s/2*(15/c.width),W=Math.round(c.width*h),H=Math.round(c.height*h),z=TW*.5*.5;
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(hx0-W/2),Math.round(hy0-z-H*.78),W,H);ctx.restore()}
+  const HD=[[.6,.06],[.06,.6]][r],[hx0,hy0]=P(m.x+HD[0],m.y+HD[1]),s=SPS(),h=s/2*(14/c.width),W=Math.round(c.width*h),H=Math.round(c.height*h),z=TW*.5*.46;
+  const X0=Math.round(hx0-W/2),Y0=Math.round(hy0-z-H*.72);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,X0,Y0,W,H);
+  /* borde del plumón y la sábana doblada tapando el mentón: queda metido en la cama */
+  const q=Math.max(1,Math.round(s/2)),sl=r?-.5:.5,by=Y0+Math.round(H*.74+.5*(W/2+2*q)),kc=llaveM('cama',(muebles.find(o=>o.p&&o.t==='cama'&&o.x===m.x&&o.y===m.y)||{}).v),base={'cama':'#3d6fa6','cama.1':'#a8343c','cama.3':'#a8343c'}[kc]||'#3d6fa6';
+  let col=base;try{if(MTINT){const[,h0,sa]=MTONOS[MTINT],[,S,L]=ckHsl(base);col=ckHex2(h0,Math.max(.12,sa*(.6+S*.4)),L)}}catch(e){}
+  for(let x=-Math.round(W/2)-2*q;x<=Math.round(W/2)+2*q;x+=q){const y=Math.round(by+sl*x);ctx.fillStyle='#f4efe6';ctx.fillRect(hx0+x,y-q,q,q);ctx.fillStyle='#d8d0c4';ctx.fillRect(hx0+x,y,q,q);ctx.fillStyle=col;ctx.fillRect(hx0+x,y+q,q,Math.max(2*q,Y0+H-y+q));ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(hx0+x,y+q,q,q)}
+  ctx.restore()}
 {const _ms=mueble;mueble=function(ctx,t,x,y,r){const res=_ms.apply(this,arguments);try{if(escena==='casa'&&EN_CASA&&me.pose&&me.pose.k==='cama'&&String(t).split('.')[0]==='cama'&&me.pose.x===x&&me.pose.y===y)dibSueno(ctx,{x,y,r})}catch(e){}return res}}
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
