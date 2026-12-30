@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798593997";</script><script src="firebase-config.js?v=1798593997"></script><script src="shim.js?v=1798593997"></script><script>
+<script>window.NIDITO_V="1798594151";</script><script src="firebase-config.js?v=1798594151"></script><script src="shim.js?v=1798594151"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3623,13 +3623,13 @@ function pjElige(a,t){const P=PJS[a.pj];if(!P)return null;const src=a.yo?me:a,fr
   return{f:front?cyc(P.quietoF,520):cyc(P.quietoB,560)}}
 {const _mh=monitoHi;monitoHi=function(ctx,a,t){try{const PP=PJS[a.pj];if(PP&&pjListo(PP.caminaF)&&pjListo(PP.quietoF)){const sel=pjElige(a,t);if(sel&&sel.f&&sel.f.im.complete){
   const f=sel.f,flip=(a.dx||0)<-.2,[sx,sy]=P(a.x+.5,a.y+.5),s=SPS(),h=s/2,im=flip?pjFlip(f):f.im;
-  if(sel.tipo==='duerme'){if(a.yo){SUENO={f,t};return[sx,sy]}return _mh.apply(this,arguments)}
+  if(sel.tipo==='duerme'){if(a.yo)SUENO={f,t};return[sx,sy]}
   disco(ctx,sx+(a.ox||0)*.5,sy,5.5*s*(1-(a.jy||0)/(40*s)),1.8*s,'rgba(0,0,0,'+(a.jy?.22:.32)+')');if(a.bici&&typeof dibBici==='function')dibBici(ctx,sx,sy,s,a,t);
   const cx=flip?f.w-f.cx:f.cx,X=Math.round(sx-cx*h+(a.ox||0)),Y=Math.round(sy-f.h*h-(a.jy||0)-(a.bici?3*s:0)),sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(im,X,Y,Math.round(f.w*h),Math.round(f.h*h));ctx.imageSmoothingEnabled=sm;return[sx,Y]}}}catch(e){}return _mh.apply(this,arguments)}}
 
 /* dormir: se dibuja justo después de la cama, alineado con ella */
 var SUENO=null;
-function dibSueno(ctx,m){const f=SUENO&&SUENO.f;if(!f||!f.im.complete)return;const r=(m.r||0)%2,key=f.im;
+function dibSueno(ctx,m,f0){const f=f0||(SUENO&&SUENO.f);if(!f||!f.im.complete)return;const r=(m.r||0)%2,key=f.im;
   let c=PJFC.get('cab'+r+(f.im.src||f.w));if(!c){const cw=Math.round(f.w*.42);c=document.createElement('canvas');c.width=f.h;c.height=cw;const x=c.getContext('2d');if(r){x.translate(f.h,0);x.scale(-1,1)}x.translate(f.h,0);x.rotate(Math.PI/2);x.drawImage(f.im,0,0,cw,f.h,0,0,cw,f.h);PJFC.set('cab'+r+(f.im.src||f.w),c)}
   const HD=[[.6,.06],[.06,.6]][r],[hx0,hy0]=P(m.x+HD[0],m.y+HD[1]),s=SPS(),h=s/2*(14/c.width),W=Math.round(c.width*h),H=Math.round(c.height*h),z=TW*.5*.46;
   const X0=Math.round(hx0-W/2),Y0=Math.round(hy0-z-H*.72);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,X0,Y0,W,H);
@@ -3638,16 +3638,16 @@ function dibSueno(ctx,m){const f=SUENO&&SUENO.f;if(!f||!f.im.complete)return;con
   let col=base;try{if(MTINT){const[,h0,sa]=MTONOS[MTINT],[,S,L]=ckHsl(base);col=ckHex2(h0,Math.max(.12,sa*(.6+S*.4)),L)}}catch(e){}
   for(let x=-Math.round(W/2)-2*q;x<=Math.round(W/2)+2*q;x+=q){const y=Math.round(by+sl*x);ctx.fillStyle='#f4efe6';ctx.fillRect(hx0+x,y-q,q,q);ctx.fillStyle='#d8d0c4';ctx.fillRect(hx0+x,y,q,q);ctx.fillStyle=col;ctx.fillRect(hx0+x,y+q,q,Math.max(2*q,Y0+H-y+q));ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(hx0+x,y+q,q,q)}
   ctx.restore()}
-{const _ms=mueble;mueble=function(ctx,t,x,y,r){const res=_ms.apply(this,arguments);try{if(escena==='casa'&&EN_CASA&&me.pose&&me.pose.k==='cama'&&String(t).split('.')[0]==='cama'&&me.pose.x===x&&me.pose.y===y)dibSueno(ctx,{x,y,r})}catch(e){}return res}}
+{const _ms=mueble;mueble=function(ctx,t,x,y,r){const res=_ms.apply(this,arguments);try{if(escena==='casa'&&EN_CASA&&String(t).split('.')[0]==='cama'){if(me.pose&&me.pose.k==='cama'&&me.pose.x===x&&me.pose.y===y)dibSueno(ctx,{x,y,r});peers.forEach(pe=>{const q=pe.a;if(q&&q.l==='casa'&&q.pose&&q.pose.k==='cama'&&q.pose.x===x&&q.pose.y===y&&PJS[q.pj]&&PJS[q.pj].duerme)dibSueno(ctx,{x,y,r},PJS[q.pj].duerme[Math.floor(performance.now()/900)%2])})}}catch(e){}return res}}
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
-  room.presence({nm:yo.nm,pj:yo.pj||'',col:yo.col,pelo:yo.pelo,ro:yo.ropa,ac:yo.acc,x:r2(me.x),y:r2(me.y),dx:r2(me.dx),dy:r2(me.dy??1),mv:!!me.mov,l:escena,hc:yo.hc,v:casa?.v||0,em:emoPres(),bc:me.bici?1:0,sw:swingYo?1:0}).catch(()=>{})}
+  room.presence({nm:yo.nm,pj:yo.pj||'',col:yo.col,pelo:yo.pelo,ro:yo.ropa,ac:yo.acc,x:r2(me.x),y:r2(me.y),dx:r2(me.dx),dy:r2(me.dy??1),mv:!!me.mov,l:escena,hc:yo.hc,v:casa?.v||0,em:emoPres(),bc:me.bici?1:0,sw:swingYo?1:0,po:(me.pose&&me.pose.k)||(me.sent?'sent':'')||(me.come?'come':'')}).catch(()=>{})}
 function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&isFinite(v)?Math.max(-1,Math.min(N+1,v)):0;
   const dir=v=>typeof v==='number'&&isFinite(v)?Math.max(-2,Math.min(2,v)):0;
   const a={nm:typeof p.nm==='string'?p.nm.slice(0,12):'',pj:pjDe(p.pj),col:OK(p.col)?p.col:'#0058f8',pelo:enR('pelo',p.pelo,'corto'),ropa:enR('ropa',p.ro,'polera'),acc:enR('acc',p.ac,'nada'),x:num(p.x),y:num(p.y),dx:dir(p.dx),dy:typeof p.dy==='number'?dir(p.dy):1,mov:false,seed:1700,hc:[0,1,2,3].includes(p.hc)?p.hc:0,l:['tienda','plaza','barrio','feria','iglesia','cerro','lago'].includes(p.l)?p.l:'casa'};
-  const em=emoDe(p.em);a.bici=p.bc===1;a.sw=p.sw===1;a.em=em;if(old){if(em&&(!old.a.em||old.a.em.t!==em.t||old.a.em.k!==em.k))old.a.emT=performance.now();Object.assign(old.a,{em,bici:a.bici,sw:a.sw,nm:a.nm,pj:a.pj,col:a.col,pelo:a.pelo,ropa:a.ropa,acc:a.acc,hc:a.hc,dx:a.dx,dy:a.dy,l:a.l});old.t={x:a.x,y:a.y};old.mv=p.mv===true;return old}return{peer:pr.peer,a,t:{x:a.x,y:a.y},mv:p.mv===true}}
+  const em=emoDe(p.em);a.bici=p.bc===1;a.sw=p.sw===1;a.em=em;{const po=['cama','tina','leer','tele','mirar','sent','come'].includes(p.po)?p.po:'';a.pose=po&&po!=='sent'&&po!=='come'?{k:po,x:Math.round(a.x),y:Math.round(a.y)}:null;a.sent=po==='sent'?1:null;a.come=po==='come'?1:null}if(old){if(em&&(!old.a.em||old.a.em.t!==em.t||old.a.em.k!==em.k))old.a.emT=performance.now();Object.assign(old.a,{em,bici:a.bici,sw:a.sw,nm:a.nm,pj:a.pj,col:a.col,pelo:a.pelo,ropa:a.ropa,acc:a.acc,hc:a.hc,dx:a.dx,dy:a.dy,l:a.l});old.t={x:a.x,y:a.y};old.mv=p.mv===true;return old}return{peer:pr.peer,a,t:{x:a.x,y:a.y},mv:p.mv===true}}
 (async()=>{
   try{db=await window.claude?.use?.('db')}catch(e){db=null}
   if(db){
