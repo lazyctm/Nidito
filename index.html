@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798590075";</script><script src="firebase-config.js?v=1798590075"></script><script src="shim.js?v=1798590075"></script><script>
+<script>window.NIDITO_V="1798590242";</script><script src="firebase-config.js?v=1798590242"></script><script src="shim.js?v=1798590242"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3550,6 +3550,39 @@ function mpreImg(t,r){const im=MPRE[t]&&MPRE[t][r];if(!im||!im.complete||!im.nat
   poly(ctx,[P(x+.2,y+.24),P(x+1.04,y+.24),P(x+1.04,y+1.08),P(x+.2,y+1.08)].map(p=>[p[0],p[1]-Math.round(zb*TW*.5)]),'rgba(28,10,36,.3)');
   const[sx,sy]=P(x+.5,y+.5),sc=TW/(Math.SQRT2*30),sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
   ctx.drawImage(im,Math.round(sx-24*sc),Math.round(sy-zb*TW*.5-39.68*sc),Math.round(48*sc),Math.round(64*sc));ctx.imageSmoothingEnabled=sm}}
+
+/* ---------- iluminación dinámica: mapa de luz por bandas de pixel, hora del día, nubes, luciérnagas, relámpagos ---------- */
+var LUZ_ON=true;try{LUZ_ON=localStorage.getItem('nidito.luz')!=='0'}catch(e){}
+const LMc=document.createElement('canvas'),LUZK=[[0,[118,124,190]],[5.6,[118,124,190]],[7,[236,178,182]],[8.6,[255,250,242]],[17.6,[255,247,236]],[19.4,[255,196,150]],[20.6,[200,140,170]],[21.6,[118,124,190]],[24,[118,124,190]]];
+function luzAmb(h){for(let i=1;i<LUZK.length;i++)if(h<=LUZK[i][0]){const[a,A]=LUZK[i-1],[b,B]=LUZK[i],k=(h-a)/(b-a);return A.map((v,j)=>Math.round(v+(B[j]-v)*k))}return LUZK[0][1]}
+let LUZQ=4,luzMs=0,BICHOS=null,RAYO=0;
+function lucesEscena(t){const L=[],out=escena==='plaza'||!!(ZONAS[escena]&&ZONAS[escena].out),noche=faseDia()==='noche'||faseDia()==='atardecer'&&horaCL()>20.3,fl=(f,a)=>1+Math.sin(t/f)*a+Math.sin(t/(f*.37))*a*.6;
+  const zP=(x,y,z)=>{const[a,b]=P(x+.5,y+.5);return[a,b-z*TW*.5]};
+  if(escena==='casa'&&typeof muebles!=='undefined')muebles.forEach(m=>{if(!m.p||(typeof apagadas!=='undefined'&&apagadas.has(m.id)))return;const t0=m.t;let o=null;
+    if(t0==='lampara')o={z:1.3,r:3.1,c:[255,206,130],k:1.35};else if(t0==='velador')o={z:.7,r:1.5,c:[255,196,120],k:.8};
+    else if(t0==='tele')o={z:.6,r:1.8,c:Math.floor(t/420)%3?[110,170,255]:[170,120,255],k:.75*fl(90,.12)};else if(t0==='salamandra')o={z:.4,r:2.4,c:[255,140,60],k:fl(120,.15)};
+    else if(t0==='acuario')o={z:.5,r:1.3,c:[90,220,230],k:.7*fl(700,.1)};else if(t0==='refri'&&noche)o={z:.9,r:.9,c:[200,230,255],k:.35};
+    if(o){const[x,y]=zP(m.x,m.y,o.z);L.push({x,y,r:o.r*TW,c:o.c,k:o.k,s:o.z})}});
+  if(out){const ob=escena==='plaza'?PLOBJ:ZONAS[escena].obj;if(noche)ob.filter(o=>o.t==='farol').forEach(o=>{const[x,y]=zP(o.x,o.y,2.3);L.push({x,y,r:3*TW,c:[255,206,140],k:fl(1500,.04),s:2.3})});
+    if(escena==='plaza'&&typeof JZ!=='undefined'&&JZ.x!=null){const[x,y]=zP(JZ.x,JZ.y,1);L.push({x,y,r:1.6*TW,c:[255,236,190],k:noche?.9:.35,s:1})}}
+  return L}
+{const _t6=tinte;tinte=function(ctx,W,H,t){_t6.apply(this,arguments);if(!LUZ_ON)return;const t0=performance.now();try{
+  const q=LUZQ,w=Math.ceil(W/q),h=Math.ceil(H/q);if(LMc.width!==w||LMc.height!==h){LMc.width=w;LMc.height=h}const x=LMc.getContext('2d'),hr=horaCL(),out=escena==='plaza'||!!(ZONAS[escena]&&ZONAS[escena].out),noche=faseDia()==='noche';
+  let A=luzAmb(hr);if(!out)A=A.map(v=>Math.round(v+(255-v)*(noche?.12:.45)));const cl=typeof climaPlaza==='function'&&out?climaPlaza():'';if(cl==='lluvia'||cl==='tormenta')A=A.map((v,i)=>Math.round(v*.78+(i===2?20:8)));
+  x.globalCompositeOperation='source-over';x.fillStyle=`rgb(${A})`;x.fillRect(0,0,w,h);
+  /* sombras de nubes que pasan, de día y afuera */
+  if(out&&!noche){x.fillStyle='rgba(60,70,110,.13)';for(let i=0;i<4;i++){const k=((t/52000)+hsh(i+11))%1.3-.15,cx=(k*w*1.4)-w*.2,cy=h*(.15+.7*hsh(i+5));for(let j=0;j<3;j++){x.beginPath();x.ellipse(Math.round(cx+j*w*.06),Math.round(cy+(j%2)*h*.02),Math.round(w*.12),Math.round(w*.05),0,0,6.3);x.fill()}}}
+  /* luces: anillos escalonados (bandas de pixel) en modo aditivo */
+  const L=lucesEscena(t);x.globalCompositeOperation='lighter';
+  L.forEach(l=>{const R=l.r/q,cx=Math.round(l.x/q),cy=Math.round((l.y+l.s*TW*.38)/q);for(let i=0;i<4;i++){const f=1-i*.24,a=(noche?.2:.1)*l.k;x.fillStyle=`rgba(${l.c},${a.toFixed(3)})`;x.beginPath();x.ellipse(cx,cy,Math.max(1,Math.round(R*f)),Math.max(1,Math.round(R*f*.62)),0,0,6.3);x.fill()}});
+  /* luciérnagas en verano y primavera, de noche afuera */
+  if(out&&noche&&['verano','primavera'].includes(estacion())){if(!BICHOS)BICHOS=Array.from({length:12},(_,i)=>({a:hsh(i)*99,b:hsh(i+40)*99}));BICHOS.forEach((b,i)=>{const bx=(Math.sin(t/3100+b.a)*.45+.5)*w,by=(Math.cos(t/4300+b.b)*.4+.55)*h,on=(Math.sin(t/600+b.a*3)+1)/2;if(on<.35)return;x.fillStyle=`rgba(200,255,120,${(on*.5).toFixed(2)})`;x.fillRect(Math.round(bx)-1,Math.round(by)-1,3,3);ctx.fillStyle=`rgba(230,255,150,${on.toFixed(2)})`;ctx.fillRect(Math.round(bx*q),Math.round(by*q),Math.max(2,q/2),Math.max(2,q/2))})}
+  /* relámpago en tormenta */
+  if(cl==='tormenta'&&Math.random()<.004)RAYO=t;if(t-RAYO<140){x.fillStyle='rgba(255,255,255,.75)';x.fillRect(0,0,w,h)}
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalCompositeOperation='multiply';ctx.drawImage(LMc,0,0,w*q,h*q);
+  /* brillo en la fuente de luz (bloom escalonado) */
+  ctx.globalCompositeOperation='lighter';L.forEach(l=>{if(!noche)return;for(let i=0;i<3;i++){ctx.fillStyle=`rgba(${l.c},${(.07*l.k).toFixed(3)})`;const r=Math.round(TW*(.42-i*.12));ctx.beginPath();ctx.ellipse(Math.round(l.x),Math.round(l.y),r,r,0,0,6.3);ctx.fill()}});ctx.restore()}catch(e){}
+  luzMs=luzMs*.95+(performance.now()-t0)*.05;if(luzMs>6&&LUZQ<8)LUZQ=6;if(luzMs>9)LUZQ=8}}
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
