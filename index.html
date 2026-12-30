@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798588367";</script><script src="firebase-config.js?v=1798588367"></script><script src="shim.js?v=1798588367"></script><script>
+<script>window.NIDITO_V="1798588822";</script><script src="firebase-config.js?v=1798588822"></script><script src="shim.js?v=1798588822"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3519,6 +3519,19 @@ let COINFX=[],monPrev=null;
   if(me.mov&&escena==='casa'&&now-(me.polvoC||0)>520){me.polvoC=now;parts.push({x:me.x,y:me.y+.15,k:'p',t0:t})}
   const out=escena==='plaza'||!!(ZONAS[escena]&&ZONAS[escena].out);if(out&&estacion()!=='invierno'){const col=estacion()==='otono'?['#d8782c','#f8b84c']:['#5cbc4c','#8cd86c'];for(let i=0;i<7;i++){const k=((t/9000)+hsh(i+3))%1,x=Math.round((hsh(i)*W+Math.sin(k*9+i)*20+k*40)%W),y=Math.round(k*H*.9);ctx.fillStyle=col[i%2];ctx.fillRect(x,y,2,1);ctx.fillRect(x+(Math.floor(t/300+i)%2),y+1,1,1)}}}catch(e){}}}
 
+/* ---------- segunda mascota ---------- */
+var PETB=null,SW2=false,CERCA2=false;const MASB={x:0,y:0,path:[],walk:0,dx:1,dy:0,mov:false,ok:false,espera:0,acc:null};
+try{const v=JSON.parse(localStorage.getItem('nidito.mascota2')||'null');if(validaPet(v))PETB=v}catch(e){}
+function swap2(f){if(SW2)return f();const a={...mas},m1=mascota;Object.assign(mas,MASB);mascota=PETB;SW2=true;try{return f()}finally{Object.assign(MASB,{...mas});PETB=mascota;Object.assign(mas,a);mascota=m1;SW2=false}}
+{const _g=guardaPet;guardaPet=function(){if(!SW2)return _g.apply(this,arguments);try{localStorage.setItem('nidito.mascota2',JSON.stringify(mascota))}catch(e){}if(db&&mascota)db.doc('datos/mascota2').set(mascota).catch(()=>toast('No pude guardar la mascota en línea.'))}}
+{const _mm=mueveMascota;mueveMascota=function(dt,t){_mm.apply(this,arguments);if(PETB&&mascota&&!SW2)swap2(()=>_mm(dt,t))}}
+{const _dm=dibMascota;dibMascota=function(ctx,t,m){const r=_dm.apply(this,arguments);if((m===undefined||m===mas)&&!SW2&&PETB&&MASB.ok&&escena==='casa'){swap2(()=>{const[sx,sy]=_dm(ctx,t);})}return r}}
+const d2=(o)=>Math.max(Math.abs(o.x-me.x),Math.abs(o.y-me.y));
+{const _tk=tickUI;tickUI=function(){CERCA2=!!(PETB&&mascota&&MASB.ok&&escena==='casa'&&d2(MASB)<1.4&&(!mas.ok||d2(MASB)<d2(mas)));return CERCA2?swap2(()=>_tk.apply(this,arguments)):_tk.apply(this,arguments)}}
+{const _ap=accionPet;accionPet=function(a){if(CERCA2&&!SW2){if(a==='pasear'){toast('Por ahora salen a pasear con '+mascota.nombre+'.');return}return swap2(()=>_ap.call(this,a))}return _ap.apply(this,arguments)}}
+{const _au=actualizarUI;actualizarUI=function(){const r=_au.apply(this,arguments);try{$('bPet').hidden=!!(mascota&&PETB);$('bPet').title=mascota?'Adoptar otra mascota':'Adoptar mascota'}catch(e){}return r}}
+{const b=$('petSi'),_ps=b.onclick;b.onclick=function(){if(mascota&&!PETB){swap2(()=>{mascota=null;_ps.call(b)});if(PETB){MASB.ok=false;toast('Ahora '+mascota.nombre+' tiene compañía en casa.')}}else _ps.call(b)}}
+
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
@@ -3559,6 +3572,7 @@ function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&
     db.doc('datos/arsala').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&['e','l'].includes(v.h)&&['espera','juego','fin'].includes(v.est)&&typeof v.ts==='number')arSalaCambio(v)}},()=>{});
     ['e','l'].forEach(q=>db.doc('datos/arin_'+q).onSnapshot(s=>{if(s.exists&&q!==yo.pj&&ARN.rol==='host'){const v=s.data()||{};ARN.rin.L=!!v.L;ARN.rin.R=!!v.R;ARN.rin.J=!!v.J;ARN.rin.F=!!v.F}},()=>{}));
     db.doc('datos/arest').onSnapshot(s=>{if(s.exists&&ARN.rol==='guest'){const v=s.data();if(v&&Array.isArray(v.e)&&Number.isInteger(v.niv)&&ARNIV[v.niv])arAplica(v)}},()=>{});
+    db.doc('datos/mascota2').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaPet(v)){const n=!PETB;PETB={...v};if(n)MASB.ok=false;try{localStorage.setItem('nidito.mascota2',JSON.stringify(PETB))}catch(e){}panelKey=null;actualizarUI()}}},()=>{});
     db.doc('datos/boda').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBoda(v)){boda=v;try{localStorage.setItem('nidito.boda',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/bebe').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBebe(v)){bebe=v;try{localStorage.setItem('nidito.bebe',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/arcade').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Number.isFinite(v.e)&&Number.isFinite(v.l)){arRec={e:Math.max(arRec.e,v.e),l:Math.max(arRec.l,v.l)};try{localStorage.setItem('nidito.arcade',JSON.stringify(arRec))}catch(e){}}}},()=>{});
