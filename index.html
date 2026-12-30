@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798653775";</script><script src="firebase-config.js?v=1798653775"></script><script src="shim.js?v=1798653775"></script><script>
+<script>window.NIDITO_V="1798664609";</script><script src="firebase-config.js?v=1798664609"></script><script src="shim.js?v=1798664609"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3678,6 +3678,18 @@ $('ckRecetas').addEventListener('click',e=>{const b=e.target.closest('[data-hu]'
 /* ---------- visitas de la tía Gladys (evento sorpresa con regalo) ---------- */
 {const _le=lanzaEvento;lanzaEvento=function(e,t0){const r=_le.apply(this,arguments);try{if(e.id==='tia'||e.id==='tia2'){const k='tia'+Math.floor(Date.now()/EVP),juntos=(typeof peers!=='undefined'?peers:[]).some(p=>p.a.l===escena);
   if(localStorage.getItem('nidito.tiaVista')!==k&&!(juntos&&yo.pj==='l')){localStorage.setItem('nidito.tiaVista',k);monedas+=25;guardaMonedas();pintaMonedas();sumaAmor(2);corazones(3)}}}catch(x){}return r}}
+/* ---------- Día de Reyes (6 de enero): un regalito junto a la cama ---------- */
+var REY_PRUEBA=false;
+const REYREG=['un chaleco de lana chilote','un tarro de manjar casero','un libro de cuentos del sur','una taza con su nombre','un kuchen de frambuesa','unas pantuflas calentitas'];
+const reyesHoy=()=>{const d=new Date();return REY_PRUEBA||(d.getMonth()===0&&d.getDate()===6&&d.getHours()>=5)},reyKey=()=>'nidito.reyes'+new Date().getFullYear(),reyAbierto=()=>localStorage.getItem(reyKey())==='1';
+const camaMia=()=>muebles.find(m=>m.p&&m.t==='cama');
+{const _fc=dibFestCasa;dibFestCasa=function(ctx,t,items){const r=_fc.apply(this,arguments);try{if(reyesHoy()&&!reyAbierto()){const c=camaMia();if(c){const a=c.x+.15,b=c.y+1.1;
+  items.push({d:c.x+c.y+1.6,f:()=>{const up=Math.abs(Math.sin(performance.now()/400))*.04;caja(ctx,a,b,a+.34,b+.34,0,.2+up,'#e04848','#b8303c','#8c2430');caja(ctx,a+.14,b,a+.2,b+.34,.2+up,.23+up,'#f8d048','#d8a830','#b88820',false)}})}}}catch(e){}return r}}
+{const _tk=tickUI;tickUI=function(){const r=_tk.apply(this,arguments);try{if(escena==='casa'&&reyesHoy()&&!reyAbierto()){const c=camaMia();if(c&&Math.max(Math.abs(me.x-c.x),Math.abs(me.y-(c.y+1)))<1.3){
+  localStorage.setItem(reyKey(),'1');const g=REYREG[Math.floor(Math.random()*REYREG.length)];monedas+=30;guardaMonedas();pintaMonedas();sumaAmor(3);corazones(4);sfx.caja();
+  toast('👑 Los Reyes Magos dejaron junto a la cama '+g+' y $30. ¡Feliz Día de Reyes!')}}}catch(e){}return r}}
+setTimeout(()=>{try{if(reyesHoy()&&!reyAbierto())toast('👑 Pasaron los Reyes Magos. Miren junto a la cama.')}catch(e){}},5000);
+
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
