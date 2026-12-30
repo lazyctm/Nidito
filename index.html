@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798642989";</script><script src="firebase-config.js?v=1798642989"></script><script src="shim.js?v=1798642989"></script><script>
+<script>window.NIDITO_V="1798653775";</script><script src="firebase-config.js?v=1798653775"></script><script src="shim.js?v=1798653775"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -1689,6 +1689,8 @@ const SPR={paloma:[['..KK....','.KGGK...','KWEGGKK.','.KGGGGGK','..KGGKK.','...Y
   mariposa:[['FF.FF','FFKFF','.FKF.','F.K.F'],['.....','FFKFF','FFKFF','..K..']]};
 function spr(c,rows,X,Y,s,pal,flip){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[flip?r.length-1-i:i];if(ch==='.')continue;c.fillStyle=pal[ch];c.fillRect(Math.round(X+i*s),Math.round(Y+j*s),s,s)}})}
 const EVENTOS=[
+  {id:'tia',en:'casa',fx:'burbuja',a:'yo',bub:'¡Llegó la tía Gladys!',dur:8000,son:'pio',txt:'Llegó de sorpresa la tía Gladys con kuchen de murta y $25 "para que se compren algo". Dice que los encuentra más flacos.'},
+  {id:'tia2',en:'casa',fx:'burbuja',a:'yo',bub:'¡La tía Gladys otra vez!',dur:8000,son:'pio',txt:'La tía Gladys pasó "solo un ratito" con sopaipillas y $25 de regalo. Se quedó dos horas conversando.'},
   {id:'paloma',en:'casa',fx:'vuela',sp:'paloma',dur:6000,son:'pio',txt:'Entró una paloma a pelar a la casa. Se fue sin pagar arriendo.'},
   {id:'mosca',en:'casa',fx:'vuela',sp:'mosca',dur:9000,son:'bzz',txt:'Una mosca se instaló a vivir aquí. Ya pidió llave.'},
   {id:'apagon',en:'casa',fx:'apagon',dur:5000,txt:'Se cortó la luz. Alguien prendió el hervidor y el secador al mismo tiempo.'},
@@ -3673,6 +3675,9 @@ function huCocina(id){const R=id==='mix'?HUMIX:HUREC[id],usa=id==='mix'?HUMIX.us
   try{misionSuma('cocina')}catch(e){}sfx.caja();toast(R.e+' Cocinaron '+R.n.toLowerCase()+' con lo de su huerto. Ganaron $'+R.m+'.');ckLista()}
 $('ckRecetas').addEventListener('click',e=>{const b=e.target.closest('[data-hu]');if(b){e.stopPropagation();huCocina(b.dataset.hu)}},true);
 
+/* ---------- visitas de la tía Gladys (evento sorpresa con regalo) ---------- */
+{const _le=lanzaEvento;lanzaEvento=function(e,t0){const r=_le.apply(this,arguments);try{if(e.id==='tia'||e.id==='tia2'){const k='tia'+Math.floor(Date.now()/EVP),juntos=(typeof peers!=='undefined'?peers:[]).some(p=>p.a.l===escena);
+  if(localStorage.getItem('nidito.tiaVista')!==k&&!(juntos&&yo.pj==='l')){localStorage.setItem('nidito.tiaVista',k);monedas+=25;guardaMonedas();pintaMonedas();sumaAmor(2);corazones(3)}}}catch(x){}return r}}
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
