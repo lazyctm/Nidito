@@ -388,7 +388,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
     <canvas id="cCasa"></canvas>
     <div id="labels"></div>
     <p class="hint" id="casaHint">Mueve el joystick para caminar</p>
-    <div class="acciones"><button id="bMenu" class="pri ico"><img id="icMenu" width="24" height="24" alt="">Menú<i class="dot" id="dotMenu" hidden></i></button><button id="bArc" hidden>Hay bichos</button><button id="bGot" hidden>Arreglar gotera</button><button id="bTrav" hidden>Hacerle cariño</button><button id="bEmo">Gestos</button><button id="bVolver" hidden>Volver a casa</button><button id="bListoDeco" class="on" hidden>Listo</button></div>
+    <div class="acciones"><button id="bMenu" class="pri ico"><img id="icMenu" width="24" height="24" alt="">Menú<i class="dot" id="dotMenu" hidden></i></button><button id="bArc" hidden>Hay bichos</button><button id="bGot" hidden>Arreglar gotera</button><button id="bTrav" hidden>Hacerle cariño</button><button id="bEmo">Gestos</button><button id="bVolver" hidden>Volver a casa</button><button id="bListoDeco" class="on" hidden>Listo</button><button id="bRmPieza" hidden>Agrandar</button><button id="bRmPatio" hidden>Patio</button><button id="bRmQuitar" hidden>Quitar</button><button id="bRmListo" class="on" hidden>Listo</button></div>
     <div class="panel" id="panel" hidden></div>
     <div class="bodega" id="bodega" hidden></div>
     <div id="joy" role="application" aria-label="Joystick para caminar"><div id="knob"></div></div>
@@ -581,7 +581,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
       <button class="tile" id="bBarrio" data-ic="mapa">Barrio<small>Salir a pasear</small></button>
       <button class="tile" id="bTienda" data-ic="tienda">Mall<small>Paseo Raulí</small></button>
       <button class="tile" id="bPlaza" data-ic="plaza">Plaza<small>Citas</small></button>
-      <button class="tile" id="bDeco" data-ic="deco">Decorar<small>La casa</small></button>
+      <button class="tile" id="bDeco" data-ic="deco">Decorar<small>La casa</small></button><button class="tile" id="bRemo" data-ic="deco">Remodelar<small>Agrandar o patio</small></button>
       <button class="tile" id="bRegalos" data-ic="regalo">Regalos<small>Sorpresas</small></button>
       <button class="tile" id="bSalidas" data-ic="salida">Salidas<small>Postales</small></button>
       <button class="tile" id="bJuegos" data-ic="juegos">Juegos<small>De a dos</small></button>
@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798729289";</script><script src="firebase-config.js?v=1798729289"></script><script src="shim.js?v=1798729289"></script><script>
+<script>window.NIDITO_V="1798740195";</script><script src="firebase-config.js?v=1798740195"></script><script src="shim.js?v=1798740195"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -1064,13 +1064,13 @@ function dibCasa(t){
     for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){if(!piso(g,x,y))continue;
       if(!piso(g,x,y+1)){bajo(c2,P(x,y+1),P(x+1,y+1),grosor+1,'#000');bajo(c2,P(x,y+1),P(x+1,y+1),grosor,lado)}if(!piso(g,x+1,y)){bajo(c2,P(x+1,y),P(x+1,y+1),grosor+1,'#000');bajo(c2,P(x+1,y),P(x+1,y+1),grosor,sombra(lado))}}
     VENT=escena!=='casa'||oscuro()?[]:muebles.filter(m=>m.p&&m.t==='ventana'&&piso(g,m.x,m.y)&&(m.r?!piso(g,m.x-1,m.y):!piso(g,m.x,m.y-1))).map(m=>({t:m.r?'w':'n',x:m.x,y:m.y}));
-    const est=ZN?ZN.tex:plaza?TEX.plaza:tienda?TEX.tienda:texPiso(pisoActual());for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(piso(g,x,y))baldosa(c2,x,y,est);[ox,oy]=so}
+    const est=ZN?ZN.tex:plaza?TEX.plaza:tienda?TEX.tienda:texPiso(pisoActual());for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)if(piso(g,x,y))baldosa(c2,x,y,g===casa&&esPatio(x,y)?TEXPAT:est);[ox,oy]=so}
   ctx.drawImage(pisoCv,ox-pisoO[0],oy-pisoO[1]);
   if(plaza)diamante(PL.salida.x,PL.salida.y,Math.floor(t/400)%2?'#f8b800':'#ac7c00',ctx);if(tienda){diamante(PUERTA.x,PUERTA.y,Math.floor(t/400)%2?'#e40058':'#a80040',ctx)}if(ZN)ZN.sal.forEach(q=>diamante(q.x,q.y,Math.floor(t/400)%2?'#f8b800':'#ac7c00',ctx));
   if(mark&&t-mark.t<500&&Math.floor((t-mark.t)/100)%2===0)diamante(mark.x,mark.y,'#f8b800',ctx);
   if(deco&&!tienda){const m=muebles.find(q=>q.id===selM);if(m&&Math.floor(t/250)%2)diamante(m.x,m.y,'#f8b800',ctx)}
   const WH=Math.round(TW*1.25),IH=Math.round(TW*.55),pp=tienda?PAR.tienda:ZN?PAR.iglesia:carasPared(),vs=new Set(escena!=='casa'?[]:muebles.filter(m=>m.p&&m.t==='ventana').map(m=>(m.r?'w':'n')+','+m.x+','+m.y)),items=[],tags=[];
-  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){if(out||!piso(g,x,y))continue;const d=x+y+.5;
+  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){if(out||!piso(g,x,y)||(g===casa&&esPatio(x,y)))continue;const d=x+y+.5;
     if(!piso(g,x,y-1))items.push({d,f:()=>pared(ctx,P(x,y),P(x+1,y),WH,pp[0],pp[2],vs.has('n,'+x+','+y)?x*7+y+1:0)});
     if(!piso(g,x-1,y))items.push({d,f:()=>pared(ctx,P(x,y),P(x,y+1),WH,pp[1],pp[2],vs.has('w,'+x+','+y)?x+y*5+2:0)});}
   for(const k of g.m){const[tt,a,b]=k.split(','),x=+a,y=+b;if(tt==='v')items.push({d:x+y+.5,f:()=>pared(ctx,P(x,y),P(x,y+1),IH,PAR.int[1],PAR.int[2])});else items.push({d:x+y+.5,f:()=>pared(ctx,P(x,y),P(x+1,y),IH,PAR.int[0],PAR.int[2])})}
@@ -1300,7 +1300,7 @@ function bucle(){if(corriendo)return;corriendo=true;let prev=performance.now();
     dibCasa(t);tickUI();requestAnimationFrame(f)};requestAnimationFrame(f)}
 function tocar(e){if(!casa||trans||(CITA&&CITA.k==='cine')||(VIS&&VIS.fase!=='va'))return;const r=cCasa.getBoundingClientRect(),sx=(e.clientX-r.left)/PX-ox,sy=(e.clientY-r.top)/PX-oy;
   const gx=Math.floor((sx/(TW/2)+sy/(TW/4))/2),gy=Math.floor((sy/(TW/4)-sx/(TW/2))/2);
-  if(deco&&escena==='casa'){decoTap(gx,gy);return}
+  if(REMO&&escena==='casa'){remoTap(gx,gy);return}if(deco&&escena==='casa'){decoTap(gx,gy);return}
   const g=G();if(!piso(g,gx,gy)){sfx.mal();return}
   const desde={x:Math.round(me.x),y:Math.round(me.y)};const r2=ruta(g,muros(),desde,{x:gx,y:gy},bloqueos());
   if(r2===null){sfx.mal();return}me.path=[desde,...r2];mark={x:gx,y:gy,t:performance.now()};$('casaHint').hidden=true;sfx.clic()}
@@ -3786,7 +3786,57 @@ function rayosLuz(ctx,W,H,t){if(!RAYOS_ON||typeof LUZ_ON!=='undefined'&&!LUZ_ON)
 {const _dc=dibCasa;dibCasa=function(t){const r=_dc.apply(this,arguments);try{rayosLuz(cCasa.getContext('2d'),cCasa.width,cCasa.height,t)}catch(e){}return r}}
 
 /* ---------- número de versión al final del Menú (para saber si el celular tiene la última) ---------- */
-var NIDITO_VER='110';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
+var NIDITO_VER='111';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
+/* ---------- remodelar la casa: agrandar piezas, patio con pasto, quitar ---------- */
+var PATIO=new Set(),REMO=null;try{(JSON.parse(localStorage.getItem('nidito.patio')||'[]')||[]).forEach(k=>PATIO.add(k))}catch(e){}
+function esPatio(x,y){return PATIO.has(x+','+y)}
+function TEXPAT(u,v,x,y){const j=hsh(x*17+y*29+Math.floor(u*8)*3+Math.floor(v*8)*7),es=estacion();
+  if(hsh(x*5+y*11)>.72){const du=u-.5,dv=v-.5,r=du*du+dv*dv;if(r<.07)return r>.055?'#7c7468':j>.5?'#bcb4a4':'#aaa292'}
+  if(j>.985)return es==='invierno'?'#e8ecf0':(x+y)%2?'#f8e0f0':'#f8f0a0';
+  let c=j>.82?'#68b44c':j>.42?'#56a03c':j>.12?'#4a9034':'#3c7c2c';
+  return es==='otono'?mezcla(c,'#c8a048',.3):es==='invierno'?mezcla(c,'#2c5c4c',.25):c}
+const RMC={pieza:12,patio:5};
+function guardaPatio(){const k=[...PATIO];try{localStorage.setItem('nidito.patio',JSON.stringify(k))}catch(e){}if(db)db.doc('datos/patio').set({k}).catch(()=>{})}
+function remoMueve(dx,dy){const c=casa;if(!dx&&!dy)return;
+  c.m=c.m.map(k=>{const[t,x,y]=k.split(',');return t+','+(+x+dx)+','+(+y+dy)});
+  PATIO=new Set([...PATIO].map(k=>{const[x,y]=k.split(',');return(+x+dx)+','+(+y+dy)}));
+  muebles.forEach(m=>{if(m.p){m.x+=dx;m.y+=dy}});me.x+=dx;me.y+=dy;me.path=[];
+  if(REMO)REMO.dx+=dx,REMO.dy+=dy,REMO.add=new Map([...REMO.add].map(([k,v])=>{const[x,y]=k.split(',');return[(+x+dx)+','+(+y+dy),v]}));
+  [mas,...[1,2].map(i=>PSLOT[i].m)].forEach(m=>{if(m)m.ok=false})}
+function remoGrid(x0,y0,w,h){const c=casa,r=[];for(let y=0;y<h;y++){let f='';for(let x=0;x<w;x++){const X=x+x0,Y=y+y0;f+=Y>=0&&Y<c.h&&X>=0&&X<c.w?c.c[Y][X]:'.'}r.push(f)}
+  c.c=r;c.w=w;c.h=h;remoMueve(-x0,-y0);c.v=Date.now();pisoKey=null}
+function remoIni(){if(escena!=='casa'||!casa)return;if(casa.tipo!=='casa'){toast('En el departamento no se pueden agregar partes. Si quieren patio, pueden mudarse a una casa.');return}
+  deco=false;selB=selM=null;REMO={h:'pieza',add:new Map(),dx:0,dy:0};const px=Math.max(0,Math.min(2,Math.floor((N-casa.w)/2))),py=Math.max(0,Math.min(2,Math.floor((N-casa.h)/2)));if(px||py)remoGrid(-px,-py,casa.w+2*px,casa.h+2*py);
+  actualizarUI();toast('Toquen al lado de la casa para agrandarla, o pasen a Patio o Quitar abajo.')}
+function remoUno(){let n=0,a=null;for(let y=0;y<casa.h;y++)for(let x=0;x<casa.w;x++)if(piso(casa,x,y)){n++;a=a||{x,y}}if(!a)return true;
+  const v=new Set([a.x+','+a.y]),q=[a];while(q.length){const{x,y}=q.pop();[[1,0],[-1,0],[0,1],[0,-1]].forEach(([i,j])=>{const k=(x+i)+','+(y+j);if(!v.has(k)&&piso(casa,x+i,y+j)){v.add(k);q.push({x:x+i,y:y+j})}})}return v.size===n}
+function remoPon(x,y,ch){const r=casa.c[y];casa.c[y]=r.slice(0,x)+ch+r.slice(x+1)}
+function remoTap(x,y){if(x<0||y<0||x>=casa.w||y>=casa.h){sfx.mal();return}const k=x+','+y,h=REMO.h,ok=()=>{casa.v=Date.now();pisoKey=null;sfx.clic();pintaMonedas()};
+  if(h==='quitar'){if(!piso(casa,x,y)){sfx.mal();return}if(muebles.some(m=>m.p&&m.x===x&&m.y===y)){toast('Primero guarden el mueble que está ahí.');sfx.mal();return}
+    if(Math.round(me.x)===x&&Math.round(me.y)===y){toast('Muévanse a otro lado antes de quitar esa parte.');sfx.mal();return}
+    let n=0;for(const r of casa.c)for(const ch of r)n+=ch==='#';if(n<=6){toast('La casa no puede quedar más chica.');sfx.mal();return}
+    remoPon(x,y,'.');if(!remoUno()){remoPon(x,y,'#');toast('Así la casa quedaría partida en dos.');sfx.mal();return}
+    PATIO.delete(k);casa.m=casa.m.filter(q=>!['v,'+x+','+y,'v,'+(x+1)+','+y,'h,'+x+','+y,'h,'+x+','+(y+1)].includes(q));
+    if(REMO.add.has(k)){monedas+=REMO.add.get(k);REMO.add.delete(k);guardaMonedas()}ok();return}
+  if(piso(casa,x,y)){if(h==='patio'&&!esPatio(x,y)){PATIO.add(k);ok()}else if(h==='pieza'&&esPatio(x,y)){PATIO.delete(k);ok()}else sfx.mal();return}
+  if(![[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>piso(casa,x+i,y+j))){toast('Tiene que quedar pegado a la casa.');sfx.mal();return}
+  const pr=RMC[h];if(monedas<pr){toast('Les faltan monedas: cada parte cuesta $'+pr+'.');sfx.mal();return}
+  monedas-=pr;guardaMonedas();REMO.add.set(k,pr);remoPon(x,y,'#');if(h==='patio')PATIO.add(k);else PATIO.delete(k);ok()}
+function remoFin(){if(!REMO)return;let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=0;y<casa.h;y++)for(let x=0;x<casa.w;x++)if(piso(casa,x,y)){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+  remoGrid(x0,y0,x1-x0+1,y1-y0+1);const{dx,dy,add}=REMO;REMO=null;
+  if(dx||dy)muebles.filter(m=>m.p).forEach(m=>guardaMueble(m));
+  try{localStorage.setItem('nidito.casa',JSON.stringify(casa))}catch(e){}if(db)db.doc('casa/actual').set(casa).catch(()=>toast('No pude guardar la casa en línea. Quedó en este celular.'));
+  guardaPatio();actualizarUI();sfx.feliz();toast(add.size?'¡Quedó remodelada la casa!':'Listo, la casa quedó como estaba.')}
+$('bRemo').onclick=()=>{sfx.clic();remoIni()};$('bRmListo').onclick=()=>{sfx.clic();remoFin()};
+[['bRmPieza','pieza'],['bRmPatio','patio'],['bRmQuitar','quitar']].forEach(([b,h])=>$(b).onclick=()=>{sfx.clic();REMO.h=h;actualizarUI()});
+{const _au=actualizarUI;actualizarUI=function(){_au.apply(this,arguments);const r=!!REMO;['bRmPieza','bRmPatio','bRmQuitar','bRmListo'].forEach(b=>$(b).hidden=!r);
+  if(r){['bMenu','bEmo','bGot','bTrav','bArc'].forEach(b=>{const e=$(b);if(e)e.hidden=true});[['bRmPieza','pieza'],['bRmPatio','patio'],['bRmQuitar','quitar']].forEach(([b,h])=>$(b).className=REMO.h===h?'pri':'');
+    $('casaHint').textContent=REMO.h==='quitar'?'Toquen una parte vacía para quitarla':REMO.h==='patio'?'Toquen afuera para hacer patio ($5) o una parte de la casa para volverla patio':'Toquen al lado de la casa para agrandarla ($12)';$('casaHint').hidden=false}
+  const b=$('bRemo');if(b)b.hidden=escena!=='casa'||!casa||casa.tipo!=='casa'}}
+{const _ie=irEscena;irEscena=function(){if(REMO)remoFin();return _ie.apply(this,arguments)}}
+{const _md=mudar;mudar=function(){if(REMO)REMO=null;PATIO=new Set();guardaPatio();return _md.apply(this,arguments)}}
+{const _dc=dibCasa;dibCasa=function(t){const r=_dc.apply(this,arguments);if(REMO&&escena==='casa'&&casa&&REMO.h!=='quitar'&&Math.floor(t/350)%2){const ctx=cCasa.getContext('2d');
+  for(let y=0;y<casa.h;y++)for(let x=0;x<casa.w;x++)if(!piso(casa,x,y)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>piso(casa,x+i,y+j)))diamante(x,y,REMO.h==='patio'?'#5cb840':'#f8b800',ctx)}return r}}
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
@@ -3830,6 +3880,7 @@ function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&
     [1,2].forEach(i=>db.doc(PSLOT[i].doc).onSnapshot(s=>{if(s.exists)recibeMascota(i,s.data())},()=>{}));
     db.doc('datos/torneo').onSnapshot(s=>{if(s.exists)recibeTorneo(s.data())},()=>{});
     db.doc('datos/cosechas').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaCos(v)){cosechas={...v};lsS('cosechas',cosechas)}}},()=>{});
+    db.doc('datos/patio').onSnapshot(d=>{const v=d.exists?d.data():null;if(REMO||!v||!Array.isArray(v.k))return;PATIO=new Set(v.k.filter(k=>typeof k==='string'&&/^\d{1,2},\d{1,2}$/.test(k)).slice(0,400));try{localStorage.setItem('nidito.patio',JSON.stringify([...PATIO]))}catch(e){}pisoKey=null},()=>{});
     db.doc('datos/boda').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBoda(v)){boda=v;try{localStorage.setItem('nidito.boda',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/bebe').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBebe(v)){bebe=v;try{localStorage.setItem('nidito.bebe',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/arcade').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Number.isFinite(v.e)&&Number.isFinite(v.l)){arRec={e:Math.max(arRec.e,v.e),l:Math.max(arRec.l,v.l)};try{localStorage.setItem('nidito.arcade',JSON.stringify(arRec))}catch(e){}}}},()=>{});
