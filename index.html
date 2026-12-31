@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798740195";</script><script src="firebase-config.js?v=1798740195"></script><script src="shim.js?v=1798740195"></script><script>
+<script>window.NIDITO_V="1798750871";</script><script src="firebase-config.js?v=1798750871"></script><script src="shim.js?v=1798750871"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -1824,7 +1824,7 @@ function corazones(n){for(let i=0;i<n;i++)setTimeout(()=>{const t0=performance.n
 function paga(p){if(monedas<p){sfx.mal();toast('No alcanzan las monedas. Ganen más con tareas, citas y minijuegos.');return false}monedas-=p;guardaMonedas();pintaMonedas();return true}
 /* regalos */
 const REGALOS=[['carta','Carta perfumada',10,'Unas palabras bonitas con olor rico'],['cafe','Café para llevar',12,'Para empezar el día juntos'],['flores','Ramo de flores',20,'Flores frescas de la feria'],['choco','Chocolates',25,'Una caja surtida'],['peluche','Peluche',45,'Un osito para abrazar'],['pulsera','Pulsera',80,'Un detalle para siempre']];
-const SALIDAS=[['helado','Heladería',15,'Un cono de dos sabores para cada uno'],['mirador','Mirador del Ñielol',30,'Ver Temuco desde el cerro al atardecer'],['cena','Cena romántica',60,'Velas, música suave y postre'],['termas','Termas',100,'Agua calentita en medio del bosque'],['playa','Día de playa',120,'Arena, sol y olas'],['volcan','Escapada a Pucón',150,'El lago y el volcán Villarrica']];
+const SALIDAS=[['helado','Heladería',15,'Un cono de dos sabores para cada uno'],['mirador','Mirador del Ñielol',30,'Ver Temuco desde el cerro al atardecer'],['cena','Cena romántica',60,'Velas, música suave y postre'],['termas','Termas',100,'Agua calentita en medio del bosque'],['playa','Día de playa',120,'Arena, sol y olas'],['volcan','Tren a Pucón',150,'Viaje en tren por el campo hasta el lago y el volcán Villarrica']];
 let modoTienda='regalos';
 function abrirTiendaPareja(m){modoTienda=m;const L=m==='regalos'?REGALOS:SALIDAS;$('regTit').textContent=m==='regalos'?'Regalos':'Salidas';
   $('regSub').textContent=m==='regalos'?'Elige una sorpresa para '+pareja()+'. Le llega una notita al refri.':'Elijan a dónde salir. Cada salida deja una postal en el álbum.';
@@ -3786,7 +3786,7 @@ function rayosLuz(ctx,W,H,t){if(!RAYOS_ON||typeof LUZ_ON!=='undefined'&&!LUZ_ON)
 {const _dc=dibCasa;dibCasa=function(t){const r=_dc.apply(this,arguments);try{rayosLuz(cCasa.getContext('2d'),cCasa.width,cCasa.height,t)}catch(e){}return r}}
 
 /* ---------- número de versión al final del Menú (para saber si el celular tiene la última) ---------- */
-var NIDITO_VER='111';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
+var NIDITO_VER='112';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
 /* ---------- remodelar la casa: agrandar piezas, patio con pasto, quitar ---------- */
 var PATIO=new Set(),REMO=null;try{(JSON.parse(localStorage.getItem('nidito.patio')||'[]')||[]).forEach(k=>PATIO.add(k))}catch(e){}
 function esPatio(x,y){return PATIO.has(x+','+y)}
@@ -3837,6 +3837,28 @@ $('bRemo').onclick=()=>{sfx.clic();remoIni()};$('bRmListo').onclick=()=>{sfx.cli
 {const _md=mudar;mudar=function(){if(REMO)REMO=null;PATIO=new Set();guardaPatio();return _md.apply(this,arguments)}}
 {const _dc=dibCasa;dibCasa=function(t){const r=_dc.apply(this,arguments);if(REMO&&escena==='casa'&&casa&&REMO.h!=='quitar'&&Math.floor(t/350)%2){const ctx=cCasa.getContext('2d');
   for(let y=0;y<casa.h;y++)for(let x=0;x<casa.w;x++)if(!piso(casa,x,y)&&[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>piso(casa,x+i,y+j)))diamante(x,y,REMO.h==='patio'?'#5cb840':'#f8b800',ctx)}return r}}
+/* ---------- viaje en tren a Pucón antes de la postal del volcán ---------- */
+function trenPucon(fin){const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center';
+  const c=document.createElement('canvas');c.width=128;c.height=72;c.style.cssText='width:100vw;max-height:100vh;aspect-ratio:16/9;object-fit:contain;image-rendering:pixelated';
+  const tx=document.createElement('div');tx.style.cssText='position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));text-align:center;color:#fff8e8;font:600 15px system-ui;text-shadow:0 1px 3px #000';tx.textContent='Rumbo a Pucón en tren… (toca para llegar)';
+  ov.append(c,tx);document.body.appendChild(ov);const x=c.getContext('2d'),t0=performance.now(),D=7000,f=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),w,h)};let raf=0,hecho=false,son=0;
+  const H=(n)=>{const v=Math.sin(n*127.1)*43758.5;return v-Math.floor(v)};
+  const cierra=()=>{if(hecho)return;hecho=true;cancelAnimationFrame(raf);ov.remove();fin()};ov.onclick=cierra;
+  const pinta=now=>{const t=now-t0,k=Math.min(1,t/D),sv=t*.02;
+    const g=x.createLinearGradient(0,0,0,40);g.addColorStop(0,'#5c94fc');g.addColorStop(1,'#bce0f8');x.fillStyle=g;x.fillRect(0,0,128,72);
+    const vx=150-k*70;x.fillStyle='#6c7c9c';x.beginPath();x.moveTo(vx-34,40);x.lineTo(vx-6,12);x.lineTo(vx+6,12);x.lineTo(vx+34,40);x.fill();x.fillStyle='#f8f8f8';x.beginPath();x.moveTo(vx-11,19);x.lineTo(vx-6,12);x.lineTo(vx+6,12);x.lineTo(vx+11,19);x.lineTo(vx+4,17);x.lineTo(vx,20);x.lineTo(vx-5,17);x.fill();
+    for(let i=0;i<5;i++){const a=(t/90+i*9)%30;x.fillStyle='rgba(220,220,220,'+(.5-a/60)+')';x.fillRect(vx-2+a*.6,9-a*.5,3+a/8,2)}
+    for(let i=-1;i<10;i++){const b=i*20-(sv*.25)%20,h=8+H(Math.floor(i+sv*.25/20))*6;f('#4c8c3c',b,40-h,22,h+4)}
+    if(k>.55){const la=(k-.55)/.45;f('#3c84c8',128-la*128,40,la*128,6);f('#7cc0f0',128-la*120,41,la*60,1)}
+    f('#7cbc4c',0,44,128,28);
+    for(let i=-1;i<9;i++){const n=Math.floor(i+sv*.6/18),b=i*18-(sv*.6)%18,r=H(n);if(r>.45){f('#5c3c1c',b+8,30,2,16);f(r>.75?'#2c6c2c':'#3c8434',b+3,24,12,8);if(r>.75){f('#2c6c2c',b+1,28,16,3)}}else if(r>.2&&k<.5)f('#d8c060',b,40,10,4)}
+    for(let i=-1;i<20;i++){const b=i*8-(sv*1.6)%8;f('#8c6c4c',b,48,1,6)}f('#8c6c4c',0,50,128,1);
+    f('#7c4c2c',0,0,128,7);f('#7c4c2c',0,58,128,14);f('#7c4c2c',0,0,10,72);f('#7c4c2c',118,0,10,72);f('#5c341c',10,56,108,2);f('#a8703c',10,7,108,1);f('#5c341c',63,7,2,49);
+    x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.moveTo(20,7);x.lineTo(30,7);x.lineTo(14,56);x.lineTo(10,56);x.fill();
+    const by=Math.sin(t/120)>.85?1:0,cir=(col,a,b,r)=>{x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()};f('#c83030',36,60-by,22,12);f('#e8b088',45,57-by,4,3);cir('#2c1c14',47,51-by,7);cir('#3c2418',46,49-by,5);f('#c87cb0',68,60-by,22,12);f('#3c241c',70,50-by,14,12);cir('#3c241c',77,50-by,7);cir('#4c2c20',76,48-by,5);f('#f070a0',81,46-by,3,2);
+    if(t-son>520){son=t;try{tono(110,.05,0,'square',.025);tono(98,.05,.18,'square',.025)}catch(e){}}
+    if(t>=D+400){cierra();return}raf=requestAnimationFrame(pinta)};raf=requestAnimationFrame(pinta)}
+{const _ap=abrirPostal;abrirPostal=function(it){if(it&&it[0]==='volcan'){const a=arguments,th=this;trenPucon(()=>_ap.apply(th,a));return}return _ap.apply(this,arguments)}}
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
