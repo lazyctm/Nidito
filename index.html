@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798675343";</script><script src="firebase-config.js?v=1798675343"></script><script src="shim.js?v=1798675343"></script><script>
+<script>window.NIDITO_V="1798718559";</script><script src="firebase-config.js?v=1798718559"></script><script src="shim.js?v=1798718559"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3701,6 +3701,15 @@ function pintaCabalas(){const L=$('desLista');if(!L)return;let el=$('cabalas');i
 {const _pd=pintaDeseos;pintaDeseos=function(){const r=_pd.apply(this,arguments);try{pintaCabalas()}catch(e){}return r}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cab]');if(!b)return;const c=CABALAS.find(x=>x[0]===b.dataset.cab);if(!c||cabHechas.includes(c[0]))return;
   cabHechas=[...cabHechas,c[0]];lsS(cabKey(),cabHechas);sumaAmor(1);corazones(2);sfx.feliz();toast(c[1]+' '+c[3]);pintaCabalas()});
+
+/* ---------- visitas de Jesús en Año Nuevo: versículos del año que empieza ---------- */
+const VIS_AN=VISITAS.length;
+VISITAS.push({r:'Isaías 43:19',v:'He aquí que yo hago cosa nueva: presto saldrá a luz: ¿no la sabréis? Otra vez pondré camino en el desierto, y ríos en la soledad.',t:['anionuevo'],x:'Empieza un año nuevo y yo voy con ustedes. Lo que este año parezca desierto, conmigo puede volverse camino. Caminen juntos, de la mano.'},
+  {r:'2 Corintios 5:17',v:'De modo que si alguno está en Cristo, nueva criatura es: las cosas viejas pasaron; he aquí todas son hechas nuevas.',t:['anionuevo'],x:'Lo que pesó el año pasado, déjenlo atrás. Perdónense lo que haya que perdonar y empiecen el 2027 livianos, como recién estrenados.'},
+  {r:'Lamentaciones 3:22-23',v:'Es por la misericordia de Jehová que no somos consumidos, porque nunca decayeron sus misericordias. Nuevas son cada mañana; grande es tu fidelidad.',t:['anionuevo'],x:'Cada mañana de este año va a traer misericordia nueva. Si un día se equivocan, mañana hay pan fresco y amor fresco. Yo no me canso de ustedes.'},
+  {r:'Salmos 65:11',v:'Tú coronas el año de tus bienes; y tus nubes destilan grosura.',t:['anionuevo'],x:'Oren juntos por este año: por sus estudios, su trabajo y su hogar. Me encanta bendecir a una pareja que me invita a su mesa.'});
+{const _ev=eligeVisita;eligeVisita=function(){try{if(festivo()==='anionuevo'){const us=(visDoc.usados||[]).filter(i=>i>=0&&i<VISITAS.length),L=[];for(let i=VIS_AN;i<VISITAS.length;i++)if(!us.includes(i))L.push(i);
+  if(L.length){const idx=L[Math.floor(Math.random()*L.length)];return{idx,usados:[...us,idx]}}}}catch(e){}return _ev.apply(this,arguments)}}
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
