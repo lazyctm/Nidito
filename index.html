@@ -676,7 +676,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798664609";</script><script src="firebase-config.js?v=1798664609"></script><script src="shim.js?v=1798664609"></script><script>
+<script>window.NIDITO_V="1798675343";</script><script src="firebase-config.js?v=1798675343"></script><script src="shim.js?v=1798675343"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3689,6 +3689,18 @@ const camaMia=()=>muebles.find(m=>m.p&&m.t==='cama');
   localStorage.setItem(reyKey(),'1');const g=REYREG[Math.floor(Math.random()*REYREG.length)];monedas+=30;guardaMonedas();pintaMonedas();sumaAmor(3);corazones(4);sfx.caja();
   toast('👑 Los Reyes Magos dejaron junto a la cama '+g+' y $30. ¡Feliz Día de Reyes!')}}}catch(e){}return r}}
 setTimeout(()=>{try{if(reyesHoy()&&!reyAbierto())toast('👑 Pasaron los Reyes Magos. Miren junto a la cama.')}catch(e){}},5000);
+
+/* ---------- cábalas chilenas de Año Nuevo (en la hoja de deseos) ---------- */
+const CABALAS=[['lentejas','🥣','Comer lentejas','Una cucharada de lentejas: que en 2027 no falte la plata. Esteban ya va en el segundo plato.'],
+  ['amarillo','💛','Ponerse algo amarillo','Ropa interior amarilla puesta. Dicen que trae amor… y ustedes ya tienen harto.'],
+  ['maleta','🧳','Vuelta con la maleta','Vuelta a la manzana con la maleta: 2027 viene con viajes. La vecina los miró raro.'],
+  ['billete','💵','Billete en el zapato','Un billete en el zapato para que no falte. Ojalá no sea el de la micro.']];
+const cabKey=()=>'nidito.cabalas'+fechaCL().slice(0,4);let cabHechas=lsG(cabKey(),[]);if(!Array.isArray(cabHechas))cabHechas=[];
+function pintaCabalas(){const L=$('desLista');if(!L)return;let el=$('cabalas');if(!el){el=document.createElement('div');el.id='cabalas';L.after(el)}
+  el.innerHTML='<p style="margin:10px 0 4px;font-weight:700">Cábalas para recibir el año</p><div class="btns" style="flex-wrap:wrap">'+CABALAS.map(([id,e,n])=>`<button data-cab="${id}" ${cabHechas.includes(id)?'disabled':''}>${e} ${n}${cabHechas.includes(id)?' ✓':''}</button>`).join('')+'</div>'}
+{const _pd=pintaDeseos;pintaDeseos=function(){const r=_pd.apply(this,arguments);try{pintaCabalas()}catch(e){}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cab]');if(!b)return;const c=CABALAS.find(x=>x[0]===b.dataset.cab);if(!c||cabHechas.includes(c[0]))return;
+  cabHechas=[...cabHechas,c[0]];lsS(cabKey(),cabHechas);sumaAmor(1);corazones(2);sfx.feliz();toast(c[1]+' '+c[3]);pintaCabalas()});
 
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
