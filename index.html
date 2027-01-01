@@ -677,7 +677,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798804881";</script><script src="firebase-config.js?v=1798804881"></script><script src="shim.js?v=1798804881"></script><script>
+<script>window.NIDITO_V="1798815655";</script><script src="firebase-config.js?v=1798815655"></script><script src="shim.js?v=1798815655"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3655,7 +3655,7 @@ try{const v=JSON.parse(localStorage.getItem('nidito.tpesca')||'null');if(validaT
 function guardaTor(){try{localStorage.setItem('nidito.tpesca',JSON.stringify(tpesca))}catch(e){}if(db)db.doc('datos/tpesca').set(tpesca).catch(()=>{})}
 function cierraMes(){const hoy=mesHoy();if(tpesca.mes===hoy)return false;const R=tpesca.r||{},top=Math.max(0,...Object.values(R).map(x=>x.n)),gan=top?Object.keys(R).filter(k=>R[k].n===top):[];
   const tro={...tpesca.tro};gan.forEach(k=>tro[k]=(tro[k]||0)+1);tpesca={mes:hoy,r:{},tro,ult:gan.length&&tpesca.mes?(gan.map(k=>R[k].nm).join(' y ')+'|'+tpesca.mes).slice(0,40):tpesca.ult||''};return true}
-function avisaTorneo(){const u=tpesca.ult;if(!u||localStorage.getItem('nidito.torneoVisto')===u)return;try{localStorage.setItem('nidito.torneoVisto',u)}catch(e){}const[n,m]=u.split('|');toast('🏆 '+n+' ganó el tpesca de pesca de '+nomMes(m)+'.')}
+function avisaTorneo(){const u=tpesca.ult;if(!u||localStorage.getItem('nidito.torneoVisto')===u)return;try{localStorage.setItem('nidito.torneoVisto',u)}catch(e){}const[n,m]=u.split('|');toast('🏆 '+n+' ganó el torneo de pesca de '+nomMes(m)+'.')}
 function textoTorneo(){const R=Object.values(tpesca.r),tr=Object.keys(tpesca.tro).filter(k=>tpesca.tro[k]).map(k=>(k==='e'?'Esteban':'Lisbet')+' '+tpesca.tro[k]).join(', ');
   return' Torneo de '+nomMes(tpesca.mes)+': '+(R.length?R.map(x=>x.nm+' '+x.n).join(', '):'nadie ha pescado aún')+'.'+(tr?' Trofeos: '+tr+'.':'')}
 function recibeTorneo(v){if(!validaTor(v))return;const r={...tpesca.r};if(v.mes===tpesca.mes)Object.keys(v.r).forEach(k=>{if(!r[k]||v.r[k].n>r[k].n)r[k]=v.r[k]});
@@ -3787,7 +3787,7 @@ function rayosLuz(ctx,W,H,t){if(!RAYOS_ON||typeof LUZ_ON!=='undefined'&&!LUZ_ON)
 {const _dc=dibCasa;dibCasa=function(t){const r=_dc.apply(this,arguments);try{rayosLuz(cCasa.getContext('2d'),cCasa.width,cCasa.height,t)}catch(e){}return r}}
 
 /* ---------- número de versión al final del Menú (para saber si el celular tiene la última) ---------- */
-var NIDITO_VER='114';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
+var NIDITO_VER='115';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
 /* ---------- remodelar la casa: agrandar piezas, patio con pasto, quitar ---------- */
 var PATIO=new Set(),REMO=null;try{(JSON.parse(localStorage.getItem('nidito.patio')||'[]')||[]).forEach(k=>PATIO.add(k))}catch(e){}
 function esPatio(x,y){return PATIO.has(x+','+y)}
@@ -3883,6 +3883,18 @@ function dibRey(ctx,i,t){const R=REYES_N[i],p=reyPos(i,t),s=SPS(),[sx,sy]=P(p.x+
 const reyDado=i=>localStorage.getItem('nidito.reyesP'+new Date().getFullYear()+'_'+i)==='1';
 {const _fp=dibFestPlaza;dibFestPlaza=function(ctx,t,items,tags){const r=_fp.apply(this,arguments);if(escena==='plaza'&&reyesHoy())[0,1,2].forEach(i=>{const p=reyPos(i,t);items.push({d:p.x+p.y+1,f:()=>dibRey(ctx,i,t)})});return r}}
 {const _tu=tickUI;tickUI=function(){const r=_tu.apply(this,arguments);if(escena==='plaza'&&reyesHoy()&&pant==='casa'){const t=performance.now();[0,1,2].forEach(i=>{if(reyDado(i))return;const p=reyPos(i,t);if(Math.hypot(p.x-me.x,p.y-me.y)<1.3){try{localStorage.setItem('nidito.reyesP'+new Date().getFullYear()+'_'+i,'1')}catch(e){}const R=REYES_N[i];monedas+=10;guardaMonedas();pintaMonedas();sumaAmor(2);try{corazones(2)}catch(e){}sfx.caja();toast(R[0]+': '+R[6]+' Les dejó '+R[5]+' y $10.')}})}return r}}
+/* ---------- trofeo del torneo de pesca en la casa, junto a la cama ---------- */
+var TROK='',TROP=null,TROV=0;
+function troTotal(){const T=tpesca&&tpesca.tro||{};return Object.values(T).reduce((a,b)=>a+(+b||0),0)}
+function troLugar(){const c=camaMia();if(!c||!casa)return null;const k=casa.v+'|'+c.x+','+c.y+'|'+muebles.filter(m=>m.p).length;if(k===TROK)return TROP;TROK=k;TROP=null;const B=bloqueos();
+  for(const[i,j]of[[1,2],[0,2],[2,2],[2,1],[-1,2],[2,0],[-1,1],[1,-1],[-1,0],[0,-1]]){const x=c.x+i,y=c.y+j;if(piso(casa,x,y)&&!B.has(x+','+y)){TROP={x,y};break}}return TROP}
+function dibTrofeo(ctx,x,y,n){const a=x+.32,b=y+.32,br=Math.sin(performance.now()/500)*.5+.5;
+  caja(ctx,a,b,a+.36,b+.36,0,.34,'#8c5c30','#6c4424','#4c2c18');caja(ctx,a+.08,b+.08,a+.28,b+.28,.34,.4,'#f8d048','#d8a830','#b88820');
+  caja(ctx,a+.15,b+.15,a+.21,b+.21,.4,.5,'#f8d048','#d8a830','#b88820');caja(ctx,a+.06,b+.06,a+.3,b+.3,.5,.72,'#fce070','#e0b038','#c09020');
+  if(n>1)caja(ctx,a-.02,b+.14,a+.06,b+.22,.56,.66,'#fce070','#e0b038','#c09020',false);const[sx,sy]=P(a+.18,b+.18);ctx.fillStyle='rgba(255,250,210,'+(.35+br*.5)+')';const s=Math.max(1,Math.round(TW/24));ctx.fillRect(Math.round(sx+TW*.08),Math.round(sy-TW*.62),s,s)}
+{const _fc=dibFestCasa;dibFestCasa=function(ctx,t,items){const r=_fc.apply(this,arguments);try{const n=troTotal();if(escena==='casa'&&n>0){const p=troLugar();if(p)items.push({d:p.x+p.y+1.2,f:()=>dibTrofeo(ctx,p.x,p.y,n)})}}catch(e){}return r}}
+{const _tk=tickUI;tickUI=function(){const r=_tk.apply(this,arguments);try{if(escena==='casa'&&troTotal()>0&&performance.now()-TROV>6e5){const p=troLugar();if(p&&Math.max(Math.abs(me.x-p.x),Math.abs(me.y-p.y))<1.2){TROV=performance.now();const T=tpesca.tro||{};
+  toast('🏆 Trofeos de pesca: Esteban '+(T.e|0)+', Lisbet '+(T.l|0)+'. El próximo se decide a fin de mes.')}}}catch(e){}return r}}
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
