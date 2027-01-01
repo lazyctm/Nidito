@@ -621,7 +621,8 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
     <p class="preg" id="pqTxt"></p>
     <textarea id="pqMia" maxlength="200" rows="3" placeholder="Tu respuesta..."></textarea>
     <div class="resp" id="pqOtra"></div>
-    <div class="row"><button id="pqCerrar">Cerrar</button><button class="pri" id="pqEnviar">Responder</button></div>
+    <div class="row"><button id="pqCerrar">Cerrar</button><button id="pqDiario">Diario</button><button class="pri" id="pqEnviar">Responder</button></div>
+    <div id="pqLista" hidden style="max-height:42vh;overflow:auto;margin-top:8px;text-align:left"></div>
   </div>
 </div>
 <div class="sheet" id="shJ2" hidden>
@@ -676,7 +677,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798750871";</script><script src="firebase-config.js?v=1798750871"></script><script src="shim.js?v=1798750871"></script><script>
+<script>window.NIDITO_V="1798761613";</script><script src="firebase-config.js?v=1798761613"></script><script src="shim.js?v=1798761613"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3786,7 +3787,7 @@ function rayosLuz(ctx,W,H,t){if(!RAYOS_ON||typeof LUZ_ON!=='undefined'&&!LUZ_ON)
 {const _dc=dibCasa;dibCasa=function(t){const r=_dc.apply(this,arguments);try{rayosLuz(cCasa.getContext('2d'),cCasa.width,cCasa.height,t)}catch(e){}return r}}
 
 /* ---------- número de versión al final del Menú (para saber si el celular tiene la última) ---------- */
-var NIDITO_VER='112';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
+var NIDITO_VER='113';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
 /* ---------- remodelar la casa: agrandar piezas, patio con pasto, quitar ---------- */
 var PATIO=new Set(),REMO=null;try{(JSON.parse(localStorage.getItem('nidito.patio')||'[]')||[]).forEach(k=>PATIO.add(k))}catch(e){}
 function esPatio(x,y){return PATIO.has(x+','+y)}
@@ -3859,6 +3860,19 @@ function trenPucon(fin){const ov=document.createElement('div');ov.style.cssText=
     if(t-son>520){son=t;try{tono(110,.05,0,'square',.025);tono(98,.05,.18,'square',.025)}catch(e){}}
     if(t>=D+400){cierra();return}raf=requestAnimationFrame(pinta)};raf=requestAnimationFrame(pinta)}
 {const _ap=abrirPostal;abrirPostal=function(it){if(it&&it[0]==='volcan'){const a=arguments,th=this;trenPucon(()=>_ap.apply(th,a));return}return _ap.apply(this,arguments)}}
+/* ---------- diario de pareja: cada pregunta que responden los dos queda guardada ---------- */
+var DIARIO=[];try{const v=JSON.parse(localStorage.getItem('nidito.diario')||'[]');if(Array.isArray(v))DIARIO=v}catch(e){}
+const validaDia=d=>d&&typeof d.dia==='string'&&d.dia.length<=10&&typeof d.q==='string'&&d.q.length<=200&&['e','l'].every(k=>typeof d[k]==='string'&&d[k].length<=200);
+function guardaDiario(){DIARIO=DIARIO.filter(validaDia).sort((a,b)=>a.dia<b.dia?1:-1).slice(0,90);try{localStorage.setItem('nidito.diario',JSON.stringify(DIARIO))}catch(e){}if(db)db.doc('datos/diario').set({d:DIARIO}).catch(()=>{})}
+function diaAnota(){const p=pregHoy();if(!p.r.e||!p.r.l||DIARIO.some(d=>d.dia===p.dia))return;DIARIO.unshift({dia:p.dia,q:PREGUNTAS[idxPreg(p.dia)],e:p.r.e,l:p.r.l});guardaDiario();
+  try{guardaAlbum({id:nuevoId(),txt:('Diario: '+PREGUNTAS[idxPreg(p.dia)]).slice(0,140),img:'',de:(yo.nm||'').slice(0,12),ts:Date.now()})}catch(e){}toast('La respuesta de hoy quedó en su diario.')}
+function pintaDiario(){const L=$('pqLista');L.textContent='';if(!DIARIO.length){const q=document.createElement('p');q.className='small';q.textContent='Cuando respondan los dos, la pregunta del día queda guardada aquí.';L.appendChild(q);return}
+  const nm={e:'Esteban',l:'Lisbet'};DIARIO.forEach(d=>{const b=document.createElement('div');b.className='nota';b.style.cssText='background:var(--card);color:var(--ink);margin:0 0 8px;padding:8px';
+    const f=document.createElement('small');f.textContent=d.dia.split('-').reverse().slice(0,2).join('/');const q=document.createElement('p');q.style.cssText='font-weight:700;margin:2px 0 4px';q.textContent=d.q;b.append(f,q);
+    ['e','l'].forEach(k=>{const r=document.createElement('p');r.style.margin='2px 0';r.textContent=nm[k]+': '+d[k];b.appendChild(r)});L.appendChild(b)})}
+$('pqDiario').onclick=()=>{sfx.clic();const L=$('pqLista');L.hidden=!L.hidden;$('pqDiario').textContent=L.hidden?'Diario':'Ocultar';if(!L.hidden)pintaDiario()};
+{const _rp=revisaPremioPreg;revisaPremioPreg=function(){const r=_rp.apply(this,arguments);diaAnota();return r}}
+{const _pp=pintaPreg;pintaPreg=function(){const r=_pp.apply(this,arguments);diaAnota();$('pqLista').hidden=true;$('pqDiario').textContent='Diario ('+DIARIO.length+')';return r}}
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
@@ -3903,6 +3917,7 @@ function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&
     db.doc('datos/torneo').onSnapshot(s=>{if(s.exists)recibeTorneo(s.data())},()=>{});
     db.doc('datos/cosechas').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaCos(v)){cosechas={...v};lsS('cosechas',cosechas)}}},()=>{});
     db.doc('datos/patio').onSnapshot(d=>{const v=d.exists?d.data():null;if(REMO||!v||!Array.isArray(v.k))return;PATIO=new Set(v.k.filter(k=>typeof k==='string'&&/^\d{1,2},\d{1,2}$/.test(k)).slice(0,400));try{localStorage.setItem('nidito.patio',JSON.stringify([...PATIO]))}catch(e){}pisoKey=null},()=>{});
+    db.doc('datos/diario').onSnapshot(d=>{const v=d.exists?d.data():null;if(!v||!Array.isArray(v.d))return;const M=new Map(DIARIO.map(x=>[x.dia,x]));v.d.filter(validaDia).forEach(x=>M.set(x.dia,x));const n=M.size>DIARIO.length;DIARIO=[...M.values()];if(n)guardaDiario();else{DIARIO=DIARIO.sort((a,b)=>a.dia<b.dia?1:-1);try{localStorage.setItem('nidito.diario',JSON.stringify(DIARIO))}catch(e){}}},()=>{});
     db.doc('datos/boda').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBoda(v)){boda=v;try{localStorage.setItem('nidito.boda',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/bebe').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBebe(v)){bebe=v;try{localStorage.setItem('nidito.bebe',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/arcade').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Number.isFinite(v.e)&&Number.isFinite(v.l)){arRec={e:Math.max(arRec.e,v.e),l:Math.max(arRec.l,v.l)};try{localStorage.setItem('nidito.arcade',JSON.stringify(arRec))}catch(e){}}}},()=>{});
