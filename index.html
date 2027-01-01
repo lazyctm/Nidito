@@ -677,7 +677,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798817052";</script><script src="firebase-config.js?v=1798817052"></script><script src="shim.js?v=1798817052"></script><script>
+<script>window.NIDITO_V="1798817468";</script><script src="firebase-config.js?v=1798817468"></script><script src="shim.js?v=1798817468"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3787,7 +3787,7 @@ function rayosLuz(ctx,W,H,t){if(!RAYOS_ON||typeof LUZ_ON!=='undefined'&&!LUZ_ON)
 {const _dc=dibCasa;dibCasa=function(t){const r=_dc.apply(this,arguments);try{rayosLuz(cCasa.getContext('2d'),cCasa.width,cCasa.height,t)}catch(e){}return r}}
 
 /* ---------- número de versión al final del Menú (para saber si el celular tiene la última) ---------- */
-var NIDITO_VER='117';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
+var NIDITO_VER='118';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
 /* ---------- remodelar la casa: agrandar piezas, patio con pasto, quitar ---------- */
 var PATIO=new Set(),REMO=null;try{(JSON.parse(localStorage.getItem('nidito.patio')||'[]')||[]).forEach(k=>PATIO.add(k))}catch(e){}
 function esPatio(x,y){return PATIO.has(x+','+y)}
@@ -3928,6 +3928,41 @@ function nidErr(e){const m=String(e&&e.message||e).slice(0,120),w=String(e&&e.st
   try{localStorage.setItem('nidito.err',JSON.stringify(NERR))}catch(_){}if(n===1)try{console.warn('Nidito error',m,w)}catch(_){}}
 window.addEventListener('error',ev=>{try{nidErr(ev.error||ev.message)}catch(_){}});window.addEventListener('unhandledrejection',ev=>{try{const r=ev.reason;if(r&&/firebase|firestore|network|fetch/i.test(String(r.message||r)))return;nidErr(r)}catch(_){}});
 {const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.id='errInfo';p.style.cssText='text-align:center;opacity:.6;margin:2px 0 0';b.appendChild(p);const pinta=()=>{p.textContent=NERR?'Último error: '+NERR.m+' ('+new Date(NERR.t).toLocaleDateString('es-CL')+', v'+NERR.v+')':''};pinta();$('bMenu').addEventListener('click',pinta)}}
+/* ---------- indicadores y panel de administración (solo Esteban; la lectura la protege la regla "adm" de Firebase) ---------- */
+var USO={d:{},fps:[],carga:0};try{const v=JSON.parse(localStorage.getItem('nidito.uso')||'null');if(v&&v.d)USO={fps:[],carga:0,...v}}catch(e){console.warn('Nidito: uso ilegible',e)}
+var ADM={lee:null,dat:{},pr:null},UT={n:0,t0:0,ini:performance.now(),carga:false};
+const admDia=()=>fechaCL().slice(0,10),admPj=()=>yo.pj==='l'?'l':'e',admFb=()=>window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser;
+function uso(k){const d=admDia(),D=USO.d[d]||(USO.d[d]={});D[k]=(D[k]||0)+1}
+function guardaUso(){const L=Object.keys(USO.d).sort().slice(-14),d={};L.forEach(k=>d[k]=USO.d[k]);USO.d=d;USO.fps=USO.fps.slice(-20);try{localStorage.setItem('nidito.uso',JSON.stringify(USO))}catch(e){console.warn('Nidito: no guardé uso',e)}}
+function subeUso(){guardaUso();if(!admFb()||!yo.pj)return;const a={uso:USO,ver:NIDITO_VER,err:NERR,t:Date.now(),mon:monedas,amor:amor.xp};
+  firebase.database().ref('adm/'+admPj()).set({j:JSON.stringify(a)}).catch(e=>console.warn('Nidito: indicadores sin subir (falta la regla adm)',e&&e.code))}
+function leeAdm(){if(!admFb()||yo.pj!=='e')return Promise.resolve();return firebase.database().ref('adm').once('value').then(s=>{const v=s.val()||{};ADM.lee=true;ADM.dat={};Object.keys(v).forEach(k=>{try{ADM.dat[k]=JSON.parse(v[k].j)}catch(e){console.warn('Nidito: indicador ilegible',k)}})}).catch(()=>{ADM.lee=false})}
+{const W=(n,f)=>{const o=window[n];if(typeof o!=='function')return;window[n]=function(){try{uso(f.apply(this,arguments))}catch(e){console.warn('Nidito: uso',n,e)}return o.apply(this,arguments)}};
+  irEscena=(o=>function(e){uso('lugar: '+e);return o.apply(this,arguments)})(irEscena);abrirJuego=(o=>function(k){uso('minijuego: '+k);return o.apply(this,arguments)})(abrirJuego);
+  accionPet=(o=>function(a){uso('mascota: '+a);return o.apply(this,arguments)})(accionPet);accionMueble=(o=>function(s){uso('mueble: '+String(s).split(':')[0]);return o.apply(this,arguments)})(accionMueble);
+  abreBN=(o=>function(){uso('buenas noches');return o.apply(this,arguments)})(abreBN);W('abrirArcade',()=>'arcade');
+  $('tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b&&b.id!=='bAdm')uso('menú: '+(b.firstChild&&b.firstChild.textContent||b.id).trim())},true)}
+{const _tu=tickUI;tickUI=function(){const r=_tu.apply(this,arguments);const t=performance.now();if(!UT.carga){UT.carga=true;USO.carga=Math.round(t-UT.ini)}if(!UT.t0)UT.t0=t;UT.n++;if(t-UT.t0>1e4){USO.fps.push(Math.round(UT.n*1000/(t-UT.t0)));UT.n=0;UT.t0=t}return r}}
+setInterval(()=>{if(!document.hidden&&pant==='casa')uso('_min')},6e4);setInterval(subeUso,12e4);setTimeout(subeUso,2e4);document.addEventListener('visibilitychange',()=>{if(document.hidden)subeUso()});
+{const e=$('errInfo');if(e)e.remove()}
+(function(){const d=document.createElement('div');d.className='sheet';d.id='shAdm';d.hidden=true;d.innerHTML='<div class="box" style="max-height:88vh;overflow:auto;text-align:left"><h2>Panel de Nidito</h2><div id="admCuerpo"></div><div class="row"><button id="admCerrar">Cerrar</button><button class="pri" id="admAct">Actualizar</button></div></div>';document.body.appendChild(d)})();
+function admEl(tag,txt,css){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;return e}
+function admBarra(nom,v,max,col){const f=admEl('div',null,'display:flex;align-items:center;gap:6px;margin:2px 0;font-size:13px');f.append(admEl('span',nom,'flex:0 0 42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'));const b=admEl('i',null,'height:10px;border-radius:3px;background:'+col+';width:'+Math.max(2,Math.round(55*v/Math.max(1,max)))+'%');f.append(b,admEl('b',String(v)));return f}
+function pintaAdm(){const C=$('admCuerpo');C.textContent='';const sec=t=>C.appendChild(admEl('h3',t,'margin:12px 0 4px;font-size:15px'));const P={...ADM.dat};P[admPj()]={uso:USO,ver:NIDITO_VER,err:NERR,t:Date.now(),mon:monedas,amor:amor.xp};const nom={e:'Esteban',l:'Lisbet'},col={e:'#3c7cc8',l:'#d8589c'};
+  if(ADM.lee===false)C.appendChild(admEl('p','Por ahora solo veo este celular: falta pegar la regla "adm" en Firebase para ver los datos de los dos.','font-size:13px;background:var(--card);padding:6px;border-radius:6px'));
+  sec('Resumen');['e','l'].forEach(k=>{const a=P[k];C.appendChild(admEl('p',nom[k]+': '+(a?'versión '+a.ver+', visto '+new Date(a.t).toLocaleString('es-CL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'sin datos todavía'),'margin:2px 0;font-size:13px'))});
+  const pu=ADM.pr;C.appendChild(admEl('p',pu?'Pruebas de la v'+pu.ver+' ('+pu.fecha+'): '+pu.ok+' de '+pu.total+' pasaron'+(pu.recorrido?', recorrido '+pu.recorrido:''):'Pruebas: sin resultado publicado todavía.','margin:2px 0;font-size:13px'));
+  const dias=[...Array(7)].map((_,i)=>new Date(Date.now()-(6-i)*864e5).toLocaleDateString('sv-SE',{timeZone:'America/Santiago'}));
+  sec('Minutos jugados, últimos 7 días');['e','l'].forEach(k=>{const a=P[k];if(!a)return;const m=dias.map(d=>(a.uso.d[d]||{})._min||0),mx=Math.max(1,...m);C.appendChild(admEl('small',nom[k]+' · '+m.reduce((x,y)=>x+y,0)+' min'));dias.forEach((d,i)=>C.appendChild(admBarra(d.slice(8)+'/'+d.slice(5,7),m[i],mx,col[k])))});
+  sec('Lo más usado esta semana');const T={};['e','l'].forEach(k=>{const a=P[k];if(!a)return;dias.forEach(d=>Object.entries(a.uso.d[d]||{}).forEach(([f,n])=>{if(f!=='_min')T[f]=(T[f]||0)+n}))});const top=Object.entries(T).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  if(!top.length)C.appendChild(admEl('small','Todavía no hay uso registrado.'));top.forEach(([f,n])=>C.appendChild(admBarra(f,n,top[0][1],'#5ca844')));
+  sec('Rendimiento');['e','l'].forEach(k=>{const a=P[k];if(!a)return;const f=a.uso.fps||[],pr=f.length?Math.round(f.reduce((x,y)=>x+y,0)/f.length):0;C.appendChild(admEl('p',nom[k]+': '+(pr?pr+' cuadros por segundo':'sin medir')+' · primer cuadro en '+((a.uso.carga||0)/1000).toFixed(1)+' s','margin:2px 0;font-size:13px'))});
+  sec('Errores');['e','l'].forEach(k=>{const a=P[k];if(!a)return;const e=a.err;C.appendChild(admEl('p',nom[k]+': '+(e?e.m+' ('+e.n+' vez/veces, v'+e.v+', '+new Date(e.t).toLocaleDateString('es-CL')+(e.esc?', en '+e.esc:'')+')':'sin errores'),'margin:2px 0;font-size:13px'+(e?';color:var(--text-danger,#c0392b)':'')));if(e&&e.w)C.appendChild(admEl('small',e.w,'display:block;opacity:.7;word-break:break-all'))});
+  sec('En el juego');C.appendChild(admEl('p','Monedas: $'+monedas+' · nivel de amor '+nivel(amor.xp)+' · mascotas: '+(typeof nMascotas==='function'?nMascotas():0)+' · preguntas en el diario: '+DIARIO.length+' · noches guardadas: '+BN.filter(d=>d.e||d.l).length,'margin:2px 0;font-size:13px'))}
+function abreAdm(){if(yo.pj!=='e')return;guardaUso();$('shAdm').hidden=false;pintaAdm();Promise.all([leeAdm(),(typeof fetch==='function'?fetch('pruebas.json?'+Date.now()):Promise.reject(new Error('sin fetch'))).then(r=>r.ok?r.json():null).then(j=>{ADM.pr=j}).catch(()=>{ADM.pr=null})]).then(()=>{if(!$('shAdm').hidden)pintaAdm()})}
+$('admCerrar').onclick=()=>{sfx.clic();$('shAdm').hidden=true};$('admAct').onclick=()=>{sfx.clic();subeUso();abreAdm()};
+{const t=$('tiles');if(t){const b=document.createElement('button');b.className='tile';b.id='bAdm';b.dataset.ic='album';b.innerHTML='Panel<small>Indicadores</small>';b.hidden=true;t.appendChild(b);b.onclick=()=>{sfx.clic();abreAdm()}}
+  $('bMenu').addEventListener('click',()=>{$('bAdm').hidden=yo.pj!=='e'})}
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
