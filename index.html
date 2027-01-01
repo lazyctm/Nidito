@@ -677,7 +677,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798815655";</script><script src="firebase-config.js?v=1798815655"></script><script src="shim.js?v=1798815655"></script><script>
+<script>window.NIDITO_V="1798816408";</script><script src="firebase-config.js?v=1798816408"></script><script src="shim.js?v=1798816408"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3787,7 +3787,7 @@ function rayosLuz(ctx,W,H,t){if(!RAYOS_ON||typeof LUZ_ON!=='undefined'&&!LUZ_ON)
 {const _dc=dibCasa;dibCasa=function(t){const r=_dc.apply(this,arguments);try{rayosLuz(cCasa.getContext('2d'),cCasa.width,cCasa.height,t)}catch(e){}return r}}
 
 /* ---------- número de versión al final del Menú (para saber si el celular tiene la última) ---------- */
-var NIDITO_VER='115';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
+var NIDITO_VER='116';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
 /* ---------- remodelar la casa: agrandar piezas, patio con pasto, quitar ---------- */
 var PATIO=new Set(),REMO=null;try{(JSON.parse(localStorage.getItem('nidito.patio')||'[]')||[]).forEach(k=>PATIO.add(k))}catch(e){}
 function esPatio(x,y){return PATIO.has(x+','+y)}
@@ -3895,6 +3895,33 @@ function dibTrofeo(ctx,x,y,n){const a=x+.32,b=y+.32,br=Math.sin(performance.now(
 {const _fc=dibFestCasa;dibFestCasa=function(ctx,t,items){const r=_fc.apply(this,arguments);try{const n=troTotal();if(escena==='casa'&&n>0){const p=troLugar();if(p)items.push({d:p.x+p.y+1.2,f:()=>dibTrofeo(ctx,p.x,p.y,n)})}}catch(e){}return r}}
 {const _tk=tickUI;tickUI=function(){const r=_tk.apply(this,arguments);try{if(escena==='casa'&&troTotal()>0&&performance.now()-TROV>6e5){const p=troLugar();if(p&&Math.max(Math.abs(me.x-p.x),Math.abs(me.y-p.y))<1.2){TROV=performance.now();const T=tpesca.tro||{};
   toast('🏆 Trofeos de pesca: Esteban '+(T.e|0)+', Lisbet '+(T.l|0)+'. El próximo se decide a fin de mes.')}}}catch(e){}return r}}
+/* ---------- momento de buenas noches: logro del día y algo bonito para el otro ---------- */
+var BN=[],BNVISTO='';try{const v=JSON.parse(localStorage.getItem('nidito.bn')||'[]');if(Array.isArray(v))BN=v}catch(e){}
+const bnHora=()=>+new Date().toLocaleString('en-US',{hour:'2-digit',hour12:false,timeZone:'America/Santiago'})%24;
+const bnDia=()=>new Date(Date.now()-5*36e5).toLocaleDateString('sv-SE',{timeZone:'America/Santiago'});
+const bnOkP=p=>p&&typeof p.g==='string'&&p.g.length<=200&&typeof p.b==='string'&&p.b.length<=200;
+const bnOk=d=>d&&typeof d.dia==='string'&&d.dia.length===10&&(!d.e||bnOkP(d.e))&&(!d.l||bnOkP(d.l));
+const bnYo=()=>yo.pj==='l'?'l':'e',bnOt=()=>bnYo()==='e'?'l':'e',bnNom={e:'Esteban',l:'Lisbet'};
+function bnHoy(){return BN.find(d=>d.dia===bnDia())||{dia:bnDia()}}
+function guardaBN(sube){BN=BN.filter(bnOk).sort((a,b)=>a.dia<b.dia?1:-1).slice(0,120);try{localStorage.setItem('nidito.bn',JSON.stringify(BN))}catch(e){}if(sube&&db)db.doc('datos/buenasnoches').set({d:BN}).catch(()=>{})}
+function bnMezcla(L){let nuevo=false,delOtro=false;const M=new Map(BN.map(d=>[d.dia,{...d}]));L.filter(bnOk).forEach(r=>{const a=M.get(r.dia)||{dia:r.dia};['e','l'].forEach(k=>{if(r[k]&&!a[k]){a[k]=r[k];if(k===bnOt()&&r.dia===bnDia())delOtro=true}else if(a[k]&&!r[k])nuevo=true});M.set(r.dia,a)});
+  if(M.size>L.length)nuevo=true;BN=[...M.values()];guardaBN(nuevo);if(delOtro)toast('🌙 '+bnNom[bnOt()]+' te dejó sus buenas noches.');if(!$('shBN').hidden)pintaBN()}
+(function(){const d=document.createElement('div');d.className='sheet';d.id='shBN';d.hidden=true;d.innerHTML='<div class="box"><h2>Buenas noches</h2><p class="small" id="bnSub"></p><label class="small" for="bnG">Mi logro de hoy</label><textarea id="bnG" maxlength="200" rows="2" placeholder="Algo que hice hoy, aunque sea chiquito..."></textarea><label class="small" for="bnB" id="bnBL">Algo bonito para ti</label><textarea id="bnB" maxlength="200" rows="2" placeholder="Algo que admiro o agradezco de ti..."></textarea><div class="resp" id="bnOtra"></div><div class="row"><button id="bnCerrar">Cerrar</button><button id="bnDiario">Diario</button><button class="pri" id="bnEnviar">Guardar</button></div><div id="bnLista" hidden style="max-height:40vh;overflow:auto;margin-top:8px;text-align:left"></div></div>';document.body.appendChild(d)})();
+function pintaBN(){const h=bnHoy(),m=h[bnYo()],o=h[bnOt()],ot=bnNom[bnOt()];$('bnSub').textContent='Antes de dormir, cuéntense cómo les fue. Queda guardado en su diario de buenas noches.';$('bnBL').textContent='Algo bonito para '+ot;
+  $('bnG').value=m?m.g:'';$('bnB').value=m?m.b:'';$('bnG').disabled=$('bnB').disabled=!!m;$('bnEnviar').hidden=!!m;
+  $('bnOtra').textContent=!o?ot+' todavía no escribe sus buenas noches.':!m?ot+' ya escribió. Escribe lo tuyo para leerlo.':ot+' logró: '+o.g+' · Para ti: '+o.b;
+  const n=BN.filter(d=>d.e||d.l).length;$('bnDiario').textContent=$('bnLista').hidden?'Diario ('+n+')':'Ocultar'}
+function pintaBNLista(){const L=$('bnLista');L.textContent='';const D=BN.filter(d=>d.e||d.l);if(!D.length){const p=document.createElement('p');p.className='small';p.textContent='Acá van a quedar sus noches.';L.appendChild(p);return}
+  D.forEach(d=>{const b=document.createElement('div');b.className='nota';b.style.cssText='background:var(--card);color:var(--ink);margin:0 0 8px;padding:8px';const f=document.createElement('small');f.textContent='🌙 '+d.dia.split('-').reverse().slice(0,2).join('/');b.appendChild(f);
+    ['e','l'].forEach(k=>{if(!d[k])return;const p=document.createElement('p');p.style.margin='4px 0';p.textContent=bnNom[k]+' logró: '+d[k].g;const q=document.createElement('p');q.style.cssText='margin:0 0 4px;font-style:italic';q.textContent='"'+d[k].b+'"';b.append(p,q)});L.appendChild(b)})}
+function abreBN(){if(!yo.pj){abrirYo();return}BNVISTO=bnDia();$('bnLista').hidden=true;pintaBN();$('shBN').hidden=false}
+$('bnCerrar').onclick=()=>{sfx.clic();$('shBN').hidden=true};
+$('bnDiario').onclick=()=>{sfx.clic();const L=$('bnLista');L.hidden=!L.hidden;if(!L.hidden)pintaBNLista();pintaBN()};
+$('bnEnviar').onclick=()=>{const g=$('bnG').value.trim().slice(0,200),b=$('bnB').value.trim().slice(0,200);if(!g||!b||!yo.pj){sfx.mal();toast('Escribe tu logro y algo bonito, aunque sea cortito.');return}
+  const h={...bnHoy(),[bnYo()]:{g,b}};BN=[h,...BN.filter(d=>d.dia!==h.dia)];guardaBN(true);monedas+=10;guardaMonedas();pintaMonedas();sumaAmor(h[bnOt()]?6:3);corazones(h[bnOt()]?5:2);sfx.feliz();
+  toast(h[bnOt()]?'Los dos dejaron sus buenas noches. Que descansen. +$10':'Guardado. Cuando '+bnNom[bnOt()]+' escriba, lo van a poder leer. +$10');pintaBN()};
+{const t=document.querySelector('#tiles');if(t){const b=document.createElement('button');b.className='tile';b.id='bBN';b.dataset.ic='pregunta';b.innerHTML='Buenas noches<small>Logro y cariño</small>';t.appendChild(b);b.onclick=()=>{sfx.clic();abreBN()}}}
+{const _tu=tickUI;tickUI=function(){const r=_tu.apply(this,arguments);try{const h=bnHora();if(yo.pj&&pant==='casa'&&(h>=20||h<3)&&BNVISTO!==bnDia()&&!bnHoy()[bnYo()]&&!deco&&!J&&!VIS&&!EV&&!trans&&[...document.querySelectorAll('.sheet')].every(s=>s.hidden)){BNVISTO=bnDia();abreBN();sfx.hola()}}catch(e){}return r}}
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
@@ -3940,6 +3967,7 @@ function limpiaPeer(pr,old){const p=pr.presence||{},num=v=>typeof v==='number'&&
     db.doc('datos/cosechas').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaCos(v)){cosechas={...v};lsS('cosechas',cosechas)}}},()=>{});
     db.doc('datos/patio').onSnapshot(d=>{const v=d.exists?d.data():null;if(REMO||!v||!Array.isArray(v.k))return;PATIO=new Set(v.k.filter(k=>typeof k==='string'&&/^\d{1,2},\d{1,2}$/.test(k)).slice(0,400));try{localStorage.setItem('nidito.patio',JSON.stringify([...PATIO]))}catch(e){}pisoKey=null},()=>{});
     db.doc('datos/diario').onSnapshot(d=>{const v=d.exists?d.data():null;if(!v||!Array.isArray(v.d))return;const M=new Map(DIARIO.map(x=>[x.dia,x]));v.d.filter(validaDia).forEach(x=>M.set(x.dia,x));const n=M.size>DIARIO.length;DIARIO=[...M.values()];if(n)guardaDiario();else{DIARIO=DIARIO.sort((a,b)=>a.dia<b.dia?1:-1);try{localStorage.setItem('nidito.diario',JSON.stringify(DIARIO))}catch(e){}}},()=>{});
+    db.doc('datos/buenasnoches').onSnapshot(d=>{const v=d.exists?d.data():null;if(v&&Array.isArray(v.d))bnMezcla(v.d.slice(0,200))},()=>{});
     db.doc('datos/boda').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBoda(v)){boda=v;try{localStorage.setItem('nidito.boda',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/bebe').onSnapshot(s=>{if(s.exists){const v=s.data();if(validaBebe(v)){bebe=v;try{localStorage.setItem('nidito.bebe',JSON.stringify(v))}catch(e){}panelKey=null}}},()=>{});
     db.doc('datos/arcade').onSnapshot(s=>{if(s.exists){const v=s.data();if(v&&Number.isFinite(v.e)&&Number.isFinite(v.l)){arRec={e:Math.max(arRec.e,v.e),l:Math.max(arRec.l,v.l)};try{localStorage.setItem('nidito.arcade',JSON.stringify(arRec))}catch(e){}}}},()=>{});
