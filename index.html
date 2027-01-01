@@ -677,7 +677,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798761613";</script><script src="firebase-config.js?v=1798761613"></script><script src="shim.js?v=1798761613"></script><script>
+<script>window.NIDITO_V="1798804881";</script><script src="firebase-config.js?v=1798804881"></script><script src="shim.js?v=1798804881"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -3787,7 +3787,7 @@ function rayosLuz(ctx,W,H,t){if(!RAYOS_ON||typeof LUZ_ON!=='undefined'&&!LUZ_ON)
 {const _dc=dibCasa;dibCasa=function(t){const r=_dc.apply(this,arguments);try{rayosLuz(cCasa.getContext('2d'),cCasa.width,cCasa.height,t)}catch(e){}return r}}
 
 /* ---------- número de versión al final del Menú (para saber si el celular tiene la última) ---------- */
-var NIDITO_VER='113';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
+var NIDITO_VER='114';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
 /* ---------- remodelar la casa: agrandar piezas, patio con pasto, quitar ---------- */
 var PATIO=new Set(),REMO=null;try{(JSON.parse(localStorage.getItem('nidito.patio')||'[]')||[]).forEach(k=>PATIO.add(k))}catch(e){}
 function esPatio(x,y){return PATIO.has(x+','+y)}
@@ -3873,6 +3873,16 @@ function pintaDiario(){const L=$('pqLista');L.textContent='';if(!DIARIO.length){
 $('pqDiario').onclick=()=>{sfx.clic();const L=$('pqLista');L.hidden=!L.hidden;$('pqDiario').textContent=L.hidden?'Diario':'Ocultar';if(!L.hidden)pintaDiario()};
 {const _rp=revisaPremioPreg;revisaPremioPreg=function(){const r=_rp.apply(this,arguments);diaAnota();return r}}
 {const _pp=pintaPreg;pintaPreg=function(){const r=_pp.apply(this,arguments);diaAnota();$('pqLista').hidden=true;$('pqDiario').textContent='Diario ('+DIARIO.length+')';return r}}
+/* ---------- Día de Reyes: los tres Reyes Magos dan vueltas por la plaza ---------- */
+const REYP=["...c.cC.c...", "...cccccc...", "...oCCCCo...", "...okkkko...", "..okokkoko..", "...okkkko...", "...obbbbo...", "....obbo....", "...orrrro...", "..orrggrro..", "..orrgGrro..", ".orrrrrrrro.", ".orRrrrrRro.", ".orRrrrrRro.", ".orRrrrrRro.", "..orrrrrro..", "..oooooooo..", "...oo..oo..."],REYES_N=[['Melchor','#f0c8a0','#f8f8f0','#7c3cac','#54287c','un frasco de manjar','¡Feliz Día de Reyes! Les traje algo dulce.'],['Gaspar','#e0b088','#c87c3c','#2c8c5c','#1c6440','un chaleco de lana de Chiloé','Para que no pasen frío en el sur.'],['Baltasar','#8c5c3c','#2c1c14','#c8302c','#8c1c1c','un kuchen de murta','Lo compré en la feria de Temuco, ¡está buenísimo!']];
+function reyPos(i,t){const a=t/9000-i*.6;return{x:6+Math.cos(a)*2.7,y:6+Math.sin(a)*2.7,dx:-Math.sin(a)-Math.cos(a)}}
+function dibRey(ctx,i,t){const R=REYES_N[i],p=reyPos(i,t),s=SPS(),[sx,sy]=P(p.x+.5,p.y+.5),pal={o:'#2c1c14',c:'#f8c830',C:'#c89018',k:R[1],b:R[2],r:R[3],R:R[4],g:'#f8f0e0',G:'#e83c5c'};
+  const cv=spriteCv('REY'+i+(p.dx>0?1:0),REYP,pal,12,p.dx>0),w=Math.round(12*s*1.35),h=Math.round(REYP.length*s*1.35),bob=Math.abs(Math.sin(t/180+i))*s;
+  disco(ctx,sx,sy,5*s,1.6*s,'rgba(0,0,0,.3)');ctx.drawImage(cv,Math.round(sx-w/2),Math.round(sy-h-bob),w,h);
+  if(Math.floor(t/500+i)%6===0){ctx.fillStyle='#fff8c0';ctx.fillRect(Math.round(sx+w/2),Math.round(sy-h-bob-2*s),s,s)}}
+const reyDado=i=>localStorage.getItem('nidito.reyesP'+new Date().getFullYear()+'_'+i)==='1';
+{const _fp=dibFestPlaza;dibFestPlaza=function(ctx,t,items,tags){const r=_fp.apply(this,arguments);if(escena==='plaza'&&reyesHoy())[0,1,2].forEach(i=>{const p=reyPos(i,t);items.push({d:p.x+p.y+1,f:()=>dibRey(ctx,i,t)})});return r}}
+{const _tu=tickUI;tickUI=function(){const r=_tu.apply(this,arguments);if(escena==='plaza'&&reyesHoy()&&pant==='casa'){const t=performance.now();[0,1,2].forEach(i=>{if(reyDado(i))return;const p=reyPos(i,t);if(Math.hypot(p.x-me.x,p.y-me.y)<1.3){try{localStorage.setItem('nidito.reyesP'+new Date().getFullYear()+'_'+i,'1')}catch(e){}const R=REYES_N[i];monedas+=10;guardaMonedas();pintaMonedas();sumaAmor(2);try{corazones(2)}catch(e){}sfx.caja();toast(R[0]+': '+R[6]+' Les dejó '+R[5]+' y $10.')}})}return r}}
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
