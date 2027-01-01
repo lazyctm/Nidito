@@ -677,7 +677,7 @@ button:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 rgba(255,25
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
-<script>window.NIDITO_V="1798816408";</script><script src="firebase-config.js?v=1798816408"></script><script src="shim.js?v=1798816408"></script><script>
+<script>window.NIDITO_V="1798817052";</script><script src="firebase-config.js?v=1798817052"></script><script src="shim.js?v=1798817052"></script><script>
 {
 const $=i=>document.getElementById(i);
 const N=12;
@@ -1285,7 +1285,7 @@ function mover(dx,dy){const r=.28,g=G(),Mm=muros(),B=bloqueos(),cx=Math.floor(me
   if(dy){let ny=me.y+dy;const tc=Math.floor(ny+.5+Math.sign(dy)*r);if(tc!==cy&&!(pasa(g,Mm,cx2,cy,cx2,tc)&&!B.has(cx2+","+tc)))ny=dy>0?cy+.5-r:cy-.5+r;me.y=ny}}
 function pasos(a,t){const fr=Math.floor((a.walk||0)*2.2)%4;if(fr!==a.lastFr){a.lastFr=fr;if(fr%2){parts.push({x:a.x,y:a.y,k:'p',t0:t});if(a===me&&t-ultPaso>150){ultPaso=t;sfx.paso()}}}}
 function bucle(){if(corriendo)return;corriendo=true;let prev=performance.now();
-  const f=t=>{if(pant!=='casa'||!casa){corriendo=false;return}const dt=Math.min(.1,(t-prev)/1000);prev=t;if(trans&&!trans.hecho&&t-trans.t0>=300){trans.hecho=true;cambiar(trans.a)}if(trans&&t-trans.t0>=620)trans=null;const x0=me.x,y0=me.y;let vx=0,vy=0;
+  const f0=t=>{if(pant!=='casa'||!casa){corriendo=false;return false}const dt=Math.min(.1,(t-prev)/1000);prev=t;if(trans&&!trans.hecho&&t-trans.t0>=300){trans.hecho=true;cambiar(trans.a)}if(trans&&t-trans.t0>=620)trans=null;const x0=me.x,y0=me.y;let vx=0,vy=0;
     if(jv.m>.2&&!deco&&!trans&&!(CITA&&CITA.k==='cine')&&!(VIS&&VIS.fase!=='va')){me.path=[];let gx=jv.x+2*jv.y,gy=2*jv.y-jv.x;const l=Math.hypot(gx,gy)||1;vx=gx/l;vy=gy/l;const sp=(me.bici?5.6:3.4)*Math.min(1,.35+(jv.m-.2)/.6);mover(vx*sp*dt,vy*sp*dt)}
     else if(me.path.length){const n=me.path[0],dx=n.x-me.x,dy=n.y-me.y,d=Math.hypot(dx,dy),st=3.2*dt;if(d>0){vx=dx/d;vy=dy/d}
       if(d<=st){me.x=n.x;me.y=n.y;me.path.shift()}else{me.x+=vx*st;me.y+=vy*st}}
@@ -1298,7 +1298,7 @@ function bucle(){if(corriendo)return;corriendo=true;let prev=performance.now();
     aplicaEmotes(t);
     peers.forEach(p=>{const a=p.a,ax=a.x,ay=a.y;a.x+=(p.t.x-a.x)*Math.min(1,dt*12);a.y+=(p.t.y-a.y)*Math.min(1,dt*12);const m=Math.hypot(a.x-ax,a.y-ay);a.walk=(a.walk||0)+m;a.mov=m>.002||p.mv;if(a.mov)pasos(a,t);
       if(a.l===escena&&Math.hypot(a.x-me.x,a.y-me.y)<1.4&&t-ultCorazon>900){ultCorazon=t;parts.push({x:(a.x+me.x)/2,y:(a.y+me.y)/2,k:'c',t0:t});tono(1319,.06,0,'triangle',.03)}});
-    dibCasa(t);tickUI();requestAnimationFrame(f)};requestAnimationFrame(f)}
+    dibCasa(t);tickUI();return true};let nErr=0;const f=t=>{let ok=true;try{ok=f0(t)!==false;nErr=0}catch(e){nErr++;try{nidErr(e)}catch(_){}}if(ok)requestAnimationFrame(f);else corriendo=false};requestAnimationFrame(f)}
 function tocar(e){if(!casa||trans||(CITA&&CITA.k==='cine')||(VIS&&VIS.fase!=='va'))return;const r=cCasa.getBoundingClientRect(),sx=(e.clientX-r.left)/PX-ox,sy=(e.clientY-r.top)/PX-oy;
   const gx=Math.floor((sx/(TW/2)+sy/(TW/4))/2),gy=Math.floor((sy/(TW/4)-sx/(TW/2))/2);
   if(REMO&&escena==='casa'){remoTap(gx,gy);return}if(deco&&escena==='casa'){decoTap(gx,gy);return}
@@ -3787,7 +3787,7 @@ function rayosLuz(ctx,W,H,t){if(!RAYOS_ON||typeof LUZ_ON!=='undefined'&&!LUZ_ON)
 {const _dc=dibCasa;dibCasa=function(t){const r=_dc.apply(this,arguments);try{rayosLuz(cCasa.getContext('2d'),cCasa.width,cCasa.height,t)}catch(e){}return r}}
 
 /* ---------- número de versión al final del Menú (para saber si el celular tiene la última) ---------- */
-var NIDITO_VER='116';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
+var NIDITO_VER='117';{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.style.cssText='text-align:center;opacity:.6;margin:8px 0 0';p.textContent='Versión '+NIDITO_VER+' · dibujos de Gemini';b.appendChild(p)}}
 /* ---------- remodelar la casa: agrandar piezas, patio con pasto, quitar ---------- */
 var PATIO=new Set(),REMO=null;try{(JSON.parse(localStorage.getItem('nidito.patio')||'[]')||[]).forEach(k=>PATIO.add(k))}catch(e){}
 function esPatio(x,y){return PATIO.has(x+','+y)}
@@ -3922,6 +3922,12 @@ $('bnEnviar').onclick=()=>{const g=$('bnG').value.trim().slice(0,200),b=$('bnB')
   toast(h[bnOt()]?'Los dos dejaron sus buenas noches. Que descansen. +$10':'Guardado. Cuando '+bnNom[bnOt()]+' escriba, lo van a poder leer. +$10');pintaBN()};
 {const t=document.querySelector('#tiles');if(t){const b=document.createElement('button');b.className='tile';b.id='bBN';b.dataset.ic='pregunta';b.innerHTML='Buenas noches<small>Logro y cariño</small>';t.appendChild(b);b.onclick=()=>{sfx.clic();abreBN()}}}
 {const _tu=tickUI;tickUI=function(){const r=_tu.apply(this,arguments);try{const h=bnHora();if(yo.pj&&pant==='casa'&&(h>=20||h<3)&&BNVISTO!==bnDia()&&!bnHoy()[bnYo()]&&!deco&&!J&&!VIS&&!EV&&!trans&&[...document.querySelectorAll('.sheet')].every(s=>s.hidden)){BNVISTO=bnDia();abreBN();sfx.hola()}}catch(e){}return r}}
+/* ---------- errores: el juego no se congela si un cuadro falla; se guarda el último error ---------- */
+var NERR=null;try{NERR=JSON.parse(localStorage.getItem('nidito.err')||'null')}catch(e){}
+function nidErr(e){const m=String(e&&e.message||e).slice(0,120),w=String(e&&e.stack||'').split('\n').slice(1,3).map(x=>x.trim().slice(0,80)).join(' | ');const n=NERR&&NERR.m===m?NERR.n+1:1;NERR={m,w,n,t:Date.now(),v:NIDITO_VER,esc:typeof escena==='string'?escena:''};
+  try{localStorage.setItem('nidito.err',JSON.stringify(NERR))}catch(_){}if(n===1)try{console.warn('Nidito error',m,w)}catch(_){}}
+window.addEventListener('error',ev=>{try{nidErr(ev.error||ev.message)}catch(_){}});window.addEventListener('unhandledrejection',ev=>{try{const r=ev.reason;if(r&&/firebase|firestore|network|fetch/i.test(String(r.message||r)))return;nidErr(r)}catch(_){}});
+{const b=document.querySelector('#shMenu .box');if(b){const p=document.createElement('p');p.className='small';p.id='errInfo';p.style.cssText='text-align:center;opacity:.6;margin:2px 0 0';b.appendChild(p);const pinta=()=>{p.textContent=NERR?'Último error: '+NERR.m+' ('+new Date(NERR.t).toLocaleDateString('es-CL')+', v'+NERR.v+')':''};pinta();$('bMenu').addEventListener('click',pinta)}}
 /* ---------- en línea: casa compartida y tiempo real ---------- */
 function estado(){const otros=peers.length;$('estado').textContent=!online?'Solo en este celular':otros?(peers[0].a.nm||'Alguien')+({tienda:' está en la tienda',plaza:' está en la plaza',barrio:' está en el barrio',feria:' está en la feria',iglesia:' está en la iglesia',cerro:' está en el cerro',lago:' está en el lago'}[peers[0].a.l]||' está en casa'):'Esperando a tu pareja'}
 function presencia(forzar){if(!room)return;const n=Date.now();if(!forzar&&n-(presencia.u||0)<40)return;presencia.u=n;const r2=v=>Math.round((v||0)*100)/100;
